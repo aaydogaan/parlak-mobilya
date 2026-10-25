@@ -9,11 +9,12 @@ const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "FurnitureStore",
   name: "Parlak Mobilya ve Dekorasyon",
-  image: "https://cdn.parlakmobilyadekorasyon.com/wp-content/uploads/2026/07/konya-parlak-mobilya-dekorasyon-gardrop-45-scaled.webp",
+  image: "https://parlakmobilyadekorasyon.com/images/gardirop.webp",
   logo: "https://parlakmobilyadekorasyon.com/images/logo.png",
   telephone: "+905071721196",
   email: "info@parlakmobilyadekorasyon.com",
   url: "https://parlakmobilyadekorasyon.com",
+  hasMap: "https://maps.google.com/?cid=18396781204646277616",
   foundingDate: "1984",
   priceRange: "₺₺",
   founder: {
@@ -30,8 +31,8 @@ const localBusinessSchema = {
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: 37.942,
-    longitude: 32.518,
+    latitude: 37.9097836,
+    longitude: 32.5066647,
   },
   areaServed: [
     { "@type": "City", name: "Konya" },
@@ -41,7 +42,7 @@ const localBusinessSchema = {
   ],
   sameAs: [
     "https://www.instagram.com/parlakmobilyadekorasyon",
-    "https://www.facebook.com/",
+    "https://maps.google.com/?cid=18396781204646277616",
   ],
   knowsAbout: [
     "Mutfak Dolabı",
@@ -67,21 +68,21 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Parlak Mobilya ve Dekorasyon - Konya Özel Ölçü Mobilya & Mutfak Dolabı" },
+      { title: "Konya Özel Ölçü Mobilya | Parlak Mobilya ve Dekorasyon" },
       {
         name: "description",
         content:
-          "Konya Parlak Mobilya ve Dekorasyon; 1984'ten bu yana 40 yılı aşkın tecrübeyle özel ölçü mutfak dolabı, gardırop, vestiyer, TV ünitesi ve ev dekorasyon çözümleri sunar.",
+          "Konya'da 1984'ten bu yana 40 yılı aşkın tecrübeyle özel ölçü mutfak dolabı, gardırop, vestiyer ve ahşap mobilya tasarımı, üretimi ve montajı.",
       },
       { name: "theme-color", content: "#0d0100" },
       { name: "geo.region", content: "TR-42" },
       { name: "geo.placename", content: "Konya" },
-      { name: "geo.position", content: "37.942;32.518" },
-      { name: "ICBM", content: "37.942, 32.518" },
+      { name: "geo.position", content: "37.909784;32.506665" },
+      { name: "ICBM", content: "37.909784, 32.506665" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Parlak Mobilya ve Dekorasyon" },
       { property: "og:locale", content: "tr_TR" },
-      { property: "og:title", content: "Parlak Mobilya ve Dekorasyon - Konya Özel Ölçü Mobilya & Mutfak Dolabı" },
+      { property: "og:title", content: "Konya Özel Ölçü Mobilya | Parlak Mobilya ve Dekorasyon" },
       {
         property: "og:description",
         content:
@@ -89,18 +90,18 @@ export const Route = createRootRoute({
       },
       {
         property: "og:image",
-        content: "https://cdn.parlakmobilyadekorasyon.com/wp-content/uploads/2026/07/konya-parlak-mobilya-dekorasyon-gardrop-45-scaled.webp",
+        content: "https://parlakmobilyadekorasyon.com/og.jpg",
       },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Parlak Mobilya ve Dekorasyon - Konya Özel Ölçü Mobilya" },
+      { name: "twitter:title", content: "Konya Özel Ölçü Mobilya | Parlak Mobilya ve Dekorasyon" },
       {
         name: "twitter:description",
         content: "Konya'da 40 yıllık tecrübeyle özel ölçü mutfak dolabı, gardırop ve ev mobilyaları imalatı.",
       },
       {
         name: "twitter:image",
-        content: "https://cdn.parlakmobilyadekorasyon.com/wp-content/uploads/2026/07/konya-parlak-mobilya-dekorasyon-gardrop-45-scaled.webp",
+        content: "https://parlakmobilyadekorasyon.com/og.jpg",
       },
     ],
     links: [
@@ -109,7 +110,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inclusive+Sans:wght@400;600&family=Lexend:wght@400;600;700&display=swap",

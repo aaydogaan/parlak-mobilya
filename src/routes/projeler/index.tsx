@@ -9,13 +9,20 @@ export const Route = createFileRoute("/projeler/")({
   component: ProjectsIndexPage,
   head: () => ({
     meta: [
-      { title: "Projelerimiz - Parlak Mobilya ve Dekorasyon" },
+      { title: "Konya Mobilya Projeleri | Tamamlanan Uygulamalar - Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya mobilya projeleri, özel ölçü mutfak dolapları, gardırop, vestiyer, TV ünitesi ve çocuk odası uygulamalarımızı inceleyin. Tamamladığımız gerçek projeleri keşfedin.",
+          "Konya mobilya projeleri: Özel ölçü mutfak dolabı, gardırop, vestiyer, TV ünitesi ve komple ev yenileme uygulamalarımızı inceleyin. Gerçek usta işçiliği.",
       },
-      { property: "og:title", content: "Projelerimiz - Parlak Mobilya ve Dekorasyon" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Konya Mobilya Projeleri | Tamamlanan Uygulamalar - Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya'da tamamladığımız özel ölçü mutfak dolabı, gardırop, vestiyer ve anahtar teslim daire mobilyası projeleri.",
+      },
+      { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/projeler" },
     ],
     links: [

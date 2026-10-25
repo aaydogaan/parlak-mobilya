@@ -5,13 +5,20 @@ export const Route = createFileRoute("/hizmetler")({
   component: HizmetlerPage,
   head: () => ({
     meta: [
-      { title: "Hizmetlerimiz - Parlak Mobilya ve Dekorasyon" },
+      { title: "Konya Mobilya Hizmetleri | Mutfak, Gardırop & Özel İmalat - Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya mobilya hizmetleri kapsamında özel ölçü mutfak dolapları, gardırop, vestiyer, TV ünitesi, çocuk odası ve komple ev yenileme çözümlerini Parlak Mobilya ve Dekorasyon ile keşfedin.",
+          "Konya mobilya hizmetleri kapsamında özel ölçü mutfak dolapları, gardırop, vestiyer, TV ünitesi ve komple ev yenileme imalatı. 40 yıllık usta işçiliği.",
       },
-      { property: "og:title", content: "Hizmetlerimiz - Parlak Mobilya ve Dekorasyon" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Konya Mobilya Hizmetleri | Mutfak, Gardırop & Özel İmalat - Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya'da özel ölçü mutfak dolapları, gardırop, vestiyer ve ev mobilyaları tasarımı, imalatı ve montajı.",
+      },
+      { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/hizmetler" },
     ],
     links: [

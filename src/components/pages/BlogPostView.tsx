@@ -98,11 +98,25 @@ export function BlogPostView({ post, otherPosts: propOtherPosts }: Props) {
     }
   }
 
+  const trMonths: Record<string, string> = {
+    ocak: "01", subat: "02", şubat: "02", mart: "03", nisan: "04",
+    mayis: "05", mayıs: "05", haziran: "06", temmuz: "07",
+    agustos: "08", ağustos: "08", eylul: "09", eylül: "09",
+    ekim: "10", kasim: "11", kasım: "11", aralik: "12", aralık: "12",
+  };
+  const dateParts = (post.date || "").trim().split(/\s+/);
+  const isoPublishedDate =
+    dateParts.length === 3
+      ? `${dateParts[2]}-${trMonths[dateParts[1].toLowerCase()] || "01"}-${dateParts[0].padStart(2, "0")}`
+      : "2026-10-01";
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDesc,
+    datePublished: isoPublishedDate,
+    dateModified: isoPublishedDate,
     image: post.image?.startsWith("http")
       ? post.image
       : `https://parlakmobilyadekorasyon.com${post.image || ""}`,

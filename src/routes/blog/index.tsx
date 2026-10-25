@@ -12,13 +12,20 @@ export const Route = createFileRoute("/blog/")({
   component: BlogIndexPage,
   head: () => ({
     meta: [
-      { title: "Blog - Parlak Mobilya ve Dekorasyon" },
+      { title: "Konya Mobilya & Mutfak Dolabı Rehberi | Blog - Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya mobilya ve mutfak dolapları hakkında uzman rehberleri okuyun. Gardırop, vestiyer, TV ünitesi ve dekorasyon fikirleriyle yaşam alanlarınızı daha bilinçli planlayın.",
+          "Konya mobilya, mutfak dolabı fiyatları, gardırop ve dekorasyon rehberleri. 40 yıllık zanaat tecrübesiyle Ahmet Usta'dan uzman tavsiyeleri.",
       },
-      { property: "og:title", content: "Blog ve Dekorasyon Rehberi - Parlak Mobilya" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Konya Mobilya & Mutfak Dolabı Rehberi | Blog - Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya mobilya, mutfak dolabı fiyatları, gardırop ve dekorasyon rehberleri.",
+      },
+      { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/blog" },
     ],
     links: [

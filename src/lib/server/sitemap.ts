@@ -12,33 +12,47 @@ export interface SitemapUrl {
 
 const BASE_URL = "https://parlakmobilyadekorasyon.com";
 
+function parseTurkishDateToIso(dateStr?: string, fallback: string = new Date().toISOString().split("T")[0]): string {
+  if (!dateStr) return fallback;
+  const trMonths: Record<string, string> = {
+    ocak: "01", subat: "02", şubat: "02", mart: "03", nisan: "04",
+    mayis: "05", mayıs: "05", haziran: "06", temmuz: "07",
+    agustos: "08", ağustos: "08", eylul: "09", eylül: "09",
+    ekim: "10", kasim: "11", kasım: "11", aralik: "12", aralık: "12",
+  };
+  const parts = dateStr.trim().split(/\s+/);
+  if (parts.length === 3) {
+    const day = parts[0].padStart(2, "0");
+    const month = trMonths[parts[1].toLowerCase()] || "01";
+    const year = parts[2];
+    return `${year}-${month}-${day}`;
+  }
+  return fallback;
+}
+
 /**
- * Generates an up-to-date XML sitemap including all static pages,
- * dynamic projects, and all published blog posts from the database.
+ * Generates an up-to-date XML sitemap including all indexable static pages,
+ * dynamic projects, and all published blog posts.
+ * Excludes noindex legal pages (/kvkk, /gizlilik-politikasi, /cerez-politikasi).
  */
 export async function generateSitemapXml(): Promise<string> {
   const today = new Date().toISOString().split("T")[0];
 
-  // 1. Static Pages
+  // 1. Core Indexable Pages (Excludes noindex legal pages)
   const staticPages: SitemapUrl[] = [
-    { loc: `${BASE_URL}/`, lastmod: today, changefreq: "daily", priority: "1.0" },
-    { loc: `${BASE_URL}/hakkimizda`, lastmod: today, changefreq: "monthly", priority: "0.8" },
-    { loc: `${BASE_URL}/iletisim`, lastmod: today, changefreq: "monthly", priority: "0.8" },
-    { loc: `${BASE_URL}/galeri`, lastmod: today, changefreq: "weekly", priority: "0.8" },
-    { loc: `${BASE_URL}/hizmetler`, lastmod: today, changefreq: "weekly", priority: "0.9" },
-    { loc: `${BASE_URL}/projeler`, lastmod: today, changefreq: "weekly", priority: "0.9" },
-    { loc: `${BASE_URL}/blog`, lastmod: today, changefreq: "daily", priority: "0.8" },
-    { loc: `${BASE_URL}/kvkk`, lastmod: today, changefreq: "yearly", priority: "0.5" },
-    { loc: `${BASE_URL}/gizlilik-politikasi`, lastmod: today, changefreq: "yearly", priority: "0.5" },
-    { loc: `${BASE_URL}/cerez-politikasi`, lastmod: today, changefreq: "yearly", priority: "0.5" },
+    { loc: `${BASE_URL}/`, lastmod: today },
+    { loc: `${BASE_URL}/hakkimizda`, lastmod: "2026-10-01" },
+    { loc: `${BASE_URL}/iletisim`, lastmod: "2026-10-01" },
+    { loc: `${BASE_URL}/galeri`, lastmod: "2026-10-01" },
+    { loc: `${BASE_URL}/hizmetler`, lastmod: "2026-10-01" },
+    { loc: `${BASE_URL}/projeler`, lastmod: "2026-10-01" },
+    { loc: `${BASE_URL}/blog`, lastmod: "2026-10-16" },
   ];
 
   // 2. Dynamic Projects
   const projectPages: SitemapUrl[] = allProjectsList.map((p) => ({
     loc: `${BASE_URL}/projeler/${p.slug}`,
-    lastmod: today,
-    changefreq: "weekly",
-    priority: "0.8",
+    lastmod: "2026-10-01",
   }));
 
   // 3. Dynamic Published Blog Posts from Database
@@ -101,14 +115,14 @@ export async function generateSitemapXml(): Promise<string> {
       try {
         postDate = new Date(p.updatedAt).toISOString().split("T")[0];
       } catch {
-        postDate = today;
+        postDate = parseTurkishDateToIso(p.date, today);
       }
+    } else {
+      postDate = parseTurkishDateToIso(p.date, today);
     }
     return {
       loc: `${BASE_URL}/blog/${p.slug}`,
       lastmod: postDate,
-      changefreq: "weekly",
-      priority: "0.8",
     };
   });
 
@@ -117,7 +131,7 @@ export async function generateSitemapXml(): Promise<string> {
   const urlEntries = allUrls
     .map(
       (u) => `  <url>
-    <loc>${u.loc}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ""}${u.changefreq ? `\n    <changefreq>${u.changefreq}</changefreq>` : ""}${u.priority ? `\n    <priority>${u.priority}</priority>` : ""}
+    <loc>${u.loc}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ""}
   </url>`,
     )
     .join("\n");

@@ -49,6 +49,16 @@
       "source": "/yeni-web-sitemiz-yayinda",
       "destination": "/blog/yeni-web-sitemiz-yayinda",
       "permanent": true
+    },
+    {
+      "source": "/Hizmetler",
+      "destination": "/hizmetler",
+      "permanent": true
+    },
+    {
+      "source": "/Projeler",
+      "destination": "/projeler",
+      "permanent": true
     }
   ]
 }

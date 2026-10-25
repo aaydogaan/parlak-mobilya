@@ -5,13 +5,20 @@ export const Route = createFileRoute("/iletisim")({
   component: ContactPageView,
   head: () => ({
     meta: [
-      { title: "İletişim - Parlak Mobilya ve Dekorasyon" },
+      { title: "İletişim & Konum | Selçuklu Konya Atölye - Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya merkez, Selçuklu, Meram ve Karatay'da özel ölçü mobilya çözümleri için Parlak Mobilya ve Dekorasyon ile iletişime geçin. Ücretsiz keşif ve fiyat teklifi alın.",
+          "Konya Selçuklu Horozluhan Mahallesi'ndeki atölyemize gelin veya WhatsApp hattımızdan ücretsiz keşif ve fiyat teklifi alın. Parlak Mobilya İletişim.",
       },
-      { property: "og:title", content: "İletişim - Parlak Mobilya ve Dekorasyon" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "İletişim & Konum | Selçuklu Konya Atölye - Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya Selçuklu'da özel ölçü mobilya ve mutfak dolabı keşif ve teklif hattı: 0507 172 11 96.",
+      },
+      { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/iletisim" },
     ],
     links: [

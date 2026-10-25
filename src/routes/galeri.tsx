@@ -14,13 +14,20 @@ export const Route = createFileRoute("/galeri")({
   component: GaleriPage,
   head: () => ({
     meta: [
-      { title: "Fotoğraf Galerisi - Parlak Mobilya ve Dekorasyon" },
+      { title: "Konya Mobilya Fotoğraf Galerisi | Atölye ve İmalat - Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya'da tamamladığımız mutfak dolabı, gardırop, vestiyer, TV ünitesi ve özel ölçü mobilya projelerini galerimizde inceleyin. Gerçek uygulamalardan ilham alın.",
+          "Konya'da üretilen gerçek mutfak dolabı, gardırop, vestiyer ve ahşap mobilya imalat fotoğraflarını inceleyin. 40 yıllık zanaat uygulamaları.",
       },
-      { property: "og:title", content: "Fotoğraf Galerisi - Parlak Mobilya ve Dekorasyon" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: "Konya Mobilya Fotoğraf Galerisi | Atölye ve İmalat - Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya'da üretilen gerçek mutfak dolabı, gardırop, vestiyer ve ahşap mobilya imalat fotoğrafları.",
+      },
+      { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/galeri" },
     ],
     links: [

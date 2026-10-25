@@ -78,6 +78,22 @@ export function ProjectDetailView({ project }: Props) {
     ],
   };
 
+  const faqSchema =
+    project.faqs && project.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: project.faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <SiteLayout
       title={project.title}
@@ -92,6 +108,12 @@ export function ProjectDetailView({ project }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       {/* Breadcrumb (Temiz, telefonsuz ve wp danışmasız) */}
       <section className="border-b border-black/5 bg-[#faf7f2] py-4">
         <div className="container-site text-[13.5px] text-subtle">

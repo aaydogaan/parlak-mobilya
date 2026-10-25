@@ -118,14 +118,13 @@ export function Footer() {
                   <Phone className="size-5 shrink-0 text-[#0d0100] group-hover:opacity-75 transition-opacity" strokeWidth={1.8} />
                   <span className="font-medium">{site.phone}</span>
                 </a>
-
-                <a
-                  href={`mailto:${site.email}`}
-                  className="flex items-center gap-3 font-['Lexend'] text-[14px] text-[#524e4e] hover:text-[#0d0100] transition-colors group"
-                >
-                  <Mail className="size-5 shrink-0 text-[#0d0100] group-hover:opacity-75 transition-opacity" strokeWidth={1.8} />
-                  <span>{site.email}</span>
-                </a>
+                {/* Cloudflare email obfuscation wrapper to prevent bot 404 /cdn-cgi/ crawling */}
+                <div
+                  className="contents"
+                  dangerouslySetInnerHTML={{
+                    __html: `<!--email_off--><a href="mailto:${site.email}" class="flex items-center gap-3 font-['Lexend'] text-[14px] text-[#524e4e] hover:text-[#0d0100] transition-colors group"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0 text-[#0d0100] group-hover:opacity-75 transition-opacity"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>${site.email}</span></a><!--/email_off-->`,
+                  }}
+                />
               </div>
             </div>
           </div>
