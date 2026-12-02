@@ -21,6 +21,9 @@ import {
   CalendarClock,
   Calendar as CalendarIcon,
   BarChart3,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
 } from "lucide-react";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import { AdminLoginPage } from "@/components/admin/AdminLoginPage";
@@ -60,10 +63,23 @@ export function AdminLayout({
     adminUser,
   } = useAdminStore();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [openGroups, setOpenGroups] = useState({
+    main: true,
+    business: true,
+    system: true,
+  });
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    try {
+      if (localStorage.getItem("pm_admin_sidebar_collapsed") === "1") {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // ignore
+    }
     checkSession();
 
     // Google ve arama motorlarının admin paneli indekslemesini engelle
@@ -234,58 +250,83 @@ export function AdminLayout({
     },
   ];
 
+  function toggleCollapse() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("pm_admin_sidebar_collapsed", next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }
+
+  function toggleGroup(key: "main" | "business" | "system") {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
   return (
-    <div className="min-h-screen bg-[#f7f6f1] text-[#09090b] flex flex-col md:flex-row font-['Lexend',sans-serif]">
-      {/* Mobile Top Header */}
-      <div className="md:hidden bg-black text-white px-4 py-3.5 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
+    <div className="min-h-screen bg-[#f5f5f4] text-[#09090b] flex flex-col lg:flex-row font-['Lexend',sans-serif]">
+      {/* Mobile & Tablet Top Header (< lg) */}
+      <div className="lg:hidden bg-[#111113] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
         <div className="flex items-center gap-3">
           <img
             src="/images/logo-header.png"
             alt="Parlak Mobilya"
             className="h-6 w-auto object-contain brightness-0 invert"
           />
-          <span className="font-semibold text-[15px] tracking-tight text-white/90">Admin Panel</span>
+          <span className="font-semibold text-[14.5px] tracking-tight text-white/90">Yönetim Paneli</span>
         </div>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+          className="p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
           aria-label="Menüyü Aç/Kapat"
         >
           {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Backdrop Overlay */}
+      {/* Mobile & Tablet Drawer Backdrop Overlay */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] md:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] lg:hidden"
         />
       )}
 
-      {/* Sidebar - Sleek Deep Black */}
+      {/* Sidebar - Collapsible Corporate Dark Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[270px] bg-black text-[#a1a1aa] flex flex-col justify-between p-5 transition-transform duration-300 ease-in-out md:sticky md:top-0 md:h-screen md:overflow-y-auto md:shrink-0 md:translate-x-0 md:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#111113] text-[#a1a1aa] flex flex-col justify-between transition-all duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+          sidebarCollapsed ? "lg:w-[74px] lg:px-2.5 lg:py-4" : "lg:w-[248px] lg:p-4"
+        } w-[264px] p-4 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         <div>
-          {/* Brand Logo & ADMIN Pill */}
-          <div className="flex items-center justify-between pb-5 pt-1 border-b border-white/10">
-            <Link to="/admin/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 group">
-              <img
-                src="/images/logo-header.png"
-                alt="Parlak Mobilya"
-                className="h-7 max-w-[150px] w-auto object-contain brightness-0 invert"
-              />
-            </Link>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold tracking-wider uppercase border border-white/20">
-                ADMIN
-              </span>
+          {/* Brand Logo & Collapse Button */}
+          <div className="flex items-center justify-between pb-4 pt-1 border-b border-white/10 gap-2">
+            {!sidebarCollapsed && (
+              <Link to="/admin/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 min-w-0">
+                <img
+                  src="/images/logo-header.png"
+                  alt="Parlak Mobilya"
+                  className="h-6 max-w-[140px] w-auto object-contain brightness-0 invert"
+                />
+              </Link>
+            )}
+            <div className={`flex items-center gap-1.5 ${sidebarCollapsed ? "mx-auto" : ""}`}>
+              <button
+                type="button"
+                onClick={toggleCollapse}
+                title={sidebarCollapsed ? "Menüyü Genişlet" : "Menüyü Daralt"}
+                className="hidden lg:inline-flex p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+              </button>
               <button
                 onClick={() => setMobileOpen(false)}
-                className="md:hidden p-1 text-white/50 hover:text-white cursor-pointer"
+                className="lg:hidden p-1.5 text-white/50 hover:text-white cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -293,141 +334,182 @@ export function AdminLayout({
           </div>
 
           {/* Nav Group 1: MAIN */}
-          <div className="mt-6">
-            <span className="text-[11px] font-semibold text-white/40 tracking-wider uppercase px-3 block mb-2 font-mono">
-              ANA MENÜ
-            </span>
-            <nav className="space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-[14px] text-[14px] font-medium transition-all ${
-                      item.active
-                        ? "bg-[#18181b] text-white shadow-sm font-semibold border-l-4 border-white"
-                        : "hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`size-[18px] ${item.active ? "text-white" : "text-white/60"}`} />
-                      <span>{item.label}</span>
-                    </div>
-                    {item.badge ? (
-                      <span className="px-2 py-0.5 rounded-full bg-white text-black text-[11px] font-bold">
-                        {item.badge}
-                      </span>
-                    ) : item.count !== undefined ? (
-                      <span className="text-[12px] text-white/40 font-mono">
-                        {item.count}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="mt-5">
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => toggleGroup("main")}
+                className="w-full flex items-center justify-between text-[10.5px] font-semibold text-white/45 tracking-wider uppercase px-2.5 mb-1.5 font-mono hover:text-white/70 cursor-pointer"
+              >
+                <span>ANA MENÜ</span>
+                <ChevronDown className={`size-3.5 transition-transform ${openGroups.main ? "" : "-rotate-90"}`} />
+              </button>
+            )}
+            {(openGroups.main || sidebarCollapsed) && (
+              <nav className="space-y-0.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={sidebarCollapsed ? item.label : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center ${
+                        sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2"
+                      } rounded-lg text-[13.5px] font-medium transition-all ${
+                        item.active
+                          ? "bg-white/12 text-white font-semibold"
+                          : "hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className={`size-[17px] shrink-0 ${item.active ? "text-white" : "text-white/60"}`} />
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      </div>
+                      {!sidebarCollapsed && (
+                        item.badge ? (
+                          <span className="px-1.5 py-0.5 rounded-md bg-white text-black text-[10.5px] font-bold">
+                            {item.badge}
+                          </span>
+                        ) : item.count !== undefined ? (
+                          <span className="text-[11.5px] text-white/40 font-mono">{item.count}</span>
+                        ) : null
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
           </div>
 
           {/* Nav Group 2: İŞLETME YÖNETİMİ */}
-          <div className="mt-7">
-            <span className="text-[11px] font-semibold text-white/40 tracking-wider uppercase px-3 block mb-2 font-mono">
-              İŞLETME YÖNETİMİ
-            </span>
-            <nav className="space-y-1">
-              {businessItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2 rounded-[14px] text-[13.5px] font-medium transition-all ${
-                      item.active
-                        ? "bg-[#18181b] text-white shadow-sm font-semibold border-l-4 border-white"
-                        : "hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`size-[17px] ${item.active ? "text-white" : "text-white/60"}`} />
-                      <span>{item.label}</span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="mt-5">
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => toggleGroup("business")}
+                className="w-full flex items-center justify-between text-[10.5px] font-semibold text-white/45 tracking-wider uppercase px-2.5 mb-1.5 font-mono hover:text-white/70 cursor-pointer"
+              >
+                <span>İŞLETME YÖNETİMİ</span>
+                <ChevronDown className={`size-3.5 transition-transform ${openGroups.business ? "" : "-rotate-90"}`} />
+              </button>
+            )}
+            {(openGroups.business || sidebarCollapsed) && (
+              <nav className="space-y-0.5">
+                {businessItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={sidebarCollapsed ? item.label : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center ${
+                        sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2"
+                      } rounded-lg text-[13.5px] font-medium transition-all ${
+                        item.active
+                          ? "bg-white/12 text-white font-semibold"
+                          : "hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className={`size-[17px] shrink-0 ${item.active ? "text-white" : "text-white/60"}`} />
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
           </div>
 
           {/* Nav Group 3: SYSTEM & SETTINGS */}
-          <div className="mt-7">
-            <span className="text-[11px] font-semibold text-white/40 tracking-wider uppercase px-3 block mb-2 font-mono">
-              AYARLAR & SİSTEM
-            </span>
-            <nav className="space-y-1">
-              {settingItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-[14px] text-[14px] font-medium transition-all ${
-                      item.active
-                        ? "bg-[#18181b] text-white shadow-sm font-semibold border-l-4 border-white"
-                        : "hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`size-[18px] ${item.active ? "text-white" : "text-white/60"}`} />
-                      <span>{item.label}</span>
-                    </div>
-                  </Link>
-                );
-              })}
-
-              <a
-                href={
-                  typeof window !== "undefined" && window.location.hostname.startsWith("admin.")
-                    ? "https://parlakmobilyadekorasyon.com/"
-                    : "/"
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-[14px] text-[14px] font-medium hover:bg-white/5 hover:text-white transition text-white/70"
+          <div className="mt-5">
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => toggleGroup("system")}
+                className="w-full flex items-center justify-between text-[10.5px] font-semibold text-white/45 tracking-wider uppercase px-2.5 mb-1.5 font-mono hover:text-white/70 cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <ExternalLink className="size-[18px] text-white/50" />
-                  <span>Canlı Siteyi Gör</span>
-                </div>
-                <ChevronRight className="size-3.5 text-white/30" />
-              </a>
-            </nav>
+                <span>AYARLAR & SİSTEM</span>
+                <ChevronDown className={`size-3.5 transition-transform ${openGroups.system ? "" : "-rotate-90"}`} />
+              </button>
+            )}
+            {(openGroups.system || sidebarCollapsed) && (
+              <nav className="space-y-0.5">
+                {settingItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={sidebarCollapsed ? item.label : undefined}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center ${
+                        sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2"
+                      } rounded-lg text-[13.5px] font-medium transition-all ${
+                        item.active
+                          ? "bg-white/12 text-white font-semibold"
+                          : "hover:bg-white/5 hover:text-white"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className={`size-[17px] shrink-0 ${item.active ? "text-white" : "text-white/60"}`} />
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      </div>
+                    </Link>
+                  );
+                })}
+
+                <a
+                  href={
+                    typeof window !== "undefined" && window.location.hostname.startsWith("admin.")
+                      ? "https://parlakmobilyadekorasyon.com/"
+                      : "/"
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  title={sidebarCollapsed ? "Canlı Siteyi Gör" : undefined}
+                  className={`flex items-center ${
+                    sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between px-3 py-2"
+                  } rounded-lg text-[13.5px] font-medium hover:bg-white/5 hover:text-white transition text-white/70`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ExternalLink className="size-[17px] shrink-0 text-white/50" />
+                    {!sidebarCollapsed && <span className="truncate">Canlı Siteyi Gör</span>}
+                  </div>
+                  {!sidebarCollapsed && <ChevronRight className="size-3.5 text-white/30" />}
+                </a>
+              </nav>
+            )}
           </div>
         </div>
 
         {/* Bottom User / Logout */}
-        <div className="mt-6 pt-4 border-t border-white/10">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="size-8 rounded-full bg-[#18181b] border border-white/20 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                AP
+        <div className="mt-6 pt-3 border-t border-white/10">
+          <div className={`flex items-center ${sidebarCollapsed ? "justify-center" : "justify-between px-1"}`}>
+            {!sidebarCollapsed && (
+              <div className="flex items-center gap-2.5 overflow-hidden">
+                <div className="size-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  AP
+                </div>
+                <div className="truncate">
+                  <span className="text-[12.5px] font-medium text-white block truncate">
+                    {adminUser?.name || "Ahmet Parlak"}
+                  </span>
+                  <span className="text-[11px] text-white/50 block truncate">
+                    {adminUser?.email || "Yönetici"}
+                  </span>
+                </div>
               </div>
-              <div className="truncate">
-                <span className="text-[13px] font-medium text-white block truncate">
-                  {adminUser?.name || "Ahmet Parlak"}
-                </span>
-                <span className="text-[11px] text-white/50 block truncate">
-                  {adminUser?.email || "Yönetici"}
-                </span>
-              </div>
-            </div>
+            )}
             <button
               onClick={async () => {
                 await logout();
               }}
               title="Çıkış Yap"
-              className="p-2 text-white/50 hover:text-white hover:bg-white/5 rounded-lg transition cursor-pointer"
+              className="p-2 text-white/55 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer"
             >
               <LogOut className="size-4" />
             </button>
@@ -439,25 +521,25 @@ export function AdminLayout({
       <main className="flex-1 flex flex-col min-w-0">
         {/* Top Breadcrumb / Action Bar */}
         <header
-          className={`px-6 py-6 sm:px-8 md:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/5 bg-white/60 backdrop-blur-sm ${
+          className={`px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 bg-white ${
             stickyHeader ? "sticky top-0 z-30" : ""
           }`}
         >
-          <div>
-            <h1 className="text-[26px] sm:text-[30px] font-display font-semibold tracking-[-0.03em] text-[#09090b]">
+          <div className="min-w-0">
+            <h1 className="text-[20px] sm:text-[24px] font-display font-semibold tracking-tight text-zinc-900 truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-1 text-[14px] text-black/50">
+              <p className="mt-0.5 text-[13px] text-zinc-500">
                 {subtitle}
               </p>
             )}
           </div>
-          {actions && <div className="flex items-center gap-3 shrink-0">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
         </header>
 
         {/* Page Body */}
-        <div className="flex-1 p-6 sm:p-8 max-w-[1600px] w-full mx-auto">
+        <div className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1600px] w-full mx-auto">
           {children}
         </div>
       </main>

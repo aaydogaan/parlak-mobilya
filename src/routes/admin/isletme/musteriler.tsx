@@ -4,10 +4,24 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizCustomerServerFn,
+  deleteBizCustomerServerFn,
   saveBizCustomerServerFn,
   type BizCustomer,
 } from "@/lib/server/business";
-import { Archive, Mail, MapPin, Phone, Plus, Search, User, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Archive,
+  FileText,
+  Mail,
+  MapPin,
+  Phone,
+  Plus,
+  Printer,
+  Search,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 
 export const Route = createFileRoute("/admin/isletme/musteriler")({
   component: BizMusterilerPage,
@@ -34,6 +48,8 @@ function BizMusterilerPage() {
   const [saving, setSaving] = useState(false);
 
   const [detailCustomer, setDetailCustomer] = useState<BizCustomer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BizCustomer | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = useMemo(() => {
     return bundle.customers.filter((c) => {
@@ -58,7 +74,36 @@ function BizMusterilerPage() {
     const totalSales = receivables.reduce((s, r) => s + r.totalAmount, 0);
     const totalPaid = receivables.reduce((s, r) => s + r.paidAmount, 0);
     const remaining = receivables.reduce((s, r) => s + r.remainingAmount, 0);
-    return { orders, receivables, totalSales, totalPaid, remaining };
+
+    // Unified chronological ledger rows for corporate statement view
+    const statementRows: Array<{
+      date: string;
+      description: string;
+      debit: number;
+      credit: number;
+      method?: string;
+    }> = [];
+
+    for (const r of receivables) {
+      statementRows.push({
+        date: r.createdAt.slice(0, 10),
+        description: `Satış / Alacak: ${r.title}`,
+        debit: r.totalAmount,
+        credit: 0,
+      });
+      for (const p of r.payments) {
+        statementRows.push({
+          date: p.paymentDate,
+          description: `Tahsilat (${r.title})${p.note ? ` — ${p.note}` : ""}`,
+          debit: 0,
+          credit: p.amount,
+          method: p.paymentMethod,
+        });
+      }
+    }
+    statementRows.sort((a, b) => a.date.localeCompare(b.date));
+
+    return { orders, receivables, totalSales, totalPaid, remaining, statementRows };
   }
 
   function openCreate() {
@@ -114,39 +159,55 @@ function BizMusterilerPage() {
     }
   }
 
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const next = await deleteBizCustomerServerFn({ data: { id: deleteTarget.id } });
+      setBundle(next);
+      setDeleteTarget(null);
+    } catch (err: any) {
+      alert(err?.message || "Müşteri silinemedi.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const detailStats = detailCustomer ? getCustomerStats(detailCustomer) : null;
 
   return (
     <AdminLayout
       title="Müşteriler & Cari Hesaplar"
-      subtitle="Müşteri iletişim bilgileri, geçmiş siparişler, tahsilatlar ve açık alacak bakiyeleri."
+      subtitle="Müşteri kayıtları, iletişim bilgileri ve kurumsal cari hesap ekstreleri."
       actions={
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-zinc-800 transition shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-[13.5px] font-semibold text-white hover:bg-zinc-800 transition cursor-pointer"
         >
           <Plus className="size-4" />
-          <span>Yeni Müşteri Ekle</span>
+          <span>Yeni Müşteri</span>
         </button>
       }
     >
-      <div className="bg-white rounded-[20px] p-4 border border-black/5 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-3.5 border border-zinc-200 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-black/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Müşteri adı, telefon veya adres ara..."
-            className="w-full rounded-full bg-[#f7f6f1] border border-black/5 py-2 pl-10 pr-4 text-[13.5px] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg bg-zinc-50 border border-zinc-200 py-2 pl-9 pr-3.5 text-[13.5px] focus:bg-white focus:border-zinc-400 focus:outline-none"
           />
         </div>
         <button
           type="button"
           onClick={() => setShowArchived((v) => !v)}
-          className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium cursor-pointer inline-flex items-center gap-1.5 ${
-            showArchived ? "bg-amber-100 text-amber-900" : "bg-[#f7f6f1] text-black/65"
+          className={`px-3.5 py-2 rounded-lg text-[13px] font-medium border cursor-pointer inline-flex items-center gap-1.5 ${
+            showArchived
+              ? "bg-amber-50 border-amber-200 text-amber-900"
+              : "bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50"
           }`}
         >
           <Archive className="size-3.5" />
@@ -155,92 +216,109 @@ function BizMusterilerPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-[22px] p-12 text-center text-black/50 border border-black/5">
+        <div className="bg-white rounded-xl p-12 text-center text-zinc-500 border border-zinc-200">
           Yükleniyor...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-[22px] p-12 text-center border border-black/5">
-          <User className="size-10 text-black/20 mx-auto mb-3" />
-          <p className="text-[15px] font-medium text-black/70">Kayıtlı müşteri bulunamadı.</p>
+        <div className="bg-white rounded-xl p-12 text-center border border-zinc-200">
+          <User className="size-9 text-zinc-300 mx-auto mb-2.5" />
+          <p className="text-[14.5px] font-medium text-zinc-600">Kayıtlı müşteri bulunamadı.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((c) => {
             const st = getCustomerStats(c);
             return (
               <div
                 key={c.id}
-                className="bg-white rounded-[22px] border border-black/5 p-5 shadow-sm flex flex-col justify-between"
+                className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between hover:border-zinc-300 transition"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-[17px] font-display font-bold text-[#09090b]">{c.name}</h3>
-                    {st.remaining > 0 && (
-                      <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[11.5px] font-semibold">
-                        {formatTL(st.remaining)} Alacak
+                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-zinc-100">
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-semibold text-zinc-900 truncate">{c.name}</h3>
+                      <a
+                        href={`tel:${c.phone.replace(/\s+/g, "")}`}
+                        className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-emerald-700 font-medium hover:underline"
+                      >
+                        <Phone className="size-3.5" />
+                        <span>{c.phone}</span>
+                      </a>
+                    </div>
+                    {st.remaining > 0 ? (
+                      <span className="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11.5px] font-semibold shrink-0">
+                        {formatTL(st.remaining)}
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-600 text-[11.5px] font-medium shrink-0">
+                        Bakiye: 0 ₺
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-3 space-y-1.5 text-[13px] text-black/65">
-                    <a
-                      href={`tel:${c.phone.replace(/\s+/g, "")}`}
-                      className="inline-flex items-center gap-2 text-emerald-700 font-medium hover:underline"
-                    >
-                      <Phone className="size-3.5" />
-                      <span>{c.phone}</span>
-                    </a>
+                  <div className="mt-3 space-y-1.5 text-[12.5px] text-zinc-600">
                     {c.email && (
                       <div className="flex items-center gap-2">
-                        <Mail className="size-3.5 text-black/40" />
+                        <Mail className="size-3.5 text-zinc-400 shrink-0" />
                         <span className="truncate">{c.email}</span>
                       </div>
                     )}
                     {c.address && (
                       <div className="flex items-start gap-2">
-                        <MapPin className="size-3.5 text-black/40 shrink-0 mt-0.5" />
+                        <MapPin className="size-3.5 text-zinc-400 shrink-0 mt-0.5" />
                         <span className="line-clamp-2">{c.address}</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-[14px] bg-[#f7f6f1] p-3 text-center">
-                    <div>
-                      <span className="text-[11px] text-black/50 block">Toplam İşlem</span>
-                      <span className="text-[13.5px] font-bold">{formatTL(st.totalSales)}</span>
+                  <div className="mt-4 grid grid-cols-2 divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50 text-center">
+                    <div className="p-2.5">
+                      <span className="text-[11px] text-zinc-500 block">Toplam İşlem</span>
+                      <span className="text-[13.5px] font-semibold text-zinc-900">
+                        {formatTL(st.totalSales)}
+                      </span>
                     </div>
-                    <div>
-                      <span className="text-[11px] text-black/50 block">Tahsil Edilen</span>
-                      <span className="text-[13.5px] font-bold text-emerald-700">
+                    <div className="p-2.5">
+                      <span className="text-[11px] text-zinc-500 block">Tahsil Edilen</span>
+                      <span className="text-[13.5px] font-semibold text-emerald-700">
                         {formatTL(st.totalPaid)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-black/5 flex items-center justify-between gap-2">
+                <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setDetailCustomer(c)}
-                    className="px-4 py-1.5 rounded-full bg-black text-white text-[12.5px] font-medium hover:bg-zinc-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-900 text-white text-[12.5px] font-medium hover:bg-zinc-800 cursor-pointer"
                   >
-                    Cari Hesap / Geçmiş
+                    <FileText className="size-3.5" />
+                    <span>Cari Ekstre</span>
                   </button>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => openEdit(c)}
-                      className="px-3 py-1.5 rounded-full border border-black/10 text-[12.5px] hover:bg-black/5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-zinc-200 text-[12.5px] text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                     >
                       Düzenle
                     </button>
                     <button
                       type="button"
                       onClick={() => handleArchive(c)}
-                      className="p-2 rounded-full border border-black/10 text-black/50 hover:text-black cursor-pointer"
+                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 cursor-pointer"
                       title={c.archived ? "Arşivden Çıkar" : "Arşivle"}
                     >
                       <Archive className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(c)}
+                      className="p-1.5 rounded-lg border border-zinc-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                      title="Kalıcı Sil"
+                    >
+                      <Trash2 className="size-3.5" />
                     </button>
                   </div>
                 </div>
@@ -252,80 +330,80 @@ function BizMusterilerPage() {
 
       {/* Create/Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl border border-black/10">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
-              <h3 className="font-display font-bold text-[19px]">
-                {editing ? "Müşteriyi Düzenle" : "Yeni Müşteri Ekle"}
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-xl border border-zinc-200 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
+              <h3 className="font-display font-semibold text-[18px] text-zinc-900">
+                {editing ? "Müşteri Bilgilerini Düzenle" : "Yeni Müşteri Kaydı"}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-black/40 hover:text-black cursor-pointer"
+                className="p-1 text-zinc-400 hover:text-zinc-700 cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <form onSubmit={handleSave} className="mt-5 space-y-4 text-[14px]">
+            <form onSubmit={handleSave} className="mt-4 space-y-3.5 text-[14px]">
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Ad Soyad *</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Ad Soyad *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Telefon *</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Telefon *</label>
                 <input
                   type="text"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">E-posta</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">E-posta</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Adres</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Adres</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Özel Notlar</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Özel Notlar</label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2"
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-black/15 text-[13.5px] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] text-zinc-700 cursor-pointer"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 rounded-full bg-black text-white text-[13.5px] font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
                 >
                   {saving ? "Kaydediliyor..." : "Kaydet"}
                 </button>
@@ -335,111 +413,200 @@ function BizMusterilerPage() {
         </div>
       )}
 
-      {/* Customer Cari Detail Modal */}
+      {/* Corporate Cari Hesap Statement Modal */}
       {detailCustomer && detailStats && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl rounded-[24px] bg-white p-6 sm:p-7 shadow-2xl border border-black/10 my-8">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+          <div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="px-5 py-4 sm:px-6 border-b border-zinc-200 bg-zinc-50 flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-display font-bold text-[20px]">{detailCustomer.name}</h3>
-                <p className="text-[13px] text-black/55">{detailCustomer.phone}</p>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                  CARİ HESAP EKSTRESİ · PARLAK MOBİLYA
+                </span>
+                <h3 className="font-display font-bold text-[19px] text-zinc-900 mt-0.5">
+                  {detailCustomer.name}
+                </h3>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-zinc-600">
+                  <span>Tel: {detailCustomer.phone}</span>
+                  {detailCustomer.email && <span>E-posta: {detailCustomer.email}</span>}
+                  {detailCustomer.address && <span>Adres: {detailCustomer.address}</span>}
+                </div>
               </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                >
+                  <Printer className="size-3.5" />
+                  <span>Yazdır</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailCustomer(null)}
+                  className="p-1.5 text-zinc-400 hover:text-zinc-800 cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
+              {/* Summary Table Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50">
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Toplam Borçlandırma
+                  </span>
+                  <span className="mt-1 text-[18px] font-bold text-zinc-900 block">
+                    {formatTL(detailStats.totalSales)}
+                  </span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Toplam Tahsilat
+                  </span>
+                  <span className="mt-1 text-[18px] font-bold text-emerald-700 block">
+                    {formatTL(detailStats.totalPaid)}
+                  </span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Güncel Kalan Bakiye
+                  </span>
+                  <span
+                    className={`mt-1 text-[18px] font-bold block ${
+                      detailStats.remaining > 0 ? "text-red-700" : "text-zinc-900"
+                    }`}
+                  >
+                    {formatTL(detailStats.remaining)}
+                  </span>
+                </div>
+              </div>
+
+              {detailCustomer.notes && (
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-[13px] text-zinc-700">
+                  <strong className="text-zinc-900">Müşteri Notu:</strong> {detailCustomer.notes}
+                </div>
+              )}
+
+              {/* Chronological Statement Table */}
+              <div>
+                <h4 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider mb-2.5">
+                  Hesap Hareketleri ({detailStats.statementRows.length})
+                </h4>
+                {detailStats.statementRows.length === 0 ? (
+                  <p className="text-[13px] text-zinc-500 py-6 text-center border border-zinc-200 rounded-lg">
+                    Bu müşteriye ait cari hesap hareketi bulunmuyor.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto rounded-lg border border-zinc-200">
+                    <table className="w-full text-left border-collapse text-[13px]">
+                      <thead>
+                        <tr className="bg-zinc-50 border-b border-zinc-200 text-[11.5px] font-semibold text-zinc-600 uppercase">
+                          <th className="py-2.5 px-3.5">Tarih</th>
+                          <th className="py-2.5 px-3.5">Açıklama</th>
+                          <th className="py-2.5 px-3.5 text-right">Borç</th>
+                          <th className="py-2.5 px-3.5 text-right">Tahsilat</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {detailStats.statementRows.map((row, idx) => (
+                          <tr key={idx} className="hover:bg-zinc-50/70">
+                            <td className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[12px] text-zinc-600">
+                              {formatTrDate(row.date)}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-zinc-900">
+                              {row.description}
+                              {row.method && (
+                                <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
+                                  {row.method}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-right whitespace-nowrap font-medium text-zinc-900">
+                              {row.debit > 0 ? formatTL(row.debit) : "—"}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                              {row.credit > 0 ? formatTL(row.credit) : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Orders Summary */}
+              {detailStats.orders.length > 0 && (
+                <div>
+                  <h4 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider mb-2.5">
+                    Bağlı Siparişler ({detailStats.orders.length})
+                  </h4>
+                  <div className="overflow-x-auto rounded-lg border border-zinc-200">
+                    <table className="w-full text-left border-collapse text-[13px]">
+                      <thead>
+                        <tr className="bg-zinc-50 border-b border-zinc-200 text-[11.5px] font-semibold text-zinc-600 uppercase">
+                          <th className="py-2 px-3.5">Ürün / Proje</th>
+                          <th className="py-2 px-3.5">Teslimat</th>
+                          <th className="py-2 px-3.5">Durum</th>
+                          <th className="py-2 px-3.5 text-right">Tutar</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {detailStats.orders.map((o) => (
+                          <tr key={o.id}>
+                            <td className="py-2.5 px-3.5 font-medium text-zinc-900">{o.productName}</td>
+                            <td className="py-2.5 px-3.5 text-zinc-600 whitespace-nowrap">
+                              {formatTrDate(o.deliveryDate)}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-zinc-700">{o.status}</td>
+                            <td className="py-2.5 px-3.5 text-right font-semibold whitespace-nowrap">
+                              {formatTL(o.totalAmount)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Permanent Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-zinc-200 text-center">
+            <div className="mx-auto size-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3">
+              <AlertTriangle className="size-5" />
+            </div>
+            <h3 className="font-display font-semibold text-[18px] text-zinc-900">
+              Müşteriyi Kalıcı Olarak Sil?
+            </h3>
+            <p className="mt-2 text-[13.5px] text-zinc-600">
+              <strong>{deleteTarget.name}</strong> kaydı veritabanından kalıcı olarak silinecektir.
+              (Geçmiş alacak/sipariş kayıtları isimle korunur.)
+            </p>
+            <div className="mt-5 flex gap-2.5">
               <button
                 type="button"
-                onClick={() => setDetailCustomer(null)}
-                className="p-1.5 text-black/40 hover:text-black cursor-pointer"
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 rounded-lg border border-zinc-300 py-2 text-[13.5px] font-medium text-zinc-700 cursor-pointer"
               >
-                <X className="size-5" />
+                Vazgeç
               </button>
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 gap-3 rounded-[16px] bg-[#f7f6f1] p-4 text-center">
-              <div>
-                <span className="text-[11.5px] text-black/50 block">Toplam Satış / Alacak</span>
-                <span className="text-[16px] font-bold">{formatTL(detailStats.totalSales)}</span>
-              </div>
-              <div>
-                <span className="text-[11.5px] text-black/50 block">Alınan Ödemeler</span>
-                <span className="text-[16px] font-bold text-emerald-700">
-                  {formatTL(detailStats.totalPaid)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11.5px] text-black/50 block">Kalan Alacak</span>
-                <span className="text-[16px] font-bold text-amber-700">
-                  {formatTL(detailStats.remaining)}
-                </span>
-              </div>
-            </div>
-
-            {detailCustomer.notes && (
-              <div className="mt-4 rounded-[14px] bg-amber-50/70 border border-amber-200/70 p-3 text-[13px] text-amber-950">
-                <strong>Not:</strong> {detailCustomer.notes}
-              </div>
-            )}
-
-            <div className="mt-5 space-y-4 max-h-80 overflow-y-auto pr-1">
-              <div>
-                <h4 className="text-[12.5px] font-semibold text-black/55 uppercase tracking-wider mb-2">
-                  Siparişler ({detailStats.orders.length})
-                </h4>
-                {detailStats.orders.length === 0 ? (
-                  <p className="text-[13px] text-black/45">Sipariş kaydı yok.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {detailStats.orders.map((o) => (
-                      <div
-                        key={o.id}
-                        className="flex items-center justify-between rounded-[14px] bg-[#f7f6f1] px-4 py-2.5 text-[13px]"
-                      >
-                        <div>
-                          <span className="font-semibold">{o.productName}</span>
-                          <span className="text-black/50 block text-[12px]">
-                            Durum: {o.status} · Teslimat: {formatTrDate(o.deliveryDate)}
-                          </span>
-                        </div>
-                        <span className="font-bold">{formatTL(o.totalAmount)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <h4 className="text-[12.5px] font-semibold text-black/55 uppercase tracking-wider mb-2">
-                  Alacak & Tahsilat Hareketleri ({detailStats.receivables.length})
-                </h4>
-                {detailStats.receivables.length === 0 ? (
-                  <p className="text-[13px] text-black/45">Alacak hareketi yok.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {detailStats.receivables.map((r) => (
-                      <div key={r.id} className="rounded-[14px] border border-black/10 p-3 text-[13px]">
-                        <div className="flex items-center justify-between font-semibold">
-                          <span>{r.title}</span>
-                          <span>
-                            {formatTL(r.paidAmount)} / {formatTL(r.totalAmount)}
-                          </span>
-                        </div>
-                        {r.payments.length > 0 && (
-                          <div className="mt-2 pt-2 border-t border-black/5 space-y-1 text-[12px] text-black/65">
-                            {r.payments.map((p) => (
-                              <div key={p.id} className="flex justify-between">
-                                <span>
-                                  {formatTrDate(p.paymentDate)} · {p.paymentMethod}
-                                </span>
-                                <span className="text-emerald-700 font-semibold">
-                                  +{formatTL(p.amount)}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDelete}
+                className="flex-1 rounded-lg bg-red-600 py-2 text-[13.5px] font-semibold text-white hover:bg-red-700 cursor-pointer disabled:opacity-50"
+              >
+                {deleting ? "Siliniyor..." : "Evet, Kalıcı Sil"}
+              </button>
             </div>
           </div>
         </div>

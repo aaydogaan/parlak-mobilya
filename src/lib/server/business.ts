@@ -440,6 +440,17 @@ export const archiveBizCustomerServerFn = createServerFn({ method: "POST" })
     return fetchFullBundle();
   });
 
+export const deleteBizCustomerServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_customers WHERE id = ${data.id}`;
+    return fetchFullBundle();
+  });
+
 const SupplierInputSchema = z.object({
   id: z.number().int().positive().optional(),
   name: z.string().trim().min(2).max(160),
@@ -489,6 +500,17 @@ export const archiveBizSupplierServerFn = createServerFn({ method: "POST" })
     const sql = await getSql();
     await ensureBusinessTables(sql);
     await sql`UPDATE biz_suppliers SET archived = ${data.archived}, updated_at = now() WHERE id = ${data.id}`;
+    return fetchFullBundle();
+  });
+
+export const deleteBizSupplierServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_suppliers WHERE id = ${data.id}`;
     return fetchFullBundle();
   });
 
@@ -608,6 +630,17 @@ export const archiveBizOrderServerFn = createServerFn({ method: "POST" })
     return fetchFullBundle();
   });
 
+export const deleteBizOrderServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_orders WHERE id = ${data.id}`;
+    return fetchFullBundle();
+  });
+
 const LedgerInputSchema = z.object({
   id: z.number().int().positive().optional(),
   type: z.enum(["receivable", "payable"]),
@@ -689,6 +722,17 @@ export const archiveBizLedgerServerFn = createServerFn({ method: "POST" })
     const sql = await getSql();
     await ensureBusinessTables(sql);
     await sql`UPDATE biz_ledger SET archived = ${data.archived}, updated_at = now() WHERE id = ${data.id}`;
+    return fetchFullBundle();
+  });
+
+export const deleteBizLedgerServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_ledger WHERE id = ${data.id}`;
     return fetchFullBundle();
   });
 

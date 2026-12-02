@@ -4,11 +4,12 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizOrderServerFn,
+  deleteBizOrderServerFn,
   saveBizOrderServerFn,
   type BizOrder,
   type BizOrderStatus,
 } from "@/lib/server/business";
-import { Archive, Calendar, Package, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, Archive, Calendar, Package, Plus, Search, Trash2, X } from "lucide-react";
 
 export const Route = createFileRoute("/admin/isletme/siparisler")({
   component: BizSiparislerPage,
@@ -47,6 +48,7 @@ function BizSiparislerPage() {
   const [notes, setNotes] = useState("");
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<BizOrder | null>(null);
 
   const activeCustomers = bundle.customers.filter((c) => !c.archived);
 
@@ -128,6 +130,17 @@ function BizSiparislerPage() {
       setBundle(next);
     } catch (err: any) {
       alert(err?.message || "İşlem başarısız.");
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    try {
+      const next = await deleteBizOrderServerFn({ data: { id: deleteTarget.id } });
+      setBundle(next);
+      setDeleteTarget(null);
+    } catch (err: any) {
+      alert(err?.message || "Sipariş silinemedi.");
     }
   }
 
@@ -269,10 +282,48 @@ function BizSiparislerPage() {
                   >
                     <Archive className="size-3.5" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(o)}
+                    className="p-2 rounded-full border border-black/10 text-red-600 hover:bg-red-50 cursor-pointer"
+                    title="Kalıcı Sil"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
                 </div>
               </div>
             );
           })}
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-zinc-200 text-center">
+            <div className="mx-auto size-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3">
+              <AlertTriangle className="size-5" />
+            </div>
+            <h3 className="font-display font-semibold text-[18px]">Siparişi Kalıcı Sil?</h3>
+            <p className="mt-2 text-[13.5px] text-zinc-600">
+              <strong>{deleteTarget.customerName} — {deleteTarget.productName}</strong> siparişi kalıcı olarak silinecektir.
+            </p>
+            <div className="mt-5 flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 rounded-lg border border-zinc-300 py-2 text-[13.5px] cursor-pointer"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="flex-1 rounded-lg bg-red-600 py-2 text-[13.5px] font-semibold text-white hover:bg-red-700 cursor-pointer"
+              >
+                Evet, Sil
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
