@@ -8,7 +8,9 @@ import {
   saveBizSupplierServerFn,
   type BizSupplier,
 } from "@/lib/server/business";
-import { AlertTriangle, Archive, Building2, Mail, MapPin, Phone, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Archive, Building2, ChevronLeft, ChevronRight, Edit3, Phone, Plus, Search, Trash2, X } from "lucide-react";
+
+const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/isletme/tedarikciler")({
   component: BizTedarikcilerPage,
@@ -35,6 +37,7 @@ function BizTedarikcilerPage() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BizSupplier | null>(null);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     return bundle.suppliers.filter((s) => {
@@ -48,6 +51,10 @@ function BizTedarikcilerPage() {
       );
     });
   }, [bundle.suppliers, showArchived, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   function getSupplierPayable(s: BizSupplier) {
     const payables = bundle.payables.filter(
@@ -166,91 +173,152 @@ function BizTedarikcilerPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-[22px] p-12 text-center text-black/50 border border-black/5">
+        <div className="bg-white rounded-xl p-12 text-center text-zinc-500 border border-zinc-200">
           Yükleniyor...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-[22px] p-12 text-center border border-black/5">
-          <Building2 className="size-10 text-black/20 mx-auto mb-3" />
-          <p className="text-[15px] font-medium text-black/70">Kayıtlı tedarikçi bulunamadı.</p>
+        <div className="bg-white rounded-xl p-12 text-center border border-zinc-200">
+          <Building2 className="size-9 text-zinc-300 mx-auto mb-2.5" />
+          <p className="text-[14.5px] font-medium text-zinc-600">Kayıtlı tedarikçi bulunamadı.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((s) => {
-            const st = getSupplierPayable(s);
-            return (
-              <div
-                key={s.id}
-                className="bg-white rounded-[22px] border border-black/5 p-5 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-[17px] font-display font-bold text-[#09090b]">{s.name}</h3>
-                      {s.contactName && (
-                        <span className="text-[12.5px] text-black/55">Yetkili: {s.contactName}</span>
-                      )}
-                    </div>
-                    {st.remaining > 0 && (
-                      <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[11.5px] font-semibold">
-                        {formatTL(st.remaining)} Borç
-                      </span>
-                    )}
-                  </div>
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-zinc-50 border-b border-zinc-200 text-[11px] font-semibold text-zinc-500 uppercase">
+                  <th className="py-3 px-4">Firma / Kişi</th>
+                  <th className="py-3 px-4">Yetkili</th>
+                  <th className="py-3 px-4">Telefon</th>
+                  <th className="py-3 px-4 text-right">Kalan Borç</th>
+                  <th className="py-3 px-4 text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {paged.map((s) => {
+                  const st = getSupplierPayable(s);
+                  return (
+                    <tr key={s.id} className="hover:bg-zinc-50/70 transition">
+                      <td className="py-3 px-4 font-semibold text-zinc-900">{s.name}</td>
+                      <td className="py-3 px-4 text-zinc-600">{s.contactName || "—"}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        {s.phone ? (
+                          <a
+                            href={`tel:${s.phone.replace(/\s+/g, "")}`}
+                            className="inline-flex items-center gap-1 text-emerald-700 font-medium hover:underline"
+                          >
+                            <Phone className="size-3" />
+                            <span>{s.phone}</span>
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <span className={`font-bold ${st.remaining > 0 ? "text-red-600" : "text-zinc-500"}`}>
+                          {formatTL(st.remaining)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(s)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                            title="Düzenle"
+                          >
+                            <Edit3 className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(s)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                            title={s.archived ? "Arşivden Çıkar" : "Arşivle"}
+                          >
+                            <Archive className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(s)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                            title="Kalıcı Sil"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-                  <div className="mt-3 space-y-1.5 text-[13px] text-black/65">
-                    {s.phone && (
-                      <a
-                        href={`tel:${s.phone.replace(/\s+/g, "")}`}
-                        className="inline-flex items-center gap-2 text-emerald-700 font-medium hover:underline"
-                      >
-                        <Phone className="size-3.5" />
-                        <span>{s.phone}</span>
-                      </a>
-                    )}
-                    {s.email && (
-                      <div className="flex items-center gap-2">
-                        <Mail className="size-3.5 text-black/40" />
-                        <span>{s.email}</span>
-                      </div>
-                    )}
-                    {s.address && (
-                      <div className="flex items-start gap-2">
-                        <MapPin className="size-3.5 text-black/40 shrink-0 mt-0.5" />
-                        <span>{s.address}</span>
-                      </div>
-                    )}
+          <div className="md:hidden divide-y divide-zinc-200">
+            {paged.map((s) => {
+              const st = getSupplierPayable(s);
+              return (
+                <div key={s.id} className="p-4 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-[14.5px] text-zinc-900 truncate">{s.name}</h3>
+                    <span className="text-[12px] text-zinc-500 block">
+                      {s.phone || "Telefon yok"} · Borç: {formatTL(st.remaining)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(s)}
+                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-600 cursor-pointer"
+                    >
+                      <Edit3 className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleArchive(s)}
+                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 cursor-pointer"
+                    >
+                      <Archive className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(s)}
+                      className="p-1.5 rounded-lg border border-zinc-200 text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="mt-4 pt-3 border-t border-black/5 flex items-center justify-end gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(s)}
-                    className="px-3.5 py-1.5 rounded-full border border-black/10 text-[12.5px] hover:bg-black/5 cursor-pointer"
-                  >
-                    Düzenle
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleArchive(s)}
-                    className="p-2 rounded-full border border-black/10 text-black/50 hover:text-black cursor-pointer"
-                    title={s.archived ? "Arşivden Çıkar" : "Arşivle"}
-                  >
-                    <Archive className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(s)}
-                    className="p-2 rounded-full border border-black/10 text-red-600 hover:bg-red-50 cursor-pointer"
-                    title="Kalıcı Sil"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
+          {totalPages > 1 && (
+            <div className="px-4 py-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[12.5px] text-zinc-600">
+              <span>
+                Toplam <strong>{filtered.length}</strong> tedarikçi · Sayfa{" "}
+                <strong>{safePage}</strong> / {totalPages}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       )}
 

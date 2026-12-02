@@ -11,9 +11,10 @@ import {
 import {
   AlertTriangle,
   Archive,
+  ChevronLeft,
+  ChevronRight,
+  Edit3,
   FileText,
-  Mail,
-  MapPin,
   Phone,
   Plus,
   Printer,
@@ -22,6 +23,8 @@ import {
   User,
   X,
 } from "lucide-react";
+
+const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/isletme/musteriler")({
   component: BizMusterilerPage,
@@ -50,6 +53,7 @@ function BizMusterilerPage() {
   const [detailCustomer, setDetailCustomer] = useState<BizCustomer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizCustomer | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     return bundle.customers.filter((c) => {
@@ -63,6 +67,10 @@ function BizMusterilerPage() {
       );
     });
   }, [bundle.customers, showArchived, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   function getCustomerStats(c: BizCustomer) {
     const orders = bundle.orders.filter(
@@ -196,14 +204,20 @@ function BizMusterilerPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Müşteri adı, telefon veya adres ara..."
             className="w-full rounded-lg bg-zinc-50 border border-zinc-200 py-2 pl-9 pr-3.5 text-[13.5px] focus:bg-white focus:border-zinc-400 focus:outline-none"
           />
         </div>
         <button
           type="button"
-          onClick={() => setShowArchived((v) => !v)}
+          onClick={() => {
+            setShowArchived((v) => !v);
+            setPage(1);
+          }}
           className={`px-3.5 py-2 rounded-lg text-[13px] font-medium border cursor-pointer inline-flex items-center gap-1.5 ${
             showArchived
               ? "bg-amber-50 border-amber-200 text-amber-900"
@@ -225,106 +239,182 @@ function BizMusterilerPage() {
           <p className="text-[14.5px] font-medium text-zinc-600">Kayıtlı müşteri bulunamadı.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((c) => {
-            const st = getCustomerStats(c);
-            return (
-              <div
-                key={c.id}
-                className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between hover:border-zinc-300 transition"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-zinc-100">
-                    <div className="min-w-0">
-                      <h3 className="text-[16px] font-semibold text-zinc-900 truncate">{c.name}</h3>
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-zinc-50 border-b border-zinc-200 text-[11px] font-semibold text-zinc-500 uppercase">
+                  <th className="py-3 px-4">Müşteri Adı</th>
+                  <th className="py-3 px-4">Telefon</th>
+                  <th className="py-3 px-4">Adres</th>
+                  <th className="py-3 px-4 text-right">Toplam İşlem</th>
+                  <th className="py-3 px-4 text-right">Tahsil Edilen</th>
+                  <th className="py-3 px-4 text-right">Kalan Alacak</th>
+                  <th className="py-3 px-4 text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {paged.map((c) => {
+                  const st = getCustomerStats(c);
+                  return (
+                    <tr key={c.id} className="hover:bg-zinc-50/70 transition">
+                      <td className="py-3 px-4 font-semibold text-zinc-900 whitespace-nowrap">
+                        {c.name}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <a
+                          href={`tel:${c.phone.replace(/\s+/g, "")}`}
+                          className="inline-flex items-center gap-1 text-emerald-700 font-medium hover:underline"
+                        >
+                          <Phone className="size-3" />
+                          <span>{c.phone}</span>
+                        </a>
+                      </td>
+                      <td className="py-3 px-4 text-zinc-500 max-w-[220px] truncate">
+                        {c.address || "—"}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
+                        {formatTL(st.totalSales)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap text-emerald-700 font-semibold">
+                        {formatTL(st.totalPaid)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <span
+                          className={`font-bold ${
+                            st.remaining > 0 ? "text-amber-700" : "text-zinc-500"
+                          }`}
+                        >
+                          {formatTL(st.remaining)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setDetailCustomer(c)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-[11.5px] font-medium hover:bg-zinc-800 cursor-pointer"
+                          >
+                            <FileText className="size-3" />
+                            <span>Cari Ekstre</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(c)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                            title="Düzenle"
+                          >
+                            <Edit3 className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(c)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                            title={c.archived ? "Arşivden Çıkar" : "Arşivle"}
+                          >
+                            <Archive className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(c)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                            title="Kalıcı Sil"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="md:hidden divide-y divide-zinc-200">
+            {paged.map((c) => {
+              const st = getCustomerStats(c);
+              return (
+                <div key={c.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-semibold text-[14.5px] text-zinc-900">{c.name}</h3>
                       <a
                         href={`tel:${c.phone.replace(/\s+/g, "")}`}
-                        className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-emerald-700 font-medium hover:underline"
+                        className="inline-flex items-center gap-1 text-[12.5px] text-emerald-700 font-medium"
                       >
-                        <Phone className="size-3.5" />
+                        <Phone className="size-3" />
                         <span>{c.phone}</span>
                       </a>
                     </div>
-                    {st.remaining > 0 ? (
-                      <span className="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11.5px] font-semibold shrink-0">
-                        {formatTL(st.remaining)}
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-600 text-[11.5px] font-medium shrink-0">
-                        Bakiye: 0 ₺
-                      </span>
-                    )}
+                    <span className="px-2 py-0.5 rounded bg-zinc-100 text-[11.5px] font-semibold text-amber-700">
+                      Kalan: {formatTL(st.remaining)}
+                    </span>
                   </div>
-
-                  <div className="mt-3 space-y-1.5 text-[12.5px] text-zinc-600">
-                    {c.email && (
-                      <div className="flex items-center gap-2">
-                        <Mail className="size-3.5 text-zinc-400 shrink-0" />
-                        <span className="truncate">{c.email}</span>
-                      </div>
-                    )}
-                    {c.address && (
-                      <div className="flex items-start gap-2">
-                        <MapPin className="size-3.5 text-zinc-400 shrink-0 mt-0.5" />
-                        <span className="line-clamp-2">{c.address}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-4 grid grid-cols-2 divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50 text-center">
-                    <div className="p-2.5">
-                      <span className="text-[11px] text-zinc-500 block">Toplam İşlem</span>
-                      <span className="text-[13.5px] font-semibold text-zinc-900">
-                        {formatTL(st.totalSales)}
-                      </span>
-                    </div>
-                    <div className="p-2.5">
-                      <span className="text-[11px] text-zinc-500 block">Tahsil Edilen</span>
-                      <span className="text-[13.5px] font-semibold text-emerald-700">
-                        {formatTL(st.totalPaid)}
-                      </span>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setDetailCustomer(c)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[12px] font-medium cursor-pointer"
+                    >
+                      <FileText className="size-3.5" />
+                      <span>Cari Ekstre</span>
+                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(c)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-zinc-600 cursor-pointer"
+                      >
+                        <Edit3 className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleArchive(c)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 cursor-pointer"
+                      >
+                        <Archive className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(c)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
                     </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDetailCustomer(c)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-900 text-white text-[12.5px] font-medium hover:bg-zinc-800 cursor-pointer"
-                  >
-                    <FileText className="size-3.5" />
-                    <span>Cari Ekstre</span>
-                  </button>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(c)}
-                      className="px-3 py-1.5 rounded-lg border border-zinc-200 text-[12.5px] text-zinc-700 hover:bg-zinc-50 cursor-pointer"
-                    >
-                      Düzenle
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleArchive(c)}
-                      className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 cursor-pointer"
-                      title={c.archived ? "Arşivden Çıkar" : "Arşivle"}
-                    >
-                      <Archive className="size-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(c)}
-                      className="p-1.5 rounded-lg border border-zinc-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                      title="Kalıcı Sil"
-                    >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
-                </div>
+          {totalPages > 1 && (
+            <div className="px-4 py-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[12.5px] text-zinc-600">
+              <span>
+                Toplam <strong>{filtered.length}</strong> müşteri · Sayfa{" "}
+                <strong>{safePage}</strong> / {totalPages}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       )}
 

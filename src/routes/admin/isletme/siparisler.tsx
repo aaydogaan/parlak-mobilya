@@ -9,7 +9,9 @@ import {
   type BizOrder,
   type BizOrderStatus,
 } from "@/lib/server/business";
-import { AlertTriangle, Archive, Calendar, Package, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Edit3, Package, Plus, Search, Trash2, X } from "lucide-react";
+
+const PAGE_SIZE = 20;
 
 export const Route = createFileRoute("/admin/isletme/siparisler")({
   component: BizSiparislerPage,
@@ -49,6 +51,7 @@ function BizSiparislerPage() {
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BizOrder | null>(null);
+  const [page, setPage] = useState(1);
 
   const activeCustomers = bundle.customers.filter((c) => !c.archived);
 
@@ -64,6 +67,10 @@ function BizSiparislerPage() {
       );
     });
   }, [bundle.orders, showArchived, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   function openCreate() {
     setEditing(null);
@@ -206,94 +213,175 @@ function BizSiparislerPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-[22px] p-12 text-center text-black/50 border border-black/5">
+        <div className="bg-white rounded-xl p-12 text-center text-zinc-500 border border-zinc-200">
           Yükleniyor...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-[22px] p-12 text-center border border-black/5">
-          <Package className="size-10 text-black/20 mx-auto mb-3" />
-          <p className="text-[15px] font-medium text-black/70">Sipariş kaydı bulunamadı.</p>
+        <div className="bg-white rounded-xl p-12 text-center border border-zinc-200">
+          <Package className="size-9 text-zinc-300 mx-auto mb-2.5" />
+          <p className="text-[14.5px] font-medium text-zinc-600">Sipariş kaydı bulunamadı.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filtered.map((o) => {
-            const linkedReceivable = bundle.receivables.find((r) => r.orderId === o.id);
-            const paid = linkedReceivable ? linkedReceivable.paidAmount : o.depositAmount;
-            const remaining = Math.max(0, o.totalAmount - paid);
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-zinc-50 border-b border-zinc-200 text-[11px] font-semibold text-zinc-500 uppercase">
+                  <th className="py-3 px-4">Müşteri</th>
+                  <th className="py-3 px-4">Ürün / Proje</th>
+                  <th className="py-3 px-4 text-right">Satış</th>
+                  <th className="py-3 px-4 text-right">Alınan</th>
+                  <th className="py-3 px-4 text-right">Kalan</th>
+                  <th className="py-3 px-4">Teslimat</th>
+                  <th className="py-3 px-4">Durum</th>
+                  <th className="py-3 px-4 text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100">
+                {paged.map((o) => {
+                  const linkedReceivable = bundle.receivables.find((r) => r.orderId === o.id);
+                  const paid = linkedReceivable ? linkedReceivable.paidAmount : o.depositAmount;
+                  const remaining = Math.max(0, o.totalAmount - paid);
+                  return (
+                    <tr key={o.id} className="hover:bg-zinc-50/70 transition">
+                      <td className="py-3 px-4 font-semibold text-zinc-900 whitespace-nowrap">
+                        {o.customerName}
+                      </td>
+                      <td className="py-3 px-4 text-zinc-600 max-w-[240px] truncate">
+                        {o.productName}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
+                        {formatTL(o.totalAmount)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap font-semibold text-emerald-700">
+                        {formatTL(paid)}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap font-bold text-amber-700">
+                        {formatTL(remaining)}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap text-[12px] text-zinc-500">
+                        {formatTrDate(o.deliveryDate)}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-800 text-[11px] font-semibold">
+                          {o.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEdit(o)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                            title="Düzenle"
+                          >
+                            <Edit3 className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(o)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                            title="Arşivle"
+                          >
+                            <Archive className="size-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(o)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                            title="Kalıcı Sil"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-            return (
-              <div
-                key={o.id}
-                className="bg-white rounded-[22px] border border-black/5 p-5 sm:p-6 shadow-sm flex flex-col justify-between"
-              >
-                <div>
+          <div className="md:hidden divide-y divide-zinc-200">
+            {paged.map((o) => {
+              const linkedReceivable = bundle.receivables.find((r) => r.orderId === o.id);
+              const paid = linkedReceivable ? linkedReceivable.paidAmount : o.depositAmount;
+              const remaining = Math.max(0, o.totalAmount - paid);
+              return (
+                <div key={o.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[12px] font-semibold text-black/45 uppercase tracking-wider">
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[14.5px] text-zinc-900 block truncate">
                         {o.customerName}
                       </span>
-                      <h3 className="text-[17px] font-display font-bold text-[#09090b] mt-0.5">
-                        {o.productName}
-                      </h3>
+                      <span className="text-[12.5px] text-zinc-500 block truncate">
+                        {o.productName} · {formatTrDate(o.deliveryDate)}
+                      </span>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-zinc-100 text-zinc-900 text-[12px] font-semibold shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-semibold shrink-0">
                       {o.status}
                     </span>
                   </div>
-
-                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-[16px] bg-[#f7f6f1] p-3.5 text-center">
-                    <div>
-                      <span className="text-[11px] text-black/50 block">Satış Tutarı</span>
-                      <span className="text-[14px] font-bold">{formatTL(o.totalAmount)}</span>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-black/50 block">Alınan / Kapora</span>
-                      <span className="text-[14px] font-bold text-emerald-700">
-                        {formatTL(paid)}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-black/50 block">Kalan Ödeme</span>
-                      <span className="text-[14px] font-bold text-amber-700">
-                        {formatTL(remaining)}
-                      </span>
+                  <div className="flex items-center justify-between text-[12px] pt-1">
+                    <span>
+                      Satış: <strong>{formatTL(o.totalAmount)}</strong> · Kalan:{" "}
+                      <strong className="text-amber-700">{formatTL(remaining)}</strong>
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(o)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-zinc-600 cursor-pointer"
+                      >
+                        <Edit3 className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleArchive(o)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 cursor-pointer"
+                      >
+                        <Archive className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(o)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="mt-3 flex items-center gap-2 text-[12.5px] text-black/60">
-                    <Calendar className="size-3.5" />
-                    <span>Teslimat Tarihi: {formatTrDate(o.deliveryDate)}</span>
-                  </div>
-                  {o.notes && <p className="mt-2 text-[12.5px] text-black/55">{o.notes}</p>}
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="mt-4 pt-3 border-t border-black/5 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(o)}
-                    className="px-4 py-1.5 rounded-full border border-black/10 text-[12.5px] font-medium hover:bg-black/5 cursor-pointer"
-                  >
-                    Düzenle / Durum
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleArchive(o)}
-                    className="p-2 rounded-full border border-black/10 text-black/50 hover:text-black cursor-pointer"
-                  >
-                    <Archive className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(o)}
-                    className="p-2 rounded-full border border-black/10 text-red-600 hover:bg-red-50 cursor-pointer"
-                    title="Kalıcı Sil"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                </div>
+          {totalPages > 1 && (
+            <div className="px-4 py-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between text-[12.5px] text-zinc-600">
+              <span>
+                Toplam <strong>{filtered.length}</strong> sipariş · Sayfa{" "}
+                <strong>{safePage}</strong> / {totalPages}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="p-1.5 rounded-lg border border-zinc-300 bg-white disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       )}
 

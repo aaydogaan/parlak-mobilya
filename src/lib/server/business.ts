@@ -764,6 +764,39 @@ export const addBizLedgerPaymentServerFn = createServerFn({ method: "POST" })
     return fetchFullBundle();
   });
 
+const PaymentUpdateSchema = z.object({
+  paymentId: z.number().int().positive(),
+  ledgerId: z.number().int().positive(),
+  amount: z.number().positive(),
+  paymentDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
+  paymentMethod: z.string().trim().min(2).max(60).default("Nakit"),
+  note: z.string().trim().max(500).optional().nullable(),
+});
+
+export const updateBizLedgerPaymentServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => PaymentUpdateSchema.parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+
+    const method = sanitizeText(data.paymentMethod, 60);
+    const note = data.note ? sanitizeText(data.note, 500) : null;
+
+    await sql`
+      UPDATE biz_ledger_payments
+      SET amount = ${data.amount},
+          payment_date = ${data.paymentDate},
+          payment_method = ${method},
+          note = ${note}
+      WHERE id = ${data.paymentId} AND ledger_id = ${data.ledgerId}
+    `;
+    await recalculateLedger(sql, data.ledgerId);
+
+    return fetchFullBundle();
+  });
+
 export const deleteBizLedgerPaymentServerFn = createServerFn({ method: "POST" })
   .middleware([adminAuthMiddleware])
   .validator((d: unknown) => z.object({ paymentId: z.number().int().positive(), ledgerId: z.number().int().positive() }).parse(d))
