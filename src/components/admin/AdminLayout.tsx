@@ -12,6 +12,15 @@ import {
   Menu,
   X,
   ChevronRight,
+  Briefcase,
+  Users,
+  Building2,
+  Package,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarClock,
+  Calendar as CalendarIcon,
+  BarChart3,
 } from "lucide-react";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import { AdminLoginPage } from "@/components/admin/AdminLoginPage";
@@ -159,6 +168,63 @@ export function AdminLayout({
     },
   ];
 
+  const businessItems = [
+    {
+      to: "/admin/isletme",
+      label: "İşletme Özeti",
+      icon: Briefcase,
+      active: location.pathname === "/admin/isletme" || location.pathname === "/admin/isletme/",
+    },
+    {
+      to: "/admin/isletme/siparisler",
+      label: "Satış & Siparişler",
+      icon: Package,
+      active: location.pathname.startsWith("/admin/isletme/siparisler"),
+    },
+    {
+      to: "/admin/isletme/musteriler",
+      label: "Müşteriler",
+      icon: Users,
+      active: location.pathname.startsWith("/admin/isletme/musteriler"),
+    },
+    {
+      to: "/admin/isletme/tedarikciler",
+      label: "Tedarikçiler",
+      icon: Building2,
+      active: location.pathname.startsWith("/admin/isletme/tedarikciler"),
+    },
+    {
+      to: "/admin/isletme/alacaklar",
+      label: "Alacaklar",
+      icon: ArrowDownLeft,
+      active: location.pathname.startsWith("/admin/isletme/alacaklar"),
+    },
+    {
+      to: "/admin/isletme/borclar",
+      label: "Borçlar",
+      icon: ArrowUpRight,
+      active: location.pathname.startsWith("/admin/isletme/borclar"),
+    },
+    {
+      to: "/admin/isletme/odeme-takvimi",
+      label: "Ödeme Takvimi",
+      icon: CalendarClock,
+      active: location.pathname.startsWith("/admin/isletme/odeme-takvimi"),
+    },
+    {
+      to: "/admin/isletme/takvim",
+      label: "Genel Takvim",
+      icon: CalendarIcon,
+      active: location.pathname.startsWith("/admin/isletme/takvim"),
+    },
+    {
+      to: "/admin/isletme/raporlar",
+      label: "Raporlar",
+      icon: BarChart3,
+      active: location.pathname.startsWith("/admin/isletme/raporlar"),
+    },
+  ];
+
   const settingItems = [
     {
       to: "/admin/ayarlar",
@@ -264,8 +330,37 @@ export function AdminLayout({
             </nav>
           </div>
 
-          {/* Nav Group 2: SYSTEM & SETTINGS */}
-          <div className="mt-8">
+          {/* Nav Group 2: İŞLETME YÖNETİMİ */}
+          <div className="mt-7">
+            <span className="text-[11px] font-semibold text-white/40 tracking-wider uppercase px-3 block mb-2 font-mono">
+              İŞLETME YÖNETİMİ
+            </span>
+            <nav className="space-y-1">
+              {businessItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center justify-between px-3.5 py-2 rounded-[14px] text-[13.5px] font-medium transition-all ${
+                      item.active
+                        ? "bg-[#18181b] text-white shadow-sm font-semibold border-l-4 border-white"
+                        : "hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className={`size-[17px] ${item.active ? "text-white" : "text-white/60"}`} />
+                      <span>{item.label}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Nav Group 3: SYSTEM & SETTINGS */}
+          <div className="mt-7">
             <span className="text-[11px] font-semibold text-white/40 tracking-wider uppercase px-3 block mb-2 font-mono">
               AYARLAR & SİSTEM
             </span>

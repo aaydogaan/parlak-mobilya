@@ -39,6 +39,15 @@ import { Route as ProjelerIndexRouteImport } from './routes/projeler/index'
 import { Route as ProjelerSlugRouteImport } from './routes/projeler/$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
 import { Route as ServicesSlugRouteImport } from './routes/services/$slug'
+import { Route as AdminIsletmeIndexRouteImport } from './routes/admin/isletme/index'
+import { Route as AdminIsletmeAlacaklarRouteImport } from './routes/admin/isletme/alacaklar'
+import { Route as AdminIsletmeBorclarRouteImport } from './routes/admin/isletme/borclar'
+import { Route as AdminIsletmeMusterilerRouteImport } from './routes/admin/isletme/musteriler'
+import { Route as AdminIsletmeOdemeTakvimiRouteImport } from './routes/admin/isletme/odeme-takvimi'
+import { Route as AdminIsletmeRaporlarRouteImport } from './routes/admin/isletme/raporlar'
+import { Route as AdminIsletmeSiparislerRouteImport } from './routes/admin/isletme/siparisler'
+import { Route as AdminIsletmeTakvimRouteImport } from './routes/admin/isletme/takvim'
+import { Route as AdminIsletmeTedarikcilerRouteImport } from './routes/admin/isletme/tedarikciler'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -191,6 +200,53 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIsletmeIndexRoute = AdminIsletmeIndexRouteImport.update({
+  id: '/admin/isletme/',
+  path: '/admin/isletme/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeAlacaklarRoute = AdminIsletmeAlacaklarRouteImport.update({
+  id: '/admin/isletme/alacaklar',
+  path: '/admin/isletme/alacaklar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeBorclarRoute = AdminIsletmeBorclarRouteImport.update({
+  id: '/admin/isletme/borclar',
+  path: '/admin/isletme/borclar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeMusterilerRoute = AdminIsletmeMusterilerRouteImport.update({
+  id: '/admin/isletme/musteriler',
+  path: '/admin/isletme/musteriler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeOdemeTakvimiRoute =
+  AdminIsletmeOdemeTakvimiRouteImport.update({
+    id: '/admin/isletme/odeme-takvimi',
+    path: '/admin/isletme/odeme-takvimi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AdminIsletmeRaporlarRoute = AdminIsletmeRaporlarRouteImport.update({
+  id: '/admin/isletme/raporlar',
+  path: '/admin/isletme/raporlar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeSiparislerRoute = AdminIsletmeSiparislerRouteImport.update({
+  id: '/admin/isletme/siparisler',
+  path: '/admin/isletme/siparisler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeTakvimRoute = AdminIsletmeTakvimRouteImport.update({
+  id: '/admin/isletme/takvim',
+  path: '/admin/isletme/takvim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIsletmeTedarikcilerRoute =
+  AdminIsletmeTedarikcilerRouteImport.update({
+    id: '/admin/isletme/tedarikciler',
+    path: '/admin/isletme/tedarikciler',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -223,6 +279,15 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/projeler/': typeof ProjelerIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/admin/isletme/alacaklar': typeof AdminIsletmeAlacaklarRoute
+  '/admin/isletme/borclar': typeof AdminIsletmeBorclarRoute
+  '/admin/isletme/musteriler': typeof AdminIsletmeMusterilerRoute
+  '/admin/isletme/odeme-takvimi': typeof AdminIsletmeOdemeTakvimiRoute
+  '/admin/isletme/raporlar': typeof AdminIsletmeRaporlarRoute
+  '/admin/isletme/siparisler': typeof AdminIsletmeSiparislerRoute
+  '/admin/isletme/takvim': typeof AdminIsletmeTakvimRoute
+  '/admin/isletme/tedarikciler': typeof AdminIsletmeTedarikcilerRoute
+  '/admin/isletme/': typeof AdminIsletmeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -255,6 +320,15 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/projeler': typeof ProjelerIndexRoute
   '/services': typeof ServicesIndexRoute
+  '/admin/isletme/alacaklar': typeof AdminIsletmeAlacaklarRoute
+  '/admin/isletme/borclar': typeof AdminIsletmeBorclarRoute
+  '/admin/isletme/musteriler': typeof AdminIsletmeMusterilerRoute
+  '/admin/isletme/odeme-takvimi': typeof AdminIsletmeOdemeTakvimiRoute
+  '/admin/isletme/raporlar': typeof AdminIsletmeRaporlarRoute
+  '/admin/isletme/siparisler': typeof AdminIsletmeSiparislerRoute
+  '/admin/isletme/takvim': typeof AdminIsletmeTakvimRoute
+  '/admin/isletme/tedarikciler': typeof AdminIsletmeTedarikcilerRoute
+  '/admin/isletme': typeof AdminIsletmeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -288,6 +362,15 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/projeler/': typeof ProjelerIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/admin/isletme/alacaklar': typeof AdminIsletmeAlacaklarRoute
+  '/admin/isletme/borclar': typeof AdminIsletmeBorclarRoute
+  '/admin/isletme/musteriler': typeof AdminIsletmeMusterilerRoute
+  '/admin/isletme/odeme-takvimi': typeof AdminIsletmeOdemeTakvimiRoute
+  '/admin/isletme/raporlar': typeof AdminIsletmeRaporlarRoute
+  '/admin/isletme/siparisler': typeof AdminIsletmeSiparislerRoute
+  '/admin/isletme/takvim': typeof AdminIsletmeTakvimRoute
+  '/admin/isletme/tedarikciler': typeof AdminIsletmeTedarikcilerRoute
+  '/admin/isletme/': typeof AdminIsletmeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -322,6 +405,15 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/projeler/'
     | '/services/'
+    | '/admin/isletme/alacaklar'
+    | '/admin/isletme/borclar'
+    | '/admin/isletme/musteriler'
+    | '/admin/isletme/odeme-takvimi'
+    | '/admin/isletme/raporlar'
+    | '/admin/isletme/siparisler'
+    | '/admin/isletme/takvim'
+    | '/admin/isletme/tedarikciler'
+    | '/admin/isletme/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -354,6 +446,15 @@ export interface FileRouteTypes {
     | '/blog'
     | '/projeler'
     | '/services'
+    | '/admin/isletme/alacaklar'
+    | '/admin/isletme/borclar'
+    | '/admin/isletme/musteriler'
+    | '/admin/isletme/odeme-takvimi'
+    | '/admin/isletme/raporlar'
+    | '/admin/isletme/siparisler'
+    | '/admin/isletme/takvim'
+    | '/admin/isletme/tedarikciler'
+    | '/admin/isletme'
   id:
     | '__root__'
     | '/'
@@ -386,6 +487,15 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/projeler/'
     | '/services/'
+    | '/admin/isletme/alacaklar'
+    | '/admin/isletme/borclar'
+    | '/admin/isletme/musteriler'
+    | '/admin/isletme/odeme-takvimi'
+    | '/admin/isletme/raporlar'
+    | '/admin/isletme/siparisler'
+    | '/admin/isletme/takvim'
+    | '/admin/isletme/tedarikciler'
+    | '/admin/isletme/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -419,6 +529,15 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ProjelerIndexRoute: typeof ProjelerIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  AdminIsletmeAlacaklarRoute: typeof AdminIsletmeAlacaklarRoute
+  AdminIsletmeBorclarRoute: typeof AdminIsletmeBorclarRoute
+  AdminIsletmeMusterilerRoute: typeof AdminIsletmeMusterilerRoute
+  AdminIsletmeOdemeTakvimiRoute: typeof AdminIsletmeOdemeTakvimiRoute
+  AdminIsletmeRaporlarRoute: typeof AdminIsletmeRaporlarRoute
+  AdminIsletmeSiparislerRoute: typeof AdminIsletmeSiparislerRoute
+  AdminIsletmeTakvimRoute: typeof AdminIsletmeTakvimRoute
+  AdminIsletmeTedarikcilerRoute: typeof AdminIsletmeTedarikcilerRoute
+  AdminIsletmeIndexRoute: typeof AdminIsletmeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -633,6 +752,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/isletme/': {
+      id: '/admin/isletme/'
+      path: '/admin/isletme'
+      fullPath: '/admin/isletme/'
+      preLoaderRoute: typeof AdminIsletmeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/alacaklar': {
+      id: '/admin/isletme/alacaklar'
+      path: '/admin/isletme/alacaklar'
+      fullPath: '/admin/isletme/alacaklar'
+      preLoaderRoute: typeof AdminIsletmeAlacaklarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/borclar': {
+      id: '/admin/isletme/borclar'
+      path: '/admin/isletme/borclar'
+      fullPath: '/admin/isletme/borclar'
+      preLoaderRoute: typeof AdminIsletmeBorclarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/musteriler': {
+      id: '/admin/isletme/musteriler'
+      path: '/admin/isletme/musteriler'
+      fullPath: '/admin/isletme/musteriler'
+      preLoaderRoute: typeof AdminIsletmeMusterilerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/odeme-takvimi': {
+      id: '/admin/isletme/odeme-takvimi'
+      path: '/admin/isletme/odeme-takvimi'
+      fullPath: '/admin/isletme/odeme-takvimi'
+      preLoaderRoute: typeof AdminIsletmeOdemeTakvimiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/raporlar': {
+      id: '/admin/isletme/raporlar'
+      path: '/admin/isletme/raporlar'
+      fullPath: '/admin/isletme/raporlar'
+      preLoaderRoute: typeof AdminIsletmeRaporlarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/siparisler': {
+      id: '/admin/isletme/siparisler'
+      path: '/admin/isletme/siparisler'
+      fullPath: '/admin/isletme/siparisler'
+      preLoaderRoute: typeof AdminIsletmeSiparislerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/takvim': {
+      id: '/admin/isletme/takvim'
+      path: '/admin/isletme/takvim'
+      fullPath: '/admin/isletme/takvim'
+      preLoaderRoute: typeof AdminIsletmeTakvimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/isletme/tedarikciler': {
+      id: '/admin/isletme/tedarikciler'
+      path: '/admin/isletme/tedarikciler'
+      fullPath: '/admin/isletme/tedarikciler'
+      preLoaderRoute: typeof AdminIsletmeTedarikcilerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -668,6 +850,15 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ProjelerIndexRoute: ProjelerIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  AdminIsletmeAlacaklarRoute: AdminIsletmeAlacaklarRoute,
+  AdminIsletmeBorclarRoute: AdminIsletmeBorclarRoute,
+  AdminIsletmeMusterilerRoute: AdminIsletmeMusterilerRoute,
+  AdminIsletmeOdemeTakvimiRoute: AdminIsletmeOdemeTakvimiRoute,
+  AdminIsletmeRaporlarRoute: AdminIsletmeRaporlarRoute,
+  AdminIsletmeSiparislerRoute: AdminIsletmeSiparislerRoute,
+  AdminIsletmeTakvimRoute: AdminIsletmeTakvimRoute,
+  AdminIsletmeTedarikcilerRoute: AdminIsletmeTedarikcilerRoute,
+  AdminIsletmeIndexRoute: AdminIsletmeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

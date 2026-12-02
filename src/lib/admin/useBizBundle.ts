@@ -1,0 +1,53 @@
+import { useCallback, useEffect, useState } from "react";
+import { getBizBundleServerFn, type BizDashboardBundle } from "@/lib/server/business";
+
+const emptyBundle: BizDashboardBundle = {
+  customers: [],
+  suppliers: [],
+  orders: [],
+  receivables: [],
+  payables: [],
+  events: [],
+};
+
+export function useBizBundle() {
+  const [bundle, setBundle] = useState<BizDashboardBundle>(emptyBundle);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setError(null);
+      const data = await getBizBundleServerFn();
+      if (data) setBundle(data);
+    } catch (err: any) {
+      setError(err?.message || "İşletme verileri yüklenemedi.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  return { bundle, setBundle, loading, error, reload };
+}
+
+export function formatTL(amount: number): string {
+  return `${new Intl.NumberFormat("tr-TR", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount || 0)} ₺`;
+}
+
+export function formatTrDate(dateStr?: string | null): string {
+  if (!dateStr) return "—";
+  const parts = dateStr.slice(0, 10).split("-");
+  if (parts.length !== 3) return dateStr;
+  return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
