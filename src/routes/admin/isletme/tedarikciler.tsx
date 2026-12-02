@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizSupplierServerFn,
   deleteBizSupplierServerFn,
   saveBizSupplierServerFn,
   type BizSupplier,
 } from "@/lib/server/business";
-import { AlertTriangle, Archive, Building2, ChevronLeft, ChevronRight, Edit3, Phone, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Archive, Building2, ChevronLeft, ChevronRight, Edit3, FileText, MessageCircle, Phone, Plus, Printer, Search, Trash2, X } from "lucide-react";
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +36,7 @@ function BizTedarikcilerPage() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [detailSupplier, setDetailSupplier] = useState<BizSupplier | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizSupplier | null>(null);
   const [page, setPage] = useState(1);
 
@@ -60,12 +61,62 @@ function BizTedarikcilerPage() {
     const payables = bundle.payables.filter(
       (p) => !p.archived && (p.supplierId === s.id || p.partyName === s.name),
     );
+    const receivables = bundle.receivables.filter(
+      (r) => !r.archived && (r.supplierId === s.id || r.partyName === s.name),
+    );
+    const statementRows: Array<{
+      date: string;
+      description: string;
+      debt: number;
+      paid: number;
+      method?: string;
+    }> = [];
+
+    for (const p of payables) {
+      statementRows.push({
+        date: p.createdAt.slice(0, 10),
+        description: `Borç / Alım: ${p.title}`,
+        debt: p.totalAmount,
+        paid: 0,
+      });
+      for (const pay of p.payments) {
+        statementRows.push({
+          date: pay.paymentDate,
+          description: `Ödeme (${p.title})${pay.note ? ` — ${pay.note}` : ""}`,
+          debt: 0,
+          paid: pay.amount,
+          method: pay.paymentMethod,
+        });
+      }
+    }
+    for (const r of receivables) {
+      statementRows.push({
+        date: r.createdAt.slice(0, 10),
+        description: `Tedarikçiden Alacak / İade: ${r.title}`,
+        debt: 0,
+        paid: r.totalAmount,
+      });
+      for (const pay of r.payments) {
+        statementRows.push({
+          date: pay.paymentDate,
+          description: `Tahsilat (${r.title})${pay.note ? ` — ${pay.note}` : ""}`,
+          debt: pay.amount,
+          paid: 0,
+          method: pay.paymentMethod,
+        });
+      }
+    }
+    statementRows.sort((a, b) => a.date.localeCompare(b.date));
+
     return {
       total: payables.reduce((sum, p) => sum + p.totalAmount, 0),
       paid: payables.reduce((sum, p) => sum + p.paidAmount, 0),
       remaining: payables.reduce((sum, p) => sum + p.remainingAmount, 0),
+      statementRows,
     };
   }
+
+  const detailStats = detailSupplier ? getSupplierPayable(detailSupplier) : null;
 
   function openCreate() {
     setEditing(null);
@@ -221,6 +272,28 @@ function BizTedarikcilerPage() {
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
+                          {s.phone && (
+                            <a
+                              href={formatWhatsAppUrl(
+                                s.phone,
+                                `Merhaba ${s.contactName || s.name}, Parlak Mobilya & Dekorasyon'dan iletişime geçiyoruz.`,
+                              )}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="WhatsApp'tan Yaz"
+                              className="p-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            >
+                              <MessageCircle className="size-3.5" />
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setDetailSupplier(s)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-zinc-900 text-white text-[11.5px] font-medium hover:bg-zinc-800 cursor-pointer"
+                          >
+                            <FileText className="size-3" />
+                            <span>Cari Ekstre</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEdit(s)}
@@ -266,6 +339,14 @@ function BizTedarikcilerPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDetailSupplier(s)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 text-white text-[11.5px] font-medium cursor-pointer"
+                    >
+                      <FileText className="size-3" />
+                      <span>Ekstre</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => openEdit(s)}
@@ -347,6 +428,177 @@ function BizTedarikcilerPage() {
               >
                 Evet, Sil
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {detailSupplier && detailStats && (
+        <div className="print-modal-root fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+            <div className="hidden print-only-block pb-4 mb-4 border-b-2 border-zinc-900">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h1 className="text-[20px] font-bold text-zinc-900">
+                    Parlak Mobilya &amp; Dekorasyon
+                  </h1>
+                  <p className="text-[11px] text-zinc-600 mt-0.5">
+                    Horozluhan Mah. Saraycık Sok. No:50, Selçuklu / Konya · Tel: 0507 172 11 96
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-[12px] font-semibold text-zinc-900 block">
+                    Tedarikçi Cari Hesap Ekstresi
+                  </span>
+                  <span className="text-[11px] text-zinc-500">
+                    Düzenlenme: {new Date().toLocaleDateString("tr-TR")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 sm:px-6 border-b border-zinc-200 bg-zinc-50 flex items-start justify-between gap-4">
+              <div>
+                <span className="text-[12px] font-medium text-zinc-500">
+                  Tedarikçi Cari Ekstresi · Parlak Mobilya
+                </span>
+                <h3 className="font-display font-bold text-[19px] text-zinc-900 mt-0.5">
+                  {detailSupplier.name}
+                </h3>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-zinc-600">
+                  {detailSupplier.contactName && <span>Yetkili: {detailSupplier.contactName}</span>}
+                  {detailSupplier.phone && <span>Tel: {detailSupplier.phone}</span>}
+                  {detailSupplier.address && <span>Adres: {detailSupplier.address}</span>}
+                </div>
+              </div>
+              <div className="no-print flex items-center gap-1.5 shrink-0">
+                {detailSupplier.phone && (
+                  <a
+                    href={formatWhatsAppUrl(
+                      detailSupplier.phone,
+                      `Merhaba ${detailSupplier.contactName || detailSupplier.name}, Parlak Mobilya & Dekorasyon'dan cari hesap hakkında iletişime geçiyoruz.`,
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-[12.5px] font-medium text-emerald-800 hover:bg-emerald-100"
+                  >
+                    <MessageCircle className="size-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                >
+                  <Printer className="size-3.5" />
+                  <span>A4 Yazdır</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailSupplier(null)}
+                  className="p-1.5 text-zinc-400 hover:text-zinc-800 cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50">
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Toplam Borç / Alım
+                  </span>
+                  <span className="mt-1 text-[18px] font-bold text-zinc-900 block">
+                    {formatTL(detailStats.total)}
+                  </span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Ödenen Tutar
+                  </span>
+                  <span className="mt-1 text-[18px] font-bold text-emerald-700 block">
+                    {formatTL(detailStats.paid)}
+                  </span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11.5px] font-medium text-zinc-500 uppercase tracking-wide block">
+                    Kalan Borç Bakiyesi
+                  </span>
+                  <span
+                    className={`mt-1 text-[18px] font-bold block ${
+                      detailStats.remaining > 0 ? "text-red-700" : "text-zinc-900"
+                    }`}
+                  >
+                    {formatTL(detailStats.remaining)}
+                  </span>
+                </div>
+              </div>
+
+              {detailSupplier.notes && (
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-[13px] text-zinc-700">
+                  <strong className="text-zinc-900">Tedarikçi Notu:</strong> {detailSupplier.notes}
+                </div>
+              )}
+
+              <div>
+                <h4 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider mb-2.5">
+                  Hesap Hareketleri ({detailStats.statementRows.length})
+                </h4>
+                {detailStats.statementRows.length === 0 ? (
+                  <p className="text-[13px] text-zinc-500 py-6 text-center border border-zinc-200 rounded-lg">
+                    Bu tedarikçiye ait cari hesap hareketi bulunmuyor.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto rounded-lg border border-zinc-200">
+                    <table className="w-full text-left border-collapse text-[13px]">
+                      <thead>
+                        <tr className="bg-zinc-50 border-b border-zinc-200 text-[11.5px] font-semibold text-zinc-600 uppercase">
+                          <th className="py-2.5 px-3.5">Tarih</th>
+                          <th className="py-2.5 px-3.5">Açıklama</th>
+                          <th className="py-2.5 px-3.5 text-right">Alım / Borç</th>
+                          <th className="py-2.5 px-3.5 text-right">Ödenen</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-200">
+                        {detailStats.statementRows.map((row, idx) => (
+                          <tr key={idx} className="hover:bg-zinc-50/70">
+                            <td className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[12px] text-zinc-600">
+                              {formatTrDate(row.date)}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-zinc-800">
+                              {row.description}
+                              {row.method ? (
+                                <span className="ml-1.5 text-[11px] text-zinc-500">({row.method})</span>
+                              ) : null}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-right whitespace-nowrap font-medium text-zinc-900">
+                              {row.debt > 0 ? formatTL(row.debt) : "—"}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                              {row.paid > 0 ? formatTL(row.paid) : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="hidden print-only-block pt-8 mt-6 border-t border-zinc-200">
+                <div className="grid grid-cols-2 gap-8 text-[11.5px] text-zinc-600">
+                  <div>
+                    <p className="font-semibold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</p>
+                    <p className="mt-8 border-t border-zinc-300 pt-1.5 w-48">Yetkili İmza / Kaşe</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-zinc-900">Tedarikçi Mutabakatı</p>
+                    <p className="mt-8 border-t border-zinc-300 pt-1.5 w-48 ml-auto">İmza / Kaşe</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

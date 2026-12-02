@@ -28,13 +28,52 @@ export function getTurkishSpecialDays(year: number): SpecialDayItem[] {
   ];
 
   // Anneler Günü: Mayıs 2. Pazar (weekday 0), Babalar Günü: Haziran 3. Pazar (weekday 0)
+  // Dünya Mimarlık Günü: Ekim 1. Pazartesi (weekday 1), Efsane Kasım: Kasım 4. Cuma (weekday 5)
   const mothersDay = nthWeekdayOfMonth(year, 4, 0, 2);
   const fathersDay = nthWeekdayOfMonth(year, 5, 0, 3);
+  const architectureDay = nthWeekdayOfMonth(year, 9, 1, 1);
+  const blackFriday = nthWeekdayOfMonth(year, 10, 5, 4);
+
+  const religiousByYear: Record<number, Array<[string, string, string]>> = {
+    2026: [
+      ["2026-03-19", "Ramazan Bayramı Arefesi", "Dini Bayram"],
+      ["2026-03-20", "Ramazan Bayramı (1. Gün)", "Dini Bayram"],
+      ["2026-05-26", "Kurban Bayramı Arefesi", "Dini Bayram"],
+      ["2026-05-27", "Kurban Bayramı (1. Gün)", "Dini Bayram"],
+    ],
+    2027: [
+      ["2027-03-08", "Ramazan Bayramı Arefesi", "Dini Bayram"],
+      ["2027-03-09", "Ramazan Bayramı (1. Gün)", "Dini Bayram"],
+      ["2027-05-15", "Kurban Bayramı Arefesi", "Dini Bayram"],
+      ["2027-05-16", "Kurban Bayramı (1. Gün)", "Dini Bayram"],
+    ],
+    2028: [
+      ["2028-02-25", "Ramazan Bayramı Arefesi", "Dini Bayram"],
+      ["2028-02-26", "Ramazan Bayramı (1. Gün)", "Dini Bayram"],
+      ["2028-05-04", "Kurban Bayramı Arefesi", "Dini Bayram"],
+      ["2028-05-05", "Kurban Bayramı (1. Gün)", "Dini Bayram"],
+    ],
+    2029: [
+      ["2029-02-13", "Ramazan Bayramı Arefesi", "Dini Bayram"],
+      ["2029-02-14", "Ramazan Bayramı (1. Gün)", "Dini Bayram"],
+      ["2029-04-23", "Kurban Bayramı Arefesi", "Dini Bayram"],
+      ["2029-04-24", "Kurban Bayramı (1. Gün)", "Dini Bayram"],
+    ],
+    2030: [
+      ["2030-02-03", "Ramazan Bayramı Arefesi", "Dini Bayram"],
+      ["2030-02-04", "Ramazan Bayramı (1. Gün)", "Dini Bayram"],
+      ["2030-04-12", "Kurban Bayramı Arefesi", "Dini Bayram"],
+      ["2030-04-13", "Kurban Bayramı (1. Gün)", "Dini Bayram"],
+    ],
+  };
 
   const all: SpecialDayItem[] = [
     ...fixed.map(([date, title, tag]) => ({ date, title, tag })),
+    ...(religiousByYear[year] ?? []).map(([date, title, tag]) => ({ date, title, tag })),
     { date: mothersDay, title: "Anneler Günü", tag: "Sosyal Medya" },
     { date: fathersDay, title: "Babalar Günü", tag: "Sosyal Medya" },
+    { date: architectureDay, title: "Dünya Mimarlık Günü", tag: "Sosyal Medya" },
+    { date: blackFriday, title: "Efsane Kasım / İndirim Günü", tag: "Sosyal Medya" },
   ];
 
   return all.sort((a, b) => a.date.localeCompare(b.date));

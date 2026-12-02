@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   addBizLedgerPaymentServerFn,
   archiveBizLedgerServerFn,
@@ -21,6 +21,7 @@ import {
   Clock,
   CreditCard,
   Edit3,
+  MessageCircle,
   Plus,
   Search,
   Trash2,
@@ -115,6 +116,21 @@ export function BizLedgerView({ type }: Props) {
     ).length;
     return { total, paid, remaining, overdueCount };
   }, [items]);
+
+  function resolvePartyPhone(item: BizLedgerItem): string | null {
+    if (item.customerId) {
+      const c = bundle.customers.find((x) => x.id === item.customerId);
+      if (c?.phone) return c.phone;
+    }
+    if (item.supplierId) {
+      const s = bundle.suppliers.find((x) => x.id === item.supplierId);
+      if (s?.phone) return s.phone;
+    }
+    const cByName = bundle.customers.find((x) => x.name === item.partyName);
+    if (cByName?.phone) return cByName.phone;
+    const sByName = bundle.suppliers.find((x) => x.name === item.partyName);
+    return sByName?.phone ?? null;
+  }
 
   function openCreate() {
     setEditingItem(null);
@@ -497,6 +513,24 @@ export function BizLedgerView({ type }: Props) {
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap text-right">
                         <div className="inline-flex items-center gap-1">
+                          {(() => {
+                            const phone = resolvePartyPhone(item);
+                            if (!phone || item.remainingAmount <= 0) return null;
+                            const msg = isReceivable
+                              ? `Merhaba ${item.partyName}, Parlak Mobilya olarak "${item.title}" kaydınıza ait ${formatTL(item.remainingAmount)} tutarındaki bakiye hakkında bilgi vermek istedik.`
+                              : `Merhaba ${item.partyName}, Parlak Mobilya olarak "${item.title}" ödemesi hakkında iletişime geçiyoruz.`;
+                            return (
+                              <a
+                                href={formatWhatsAppUrl(phone, msg)}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="WhatsApp Hatırlatma"
+                                className="p-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              >
+                                <MessageCircle className="size-3.5" />
+                              </a>
+                            );
+                          })()}
                           <button
                             type="button"
                             onClick={() => openPaymentModal(item)}

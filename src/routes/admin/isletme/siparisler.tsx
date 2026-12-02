@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizOrderServerFn,
   deleteBizOrderServerFn,
   saveBizOrderServerFn,
+  updateBizOrderStatusServerFn,
   type BizOrder,
   type BizOrderStatus,
 } from "@/lib/server/business";
-import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Edit3, Package, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Edit3, FileText, MessageCircle, Package, Plus, Printer, Search, Trash2, X } from "lucide-react";
 
 const PAGE_SIZE = 20;
 
@@ -44,12 +45,14 @@ function BizSiparislerPage() {
   const [productName, setProductName] = useState("");
   const [totalAmount, setTotalAmount] = useState("");
   const [depositAmount, setDepositAmount] = useState("");
+  const [costAmount, setCostAmount] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [status, setStatus] = useState<BizOrderStatus>("Hazırlanıyor");
   const [notes, setNotes] = useState("");
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [printOrder, setPrintOrder] = useState<BizOrder | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizOrder | null>(null);
   const [page, setPage] = useState(1);
 
@@ -79,6 +82,7 @@ function BizSiparislerPage() {
     setProductName("");
     setTotalAmount("");
     setDepositAmount("0");
+    setCostAmount("0");
     setDeliveryDate("");
     setDueDate("");
     setStatus("Hazırlanıyor");
@@ -94,6 +98,7 @@ function BizSiparislerPage() {
     setProductName(o.productName);
     setTotalAmount(String(o.totalAmount));
     setDepositAmount(String(o.depositAmount));
+    setCostAmount(String(o.costAmount ?? 0));
     setDeliveryDate(o.deliveryDate || "");
     setDueDate("");
     setStatus(o.status);
@@ -115,6 +120,7 @@ function BizSiparislerPage() {
           productName: productName.trim(),
           totalAmount: Number(totalAmount || 0),
           depositAmount: Number(depositAmount || 0),
+          costAmount: Number(costAmount || 0),
           deliveryDate: deliveryDate || null,
           dueDate: dueDate || null,
           status,
@@ -129,6 +135,22 @@ function BizSiparislerPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleQuickStatus(o: BizOrder, nextStatus: BizOrderStatus) {
+    try {
+      const next = await updateBizOrderStatusServerFn({ data: { id: o.id, status: nextStatus } });
+      setBundle(next);
+    } catch (err: any) {
+      alert(err?.message || "Durum güncellenemedi.");
+    }
+  }
+
+  function resolveOrderCustomer(o: BizOrder) {
+    return (
+      (o.customerId ? bundle.customers.find((c) => c.id === o.customerId) : undefined) ??
+      bundle.customers.find((c) => c.name === o.customerName)
+    );
   }
 
   async function handleArchive(o: BizOrder) {
@@ -232,6 +254,7 @@ function BizSiparislerPage() {
                   <th className="py-3 px-4 text-right">Satış</th>
                   <th className="py-3 px-4 text-right">Alınan</th>
                   <th className="py-3 px-4 text-right">Kalan</th>
+                  <th className="py-3 px-4 text-right">Kâr</th>
                   <th className="py-3 px-4">Teslimat</th>
                   <th className="py-3 px-4">Durum</th>
                   <th className="py-3 px-4 text-right">İşlemler</th>
@@ -242,12 +265,14 @@ function BizSiparislerPage() {
                   const linkedReceivable = bundle.receivables.find((r) => r.orderId === o.id);
                   const paid = linkedReceivable ? linkedReceivable.paidAmount : o.depositAmount;
                   const remaining = Math.max(0, o.totalAmount - paid);
+                  const profit = o.totalAmount - (o.costAmount || 0);
+                  const cust = resolveOrderCustomer(o);
                   return (
                     <tr key={o.id} className="hover:bg-zinc-50/70 transition">
                       <td className="py-3 px-4 font-semibold text-zinc-900 whitespace-nowrap">
                         {o.customerName}
                       </td>
-                      <td className="py-3 px-4 text-zinc-600 max-w-[240px] truncate">
+                      <td className="py-3 px-4 text-zinc-600 max-w-[220px] truncate">
                         {o.productName}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap font-medium">
@@ -259,16 +284,55 @@ function BizSiparislerPage() {
                       <td className="py-3 px-4 text-right whitespace-nowrap font-bold text-amber-700">
                         {formatTL(remaining)}
                       </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap text-[12px] font-semibold">
+                        {o.costAmount > 0 ? (
+                          <span className={profit >= 0 ? "text-emerald-700" : "text-red-600"}>
+                            {formatTL(profit)}
+                          </span>
+                        ) : (
+                          <span className="text-zinc-400">—</span>
+                        )}
+                      </td>
                       <td className="py-3 px-4 whitespace-nowrap text-[12px] text-zinc-500">
                         {formatTrDate(o.deliveryDate)}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-800 text-[11px] font-semibold">
-                          {o.status}
-                        </span>
+                        <select
+                          value={o.status}
+                          onChange={(e) => handleQuickStatus(o, e.target.value as BizOrderStatus)}
+                          className="px-2 py-1 rounded-md border border-zinc-200 bg-zinc-50 text-zinc-800 text-[11.5px] font-semibold cursor-pointer"
+                        >
+                          {STATUS_OPTIONS.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
+                          {cust?.phone && (
+                            <a
+                              href={formatWhatsAppUrl(
+                                cust.phone,
+                                `Merhaba ${o.customerName}, Parlak Mobilya siparişiniz (${o.productName}) hakkında bilgi vermek istedik. Güncel durum: ${o.status}.`,
+                              )}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="WhatsApp'tan Yaz"
+                              className="p-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            >
+                              <MessageCircle className="size-3.5" />
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPrintOrder(o)}
+                            className="p-1.5 rounded-md border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                            title="Sipariş Fişi (A4)"
+                          >
+                            <FileText className="size-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEdit(o)}
@@ -328,6 +392,14 @@ function BizSiparislerPage() {
                       <strong className="text-amber-700">{formatTL(remaining)}</strong>
                     </span>
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setPrintOrder(o)}
+                        className="p-1.5 rounded-lg border border-zinc-200 text-zinc-700 cursor-pointer"
+                        title="Sipariş Fişi"
+                      >
+                        <FileText className="size-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEdit(o)}
@@ -415,6 +487,106 @@ function BizSiparislerPage() {
         </div>
       )}
 
+      {printOrder && (() => {
+        const linkedRec = bundle.receivables.find((r) => r.orderId === printOrder.id);
+        const paid = linkedRec ? linkedRec.paidAmount : printOrder.depositAmount;
+        const remaining = Math.max(0, printOrder.totalAmount - paid);
+        const cust = resolveOrderCustomer(printOrder);
+        return (
+          <div className="print-modal-root fixed inset-0 z-[105] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+            <div className="print-modal-card relative w-full max-w-2xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 p-6 sm:p-8 space-y-6">
+              <div className="flex items-start justify-between border-b-2 border-zinc-900 pb-4">
+                <div>
+                  <h2 className="text-[20px] font-bold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</h2>
+                  <p className="text-[11.5px] text-zinc-600 mt-0.5">
+                    Horozluhan Mah. Saraycık Sok. No:50, Selçuklu / Konya · Tel: 0507 172 11 96
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-[13px] font-bold text-zinc-900 block">
+                    Sipariş &amp; Teslimat Fişi
+                  </span>
+                  <span className="text-[11px] text-zinc-500 block">
+                    Fiş No: #PM-{printOrder.id} · {formatTrDate(printOrder.createdAt.slice(0, 10))}
+                  </span>
+                  <div className="no-print mt-2 flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-zinc-900 text-white text-[12px] font-medium cursor-pointer"
+                    >
+                      <Printer className="size-3.5" />
+                      <span>A4 Yazdır</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPrintOrder(null)}
+                      className="p-1 text-zinc-400 hover:text-zinc-800 cursor-pointer"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-[13px]">
+                <div>
+                  <span className="text-[11px] font-semibold text-zinc-500 uppercase block">Müşteri Bilgileri</span>
+                  <p className="font-bold text-zinc-900 mt-1">{printOrder.customerName}</p>
+                  {cust?.phone && <p className="text-zinc-600">Tel: {cust.phone}</p>}
+                  {cust?.address && <p className="text-zinc-600">Adres: {cust.address}</p>}
+                </div>
+                <div className="sm:text-right">
+                  <span className="text-[11px] font-semibold text-zinc-500 uppercase block">Teslimat &amp; Durum</span>
+                  <p className="font-semibold text-zinc-900 mt-1">
+                    Teslim Tarihi: {formatTrDate(printOrder.deliveryDate)}
+                  </p>
+                  <p className="text-zinc-600">Durum: {printOrder.status}</p>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-lg border border-zinc-200">
+                <table className="w-full text-left border-collapse text-[13px]">
+                  <thead>
+                    <tr className="bg-zinc-50 border-b border-zinc-200 text-[11px] font-semibold text-zinc-600 uppercase">
+                      <th className="py-2.5 px-4">Ürün / Proje Açıklaması</th>
+                      <th className="py-2.5 px-4 text-right">Satış Bedeli</th>
+                      <th className="py-2.5 px-4 text-right">Alınan / Kapora</th>
+                      <th className="py-2.5 px-4 text-right">Kalan Bakiye</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="py-3.5 px-4 font-medium text-zinc-900">{printOrder.productName}</td>
+                      <td className="py-3.5 px-4 text-right font-medium">{formatTL(printOrder.totalAmount)}</td>
+                      <td className="py-3.5 px-4 text-right font-semibold text-emerald-700">{formatTL(paid)}</td>
+                      <td className="py-3.5 px-4 text-right font-bold text-zinc-900">{formatTL(remaining)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {printOrder.notes && (
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 text-[12.5px] text-zinc-700">
+                  <strong className="text-zinc-900">Ölçü / Sipariş Notları:</strong> {printOrder.notes}
+                </div>
+              )}
+
+              <div className="pt-6 border-t border-zinc-200 grid grid-cols-2 gap-8 text-[11.5px] text-zinc-600">
+                <div>
+                  <p className="font-semibold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</p>
+                  <p className="mt-10 border-t border-zinc-300 pt-1.5 w-44">Yetkili İmza / Kaşe</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-zinc-900">Müşteri Onay / Teslim Alan</p>
+                  <p className="mt-10 border-t border-zinc-300 pt-1.5 w-44 ml-auto">Ad Soyad / İmza</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {modalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl border border-black/10 my-8">
@@ -479,7 +651,7 @@ function BizSiparislerPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[12.5px] font-medium text-black/65 mb-1">Satış Tutarı (₺) *</label>
                   <input
@@ -503,7 +675,26 @@ function BizSiparislerPage() {
                     className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
                   />
                 </div>
+                <div>
+                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Maliyet (₺)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={costAmount}
+                    onChange={(e) => setCostAmount(e.target.value)}
+                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  />
+                </div>
               </div>
+              {Number(costAmount) > 0 && (
+                <div className="rounded-xl bg-zinc-50 border border-zinc-200 px-3.5 py-2 text-[12.5px] flex items-center justify-between">
+                  <span className="text-zinc-600">Tahmini Net Kâr:</span>
+                  <strong className={Number(totalAmount || 0) - Number(costAmount || 0) >= 0 ? "text-emerald-700" : "text-red-600"}>
+                    {formatTL(Number(totalAmount || 0) - Number(costAmount || 0))}
+                  </strong>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>

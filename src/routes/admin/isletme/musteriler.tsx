@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizCustomerServerFn,
   deleteBizCustomerServerFn,
@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Edit3,
   FileText,
+  MessageCircle,
   Phone,
   Plus,
   Printer,
@@ -311,6 +312,20 @@ function BizMusterilerPage() {
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
+                          <a
+                            href={formatWhatsAppUrl(
+                              c.phone,
+                              st.remaining > 0
+                                ? `Merhaba ${c.name}, Parlak Mobilya olarak ${formatTL(st.remaining)} tutarındaki güncel bakiyeniz hakkında bilgi vermek istedik.`
+                                : `Merhaba ${c.name}, Parlak Mobilya & Dekorasyon'dan iletişime geçiyoruz.`,
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="WhatsApp'tan Yaz"
+                            className="p-1.5 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                          >
+                            <MessageCircle className="size-3.5" />
+                          </a>
                           <button
                             type="button"
                             onClick={() => setDetailCustomer(c)}
@@ -373,14 +388,30 @@ function BizMusterilerPage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setDetailCustomer(c)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[12px] font-medium cursor-pointer"
-                    >
-                      <FileText className="size-3.5" />
-                      <span>Cari Ekstre</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setDetailCustomer(c)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-[12px] font-medium cursor-pointer"
+                      >
+                        <FileText className="size-3.5" />
+                        <span>Cari Ekstre</span>
+                      </button>
+                      <a
+                        href={formatWhatsAppUrl(
+                          c.phone,
+                          st.remaining > 0
+                            ? `Merhaba ${c.name}, Parlak Mobilya olarak ${formatTL(st.remaining)} tutarındaki güncel bakiyeniz hakkında bilgi vermek istedik.`
+                            : `Merhaba ${c.name}, Parlak Mobilya & Dekorasyon'dan iletişime geçiyoruz.`,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="WhatsApp'tan Yaz"
+                        className="p-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700"
+                      >
+                        <MessageCircle className="size-3.5" />
+                      </a>
+                    </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
@@ -566,6 +597,20 @@ function BizMusterilerPage() {
                 </div>
               </div>
               <div className="no-print flex items-center gap-1.5 shrink-0">
+                <a
+                  href={formatWhatsAppUrl(
+                    detailCustomer.phone,
+                    detailStats.remaining > 0
+                      ? `Merhaba ${detailCustomer.name}, Parlak Mobilya olarak ${formatTL(detailStats.remaining)} tutarındaki güncel bakiyeniz hakkında bilgi vermek istedik.`
+                      : `Merhaba ${detailCustomer.name}, Parlak Mobilya & Dekorasyon'dan iletişime geçiyoruz.`,
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-[12.5px] font-medium text-emerald-800 hover:bg-emerald-100"
+                >
+                  <MessageCircle className="size-3.5" />
+                  <span>WhatsApp</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => window.print()}

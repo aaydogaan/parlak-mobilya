@@ -9,6 +9,11 @@ import {
   deleteTalepServerFn,
 } from "@/lib/server/talepler";
 import {
+  getBizBundleServerFn,
+  saveBizCustomerServerFn,
+  saveBizOrderServerFn,
+} from "@/lib/server/business";
+import {
   Search,
   Filter,
   Phone,
@@ -25,6 +30,8 @@ import {
   Sparkles,
   Download,
   RefreshCw,
+  UserPlus,
+  PackagePlus,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/talepler")({
@@ -148,6 +155,69 @@ function AdminTaleplerPage() {
   }
 
   const [deleteTargetTalep, setDeleteTargetTalep] = useState<TalepItem | null>(null);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const [transferFeedback, setTransferFeedback] = useState<string | null>(null);
+
+  async function handleTransferToBusiness(mode: "customer" | "order") {
+    if (!selectedTalep || transferBusy) return;
+    setTransferBusy(true);
+    setTransferFeedback(null);
+    try {
+      const bundle = await getBizBundleServerFn();
+      const existingCustomer = bundle.customers.find(
+        (c) =>
+          c.phone.replace(/\D/g, "") === selectedTalep.phone.replace(/\D/g, "") ||
+          c.name.toLowerCase() === selectedTalep.name.toLowerCase(),
+      );
+
+      let targetCustomerId = existingCustomer?.id ?? null;
+      if (!existingCustomer) {
+        const nextBundle = await saveBizCustomerServerFn({
+          data: {
+            name: selectedTalep.name,
+            phone: selectedTalep.phone,
+            email: selectedTalep.email || null,
+            address: selectedTalep.district || null,
+            notes: `Keşif talebinden aktarıldı (#${selectedTalep.id}): ${selectedTalep.message}`,
+          },
+        });
+        const created = nextBundle.customers.find(
+          (c) => c.name.toLowerCase() === selectedTalep.name.toLowerCase(),
+        );
+        targetCustomerId = created?.id ?? null;
+      }
+
+      if (mode === "order") {
+        await saveBizOrderServerFn({
+          data: {
+            customerId: targetCustomerId,
+            customerName: selectedTalep.name,
+            productName: `${selectedTalep.category} (${selectedTalep.district})`,
+            totalAmount: 0,
+            depositAmount: 0,
+            costAmount: 0,
+            status: "Hazırlanıyor",
+            notes: selectedTalep.notes || selectedTalep.message,
+          },
+        });
+        updateTalepStatus(selectedTalep.id, "Tamamlandı");
+        await updateTalepStatusServerFn({
+          data: { id: selectedTalep.id, status: "Tamamlandı" },
+        }).catch(() => {});
+        setTransferFeedback("Müşteri ve taslak sipariş İşletme Paneline aktarıldı.");
+      } else {
+        setTransferFeedback(
+          existingCustomer
+            ? "Bu müşteri zaten İşletme Müşterileri listesinde kayıtlı."
+            : "Müşteri İşletme Paneline kaydedildi.",
+        );
+      }
+    } catch (err: any) {
+      setTransferFeedback(err?.message || "Aktarım sırasında hata oluştu.");
+    } finally {
+      setTransferBusy(false);
+    }
+  }
 
   return (
     <AdminLayout
@@ -552,6 +622,33 @@ function AdminTaleplerPage() {
                 <div className="rounded-[14px] bg-[#faf9f5] border border-black/5 p-3 text-[13px] text-black/70 italic">
                   {selectedTalep.notes || "Henüz not eklenmedi. Keşif veya fiyat notu eklemek için düzenleye tıklayın."}
                 </div>
+              )}
+            </div>
+
+            {/* Business Panel Quick Transfer */}
+            <div className="pt-3 border-t border-black/5 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={transferBusy}
+                  onClick={() => handleTransferToBusiness("customer")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/15 bg-[#f7f6f1] hover:bg-black/5 px-3 py-2 text-[12.5px] font-semibold text-zinc-900 cursor-pointer disabled:opacity-50"
+                >
+                  <UserPlus className="size-3.5" />
+                  <span>Müşteriye Aktar</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={transferBusy}
+                  onClick={() => handleTransferToBusiness("order")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-3 py-2 text-[12.5px] font-semibold text-white cursor-pointer disabled:opacity-50"
+                >
+                  <PackagePlus className="size-3.5" />
+                  <span>Sipariş Oluştur</span>
+                </button>
+              </div>
+              {transferFeedback && (
+                <p className="text-[12px] font-medium text-emerald-700">{transferFeedback}</p>
               )}
             </div>
 

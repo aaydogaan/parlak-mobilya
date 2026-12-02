@@ -51,3 +51,14 @@ export function formatTrDate(dateStr?: string | null): string {
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+export function formatWhatsAppUrl(phone: string, message?: string): string {
+  const digits = phone.replace(/[^0-9]/g, "");
+  const normalized = digits.startsWith("90")
+    ? digits
+    : digits.startsWith("0")
+      ? `90${digits.slice(1)}`
+      : `90${digits}`;
+  const query = message ? `?text=${encodeURIComponent(message)}` : "";
+  return `https://wa.me/${normalized}${query}`;
+}

@@ -40,6 +40,7 @@ export interface BizOrder {
   productName: string;
   totalAmount: number;
   depositAmount: number;
+  costAmount: number;
   deliveryDate: string | null;
   status: BizOrderStatus;
   notes: string | null;
@@ -177,6 +178,8 @@ async function ensureBusinessTables(
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
 
+  await sql`ALTER TABLE biz_orders ADD COLUMN IF NOT EXISTS cost_amount NUMERIC(12, 2) NOT NULL DEFAULT 0`;
+
   await sql`CREATE TABLE IF NOT EXISTS biz_ledger (
     id SERIAL PRIMARY KEY,
     type TEXT NOT NULL CHECK (type IN ('receivable', 'payable')),
@@ -289,6 +292,7 @@ async function fetchFullBundle(): Promise<BizDashboardBundle> {
     productName: String(r.product_name),
     totalAmount: toNum(r.total_amount),
     depositAmount: toNum(r.deposit_amount),
+    costAmount: toNum(r.cost_amount),
     deliveryDate: toDateStr(r.delivery_date),
     status: (r.status as BizOrderStatus) || "Hazırlanıyor",
     notes: r.notes ? String(r.notes) : null,
@@ -419,6 +423,8 @@ export const saveBizCustomerServerFn = createServerFn({ method: "POST" })
         SET name = ${name}, phone = ${phone}, email = ${email}, address = ${address}, notes = ${notes}, updated_at = now()
         WHERE id = ${data.id}
       `;
+      await sql`UPDATE biz_orders SET customer_name = ${name}, updated_at = now() WHERE customer_id = ${data.id}`;
+      await sql`UPDATE biz_ledger SET party_name = ${name}, updated_at = now() WHERE customer_id = ${data.id}`;
     } else {
       await sql`
         INSERT INTO biz_customers (name, phone, email, address, notes)
@@ -482,6 +488,7 @@ export const saveBizSupplierServerFn = createServerFn({ method: "POST" })
         SET name = ${name}, contact_name = ${contactName}, phone = ${phone}, email = ${email}, address = ${address}, notes = ${notes}, updated_at = now()
         WHERE id = ${data.id}
       `;
+      await sql`UPDATE biz_ledger SET party_name = ${name}, updated_at = now() WHERE supplier_id = ${data.id}`;
     } else {
       await sql`
         INSERT INTO biz_suppliers (name, contact_name, phone, email, address, notes)
@@ -521,6 +528,7 @@ const OrderInputSchema = z.object({
   productName: z.string().trim().min(2).max(240),
   totalAmount: z.number().min(0),
   depositAmount: z.number().min(0).default(0),
+  costAmount: z.number().min(0).default(0),
   deliveryDate: z.string().trim().max(20).optional().nullable(),
   dueDate: z.string().trim().max(20).optional().nullable(),
   status: z.enum(["Hazırlanıyor", "Üretimde", "Montajda", "Teslim Edildi", "İptal"]).default("Hazırlanıyor"),
@@ -550,6 +558,7 @@ export const saveBizOrderServerFn = createServerFn({ method: "POST" })
             product_name = ${productName},
             total_amount = ${data.totalAmount},
             deposit_amount = ${data.depositAmount},
+            cost_amount = ${data.costAmount},
             delivery_date = ${deliveryDate},
             status = ${data.status},
             notes = ${notes},
@@ -557,7 +566,7 @@ export const saveBizOrderServerFn = createServerFn({ method: "POST" })
         WHERE id = ${data.id}
       `;
 
-      // Sync linked receivable ledger entry if it exists
+      // Sync linked receivable ledger entry if it exists, or create it if totalAmount > 0
       const linkedLedgers = await sql<{ id: number }>`
         SELECT id FROM biz_ledger WHERE order_id = ${data.id} LIMIT 1
       `;
@@ -575,11 +584,30 @@ export const saveBizOrderServerFn = createServerFn({ method: "POST" })
           WHERE id = ${lid}
         `;
         await recalculateLedger(sql, lid);
+      } else if (data.totalAmount > 0) {
+        const initialStatus: BizLedgerStatus =
+          data.depositAmount >= data.totalAmount
+            ? "Tamamlandı"
+            : data.depositAmount > 0
+              ? "Kısmi Ödendi"
+              : "Bekliyor";
+        const ledgerInserted = await sql<{ id: number }>`
+          INSERT INTO biz_ledger (type, customer_id, order_id, party_name, title, total_amount, paid_amount, due_date, status, notes)
+          VALUES ('receivable', ${data.customerId ?? null}, ${data.id}, ${customerName}, ${productName}, ${data.totalAmount}, ${data.depositAmount}, ${dueDate}, ${initialStatus}, ${notes})
+          RETURNING id
+        `;
+        const lid = Number(ledgerInserted[0].id);
+        if (data.depositAmount > 0) {
+          await sql`
+            INSERT INTO biz_ledger_payments (ledger_id, amount, payment_date, payment_method, note)
+            VALUES (${lid}, ${data.depositAmount}, CURRENT_DATE, 'Kapora', 'Sipariş kaporası')
+          `;
+        }
       }
     } else {
       const inserted = await sql<{ id: number }>`
-        INSERT INTO biz_orders (customer_id, customer_name, product_name, total_amount, deposit_amount, delivery_date, status, notes)
-        VALUES (${data.customerId ?? null}, ${customerName}, ${productName}, ${data.totalAmount}, ${data.depositAmount}, ${deliveryDate}, ${data.status}, ${notes})
+        INSERT INTO biz_orders (customer_id, customer_name, product_name, total_amount, deposit_amount, cost_amount, delivery_date, status, notes)
+        VALUES (${data.customerId ?? null}, ${customerName}, ${productName}, ${data.totalAmount}, ${data.depositAmount}, ${data.costAmount}, ${deliveryDate}, ${data.status}, ${notes})
         RETURNING id
       `;
       const orderId = Number(inserted[0].id);
@@ -616,6 +644,22 @@ export const saveBizOrderServerFn = createServerFn({ method: "POST" })
       }
     }
 
+    return fetchFullBundle();
+  });
+
+export const updateBizOrderStatusServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) =>
+    z.object({
+      id: z.number().int().positive(),
+      status: z.enum(["Hazırlanıyor", "Üretimde", "Montajda", "Teslim Edildi", "İptal"]),
+    }).parse(d),
+  )
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`UPDATE biz_orders SET status = ${data.status}, updated_at = now() WHERE id = ${data.id}`;
     return fetchFullBundle();
   });
 

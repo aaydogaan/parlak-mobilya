@@ -269,7 +269,7 @@ export function AdminLayout({
   return (
     <div className="min-h-screen bg-[#f5f5f4] text-[#09090b] flex flex-col lg:flex-row font-['Lexend',sans-serif]">
       {/* Mobile & Tablet Top Header (< lg) */}
-      <div className="lg:hidden bg-[#111113] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
+      <div className="no-print lg:hidden bg-[#111113] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
         <div className="flex items-center gap-3">
           <img
             src="/images/logo-header.png"
@@ -291,7 +291,7 @@ export function AdminLayout({
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] lg:hidden"
+          className="no-print fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] lg:hidden"
         />
       )}
 

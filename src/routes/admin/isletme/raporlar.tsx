@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download, Printer } from "lucide-react";
+import { Database, Download, Printer } from "lucide-react";
 
 export const Route = createFileRoute("/admin/isletme/raporlar")({
   component: BizRaporlarPage,
@@ -80,17 +80,55 @@ function BizRaporlarPage() {
     const activeRec = bundle.receivables.filter((r) => !r.archived);
     const activePay = bundle.payables.filter((p) => !p.archived);
 
-    const recTotal = activeRec.reduce((s, r) => s + r.totalAmount, 0);
-    const recCollected = activeRec.reduce((s, r) => s + r.paidAmount, 0);
-    const recRemaining = activeRec.reduce((s, r) => s + r.remainingAmount, 0);
-    const payPaid = activePay.reduce((s, p) => s + p.paidAmount, 0);
-    const payRemaining = activePay.reduce((s, p) => s + p.remainingAmount, 0);
+    const rangeRec =
+      range === "all"
+        ? activeRec
+        : activeRec.filter(
+            (r) =>
+              r.createdAt.slice(0, 10) >= minDate ||
+              r.payments.some((p) => p.paymentDate >= minDate),
+          );
+    const rangePay =
+      range === "all"
+        ? activePay
+        : activePay.filter(
+            (p) =>
+              p.createdAt.slice(0, 10) >= minDate ||
+              p.payments.some((pay) => pay.paymentDate >= minDate),
+          );
+
+    const recTotal = rangeRec.reduce((s, r) => s + r.totalAmount, 0);
+    const recCollected =
+      range === "all"
+        ? rangeRec.reduce((s, r) => s + r.paidAmount, 0)
+        : rangeRec.reduce(
+            (s, r) =>
+              s + r.payments.filter((p) => p.paymentDate >= minDate).reduce((ps, p) => ps + p.amount, 0),
+            0,
+          );
+    const recRemaining = rangeRec.reduce((s, r) => s + r.remainingAmount, 0);
+    const payPaid =
+      range === "all"
+        ? rangePay.reduce((s, p) => s + p.paidAmount, 0)
+        : rangePay.reduce(
+            (s, p) =>
+              s + p.payments.filter((pay) => pay.paymentDate >= minDate).reduce((ps, pay) => ps + pay.amount, 0),
+            0,
+          );
+    const payRemaining = rangePay.reduce((s, p) => s + p.remainingAmount, 0);
 
     const collectionRate = recTotal > 0 ? Math.round((recCollected / recTotal) * 100) : 0;
     const netPosition = recCollected + recRemaining - payRemaining;
-    const overdueAmount = [...activeRec, ...activePay]
+    const overdueAmount = [...rangeRec, ...rangePay]
       .filter((i) => i.status !== "Tamamlandı" && i.dueDate && i.dueDate < today)
       .reduce((s, i) => s + i.remainingAmount, 0);
+
+    const activeOrders = bundle.orders.filter(
+      (o) => !o.archived && o.status !== "İptal" && (range === "all" || o.createdAt.slice(0, 10) >= minDate),
+    );
+    const orderRevenue = activeOrders.reduce((s, o) => s + o.totalAmount, 0);
+    const orderCost = activeOrders.reduce((s, o) => s + (o.costAmount || 0), 0);
+    const orderProfit = orderRevenue - orderCost;
 
     const pieData = [
       { name: "Tahsil Edilen Alacak", value: recCollected, color: "#047857" },
@@ -99,7 +137,7 @@ function BizRaporlarPage() {
       { name: "Kalan Borç", value: payRemaining, color: "#b91c1c" },
     ].filter((d) => d.value > 0);
 
-    const ledgerRows = [...activeRec, ...activePay]
+    const ledgerRows = [...rangeRec, ...rangePay]
       .filter((item) => (ledgerFilter === "all" ? true : item.type === ledgerFilter))
       .sort((a, b) => b.id - a.id);
 
@@ -113,9 +151,12 @@ function BizRaporlarPage() {
       collectionRate,
       netPosition,
       overdueAmount,
+      orderRevenue,
+      orderCost,
+      orderProfit,
       ledgerRows,
     };
-  }, [bundle, minDate, ledgerFilter, today]);
+  }, [bundle, minDate, range, ledgerFilter, today]);
 
   function csvCell(val: string | number | null | undefined): string {
     const raw = String(val ?? "");
@@ -170,12 +211,37 @@ function BizRaporlarPage() {
     URL.revokeObjectURL(url);
   }
 
+  function exportBackupJson() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      company: "Parlak Mobilya & Dekorasyon",
+      ...bundle,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `parlak-mobilya-tam-yedek-${todayIso()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <AdminLayout
       title="Finansal Raporlar & Analiz"
       subtitle="Kurumsal alacak-borç pozisyonu, aylık tahsilat akışı ve detaylı cari döküm."
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={exportBackupJson}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-[13px] font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+          >
+            <Database className="size-4" />
+            <span>Tam Yedek (JSON)</span>
+          </button>
           <button
             type="button"
             onClick={exportCsv}
@@ -195,8 +261,24 @@ function BizRaporlarPage() {
         </div>
       }
     >
+      {/* Print-only Corporate Letterhead */}
+      <div className="hidden print-only-block pb-4 mb-5 border-b-2 border-zinc-900">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-[20px] font-bold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</h1>
+            <p className="text-[11px] text-zinc-600 mt-0.5">
+              Horozluhan Mah. Saraycık Sok. No:50, Selçuklu / Konya · Tel: 0507 172 11 96
+            </p>
+          </div>
+          <div className="text-right">
+            <span className="text-[12.5px] font-semibold text-zinc-900 block">Finansal Durum &amp; Cari Raporu</span>
+            <span className="text-[11px] text-zinc-500">Tarih: {new Date().toLocaleDateString("tr-TR")}</span>
+          </div>
+        </div>
+      </div>
+
       {/* Period Selector */}
-      <div className="bg-white rounded-xl p-3.5 border border-zinc-200 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print bg-white rounded-xl p-3.5 border border-zinc-200 mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: "all", label: "Tüm Zamanlar" },
@@ -244,6 +326,24 @@ function BizRaporlarPage() {
         <div className="bg-white rounded-xl p-4 border border-zinc-200">
           <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Vadesi Geçen Risk</span>
           <p className="mt-1.5 text-[22px] font-bold text-zinc-900">{formatTL(reportData.overdueAmount)}</p>
+        </div>
+      </div>
+
+      {/* Order Profitability Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="bg-white rounded-xl p-4 border border-zinc-200">
+          <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Sipariş Cirosu</span>
+          <p className="mt-1 text-[20px] font-bold text-zinc-900">{formatTL(reportData.orderRevenue)}</p>
+        </div>
+        <div className="bg-white rounded-xl p-4 border border-zinc-200">
+          <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Kayıtlı Sipariş Maliyeti</span>
+          <p className="mt-1 text-[20px] font-bold text-zinc-700">{formatTL(reportData.orderCost)}</p>
+        </div>
+        <div className="bg-white rounded-xl p-4 border border-zinc-200">
+          <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Net Proje Kârı</span>
+          <p className={`mt-1 text-[20px] font-bold ${reportData.orderProfit >= 0 ? "text-emerald-700" : "text-red-700"}`}>
+            {formatTL(reportData.orderProfit)}
+          </p>
         </div>
       </div>
 
@@ -333,7 +433,7 @@ function BizRaporlarPage() {
           <h3 className="font-display font-semibold text-[15.5px] text-zinc-900">
             Detaylı Cari Döküm ({reportData.ledgerRows.length})
           </h3>
-          <div className="flex items-center gap-1.5">
+          <div className="no-print flex items-center gap-1.5">
             {[
               { id: "all", label: "Tümü" },
               { id: "receivable", label: "Alacaklar" },
@@ -413,6 +513,19 @@ function BizRaporlarPage() {
             </table>
           </div>
         )}
+      </div>
+
+      {/* Print-only Signature Footer */}
+      <div className="hidden print-only-block pt-8 mt-6 border-t border-zinc-200">
+        <div className="flex items-end justify-between text-[11.5px] text-zinc-600">
+          <div>
+            <p className="font-semibold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</p>
+            <p className="text-[10.5px] text-zinc-500 mt-0.5">Bu rapor işletme yönetim panelinden üretilmiştir.</p>
+          </div>
+          <div className="text-right">
+            <p className="mt-8 border-t border-zinc-300 pt-1.5 w-44">Yönetici Onayı</p>
+          </div>
+        </div>
       </div>
     </AdminLayout>
   );
