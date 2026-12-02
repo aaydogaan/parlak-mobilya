@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTrDate, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTrDate, todayIso, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import { getTurkishSpecialDays, type SpecialDayItem } from "@/lib/admin/specialDaysTr";
 import {
   archiveBizCalendarEventServerFn,
@@ -85,6 +85,7 @@ function BizGenelTakvimPage() {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
+  useBodyScrollLock(modalOpen);
   const [editing, setEditing] = useState<BizCalendarEvent | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -351,10 +352,10 @@ function BizGenelTakvimPage() {
         </div>
       }
     >
-      {/* Clean 2-column layout inspired by the reference screenshots */}
+      {/* On mobile: Calendar & Agenda first (order-1), Categories/Special Days/Reminders below (order-2) */}
       <div className="grid grid-cols-1 xl:grid-cols-[290px_1fr] gap-6 items-start">
         {/* LEFT SIDEBAR: Mini Calendar + Categories + Reminders */}
-        <div className="space-y-5">
+        <div className="order-2 xl:order-1 space-y-5">
           {/* Mini Month Calendar */}
           <div className="bg-white rounded-[20px] border border-black/5 p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -547,7 +548,7 @@ function BizGenelTakvimPage() {
         </div>
 
         {/* RIGHT MAIN CALENDAR AREA */}
-        <div className="bg-white rounded-[24px] border border-black/5 p-4 sm:p-6 shadow-sm">
+        <div className="order-1 xl:order-2 bg-white rounded-xl border border-zinc-200 p-4 sm:p-6">
           {/* Top Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-black/8">
             <div className="flex items-center gap-3">
@@ -785,72 +786,72 @@ function BizGenelTakvimPage() {
 
       {/* Event Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-5 sm:p-6 shadow-2xl border border-black/10 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
-              <h3 className="font-display font-bold text-[19px]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
+            <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
+              <h3 className="font-display font-bold text-[18px] text-zinc-900">
                 {editing ? "Etkinlik / Not Düzenle" : "Yeni Takvim Notu & Hatırlatma"}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-black/40 hover:text-black cursor-pointer"
+                className="p-1.5 text-zinc-400 hover:text-zinc-800 cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="mt-5 space-y-4 text-[14px]">
+            <form onSubmit={handleSave} className="mt-4 space-y-3.5 text-[14px]">
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Başlık *</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Başlık *</label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Örn: Ahmet Bey'i ara / Salon takımı teslimatı"
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  placeholder="Örn: Emre Bey'i ara / Salon takımı teslimatı"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Tarih *</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Tarih *</label>
                   <input
                     type="date"
                     required
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2"
+                    className="w-full min-w-0 max-w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   />
                 </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Başlangıç</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Başlangıç</label>
                   <input
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2"
+                    className="w-full min-w-0 max-w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   />
                 </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Bitiş</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Bitiş</label>
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2"
+                    className="w-full min-w-0 max-w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Kategori</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Kategori</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as BizCalendarCategory)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2 bg-white"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -859,12 +860,12 @@ function BizGenelTakvimPage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Tekrar</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Tekrar</label>
                   <select
                     value={recurrence}
                     onChange={(e) => setRecurrence(e.target.value as BizRecurrence)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2 bg-white"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   >
                     <option value="none">Tek Seferlik</option>
                     <option value="monthly">Her Ay Tekrarla (Örn: Kira)</option>
@@ -873,24 +874,24 @@ function BizGenelTakvimPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Öncelik</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Öncelik</label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as BizPriority)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2 bg-white"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   >
                     <option value="low">Düşük</option>
                     <option value="normal">Normal</option>
                     <option value="high">Yüksek / Acil</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">İlgili Müşteri</label>
+                <div className="min-w-0">
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">İlgili Müşteri</label>
                   <select
                     value={customerId}
                     onChange={(e) => setCustomerId(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3 py-2 bg-white"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 bg-white"
                   >
                     <option value="">Seçilmedi</option>
                     {bundle.customers
@@ -905,12 +906,12 @@ function BizGenelTakvimPage() {
               </div>
 
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Açıklama / Not</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Açıklama / Not</label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 

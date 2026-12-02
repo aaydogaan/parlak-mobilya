@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import {
   archiveBizSupplierServerFn,
   deleteBizSupplierServerFn,
@@ -39,6 +39,8 @@ function BizTedarikcilerPage() {
   const [detailSupplier, setDetailSupplier] = useState<BizSupplier | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizSupplier | null>(null);
   const [page, setPage] = useState(1);
+
+  useBodyScrollLock(modalOpen || Boolean(detailSupplier) || Boolean(deleteTarget));
 
   const filtered = useMemo(() => {
     return bundle.suppliers.filter((s) => {
@@ -434,8 +436,8 @@ function BizTedarikcilerPage() {
       )}
 
       {detailSupplier && detailStats && (
-        <div className="print-modal-root fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="print-modal-root fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 sm:p-4 overscroll-contain">
+          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 max-h-[88dvh] flex flex-col overflow-hidden overscroll-contain">
             <div className="hidden print-only-block pb-4 mb-4 border-b-2 border-zinc-900">
               <div className="flex items-start justify-between">
                 <div>
@@ -605,90 +607,90 @@ function BizTedarikcilerPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl border border-black/10">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
-              <h3 className="font-display font-bold text-[19px]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
+            <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
+              <h3 className="font-display font-bold text-[18px] text-zinc-900">
                 {editing ? "Tedarikçiyi Düzenle" : "Yeni Tedarikçi Ekle"}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-black/40 hover:text-black cursor-pointer"
+                className="p-1.5 text-zinc-400 hover:text-zinc-900 cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <form onSubmit={handleSave} className="mt-5 space-y-4 text-[14px]">
+            <form onSubmit={handleSave} className="mt-4 space-y-3.5 text-[14px]">
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Firma / Kişi Adı *</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Firma / Kişi Adı *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Yetkili Kişi</label>
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Yetkili Kişi</label>
                   <input
                     type="text"
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Telefon</label>
+                  <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Telefon</label>
                   <input
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                    className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">E-posta</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">E-posta</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Adres</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Adres</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Notlar</label>
+                <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Notlar</label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2"
+                  className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-black/15 text-[13.5px] cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] text-zinc-700 cursor-pointer"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 rounded-full bg-black text-white text-[13.5px] font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
                 >
                   {saving ? "Kaydediliyor..." : "Kaydet"}
                 </button>

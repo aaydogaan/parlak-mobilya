@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import {
   archiveBizCustomerServerFn,
   deleteBizCustomerServerFn,
@@ -55,6 +55,8 @@ function BizMusterilerPage() {
   const [deleteTarget, setDeleteTarget] = useState<BizCustomer | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [page, setPage] = useState(1);
+
+  useBodyScrollLock(modalOpen || Boolean(detailCustomer) || Boolean(deleteTarget));
 
   const filtered = useMemo(() => {
     return bundle.customers.filter((c) => {
@@ -472,8 +474,8 @@ function BizMusterilerPage() {
 
       {/* Create/Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-xl border border-zinc-200 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
             <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
               <h3 className="font-display font-semibold text-[18px] text-zinc-900">
                 {editing ? "Müşteri Bilgilerini Düzenle" : "Yeni Müşteri Kaydı"}
@@ -557,8 +559,8 @@ function BizMusterilerPage() {
 
       {/* Corporate Cari Hesap Statement Modal */}
       {detailCustomer && detailStats && (
-        <div className="print-modal-root fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
-          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="print-modal-root fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 sm:p-4 overscroll-contain">
+          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 max-h-[88dvh] flex flex-col overflow-hidden overscroll-contain">
             {/* Print-only Official Company Letterhead */}
             <div className="hidden print-only-block pb-4 mb-4 border-b-2 border-zinc-900">
               <div className="flex items-start justify-between">

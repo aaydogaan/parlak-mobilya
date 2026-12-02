@@ -62,3 +62,17 @@ export function formatWhatsAppUrl(phone: string, message?: string): string {
   const query = message ? `?text=${encodeURIComponent(message)}` : "";
   return `https://wa.me/${normalized}${query}`;
 }
+
+export function useBodyScrollLock(locked: boolean) {
+  useEffect(() => {
+    if (!locked || typeof document === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [locked]);
+}

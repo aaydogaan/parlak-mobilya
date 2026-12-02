@@ -60,7 +60,6 @@ export function AdminLayout({
     setGaleriImages,
     checkSession,
     authChecked,
-    adminUser,
   } = useAdminStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -508,14 +507,14 @@ export function AdminLayout({
             {!sidebarCollapsed && (
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <div className="size-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                  AP
+                  EP
                 </div>
                 <div className="truncate">
                   <span className="text-[12.5px] font-medium text-white block truncate">
-                    {adminUser?.name || "Ahmet Parlak"}
+                    Emre Parlak
                   </span>
                   <span className="text-[11px] text-white/50 block truncate">
-                    {adminUser?.email || "Yönetici"}
+                    Yönetici
                   </span>
                 </div>
               </div>

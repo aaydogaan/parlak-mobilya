@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import {
   archiveBizOrderServerFn,
   deleteBizOrderServerFn,
@@ -39,6 +39,7 @@ function BizSiparislerPage() {
   const [showArchived, setShowArchived] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState<1 | 2>(1);
   const [editing, setEditing] = useState<BizOrder | null>(null);
   const [customerId, setCustomerId] = useState("");
   const [customerName, setCustomerName] = useState("");
@@ -56,6 +57,8 @@ function BizSiparislerPage() {
   const [printOrder, setPrintOrder] = useState<BizOrder | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizOrder | null>(null);
   const [page, setPage] = useState(1);
+
+  useBodyScrollLock(modalOpen || Boolean(printOrder) || Boolean(deleteTarget) || confirmEditUpdate);
 
   const activeCustomers = bundle.customers.filter((c) => !c.archived);
 
@@ -89,6 +92,8 @@ function BizSiparislerPage() {
     setStatus("Hazırlanıyor");
     setNotes("");
     setAddToCalendar(true);
+    setModalStep(1);
+    setConfirmEditUpdate(false);
     setModalOpen(true);
   }
 
@@ -105,6 +110,7 @@ function BizSiparislerPage() {
     setStatus(o.status);
     setNotes(o.notes || "");
     setAddToCalendar(false);
+    setModalStep(1);
     setConfirmEditUpdate(false);
     setModalOpen(true);
   }
@@ -511,8 +517,8 @@ function BizSiparislerPage() {
         const remaining = Math.max(0, printOrder.totalAmount - paid);
         const cust = resolveOrderCustomer(printOrder);
         return (
-          <div className="print-modal-root fixed inset-0 z-[105] flex items-start sm:items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-            <div className="print-modal-card relative w-full max-w-2xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 p-6 sm:p-8 space-y-6">
+          <div className="print-modal-root fixed inset-0 z-[105] flex items-center justify-center bg-black/70 p-3 sm:p-4 overscroll-contain">
+            <div className="print-modal-card relative w-full max-w-2xl rounded-xl bg-white shadow-2xl border border-zinc-200 p-5 sm:p-8 space-y-6 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
               <div className="flex items-start justify-between border-b-2 border-zinc-900 pb-4">
                 <div>
                   <h2 className="text-[20px] font-bold text-zinc-900">Parlak Mobilya &amp; Dekorasyon</h2>
@@ -606,199 +612,242 @@ function BizSiparislerPage() {
       })()}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-5 sm:p-6 shadow-2xl border border-black/10 my-2 sm:my-8">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
-              <h3 className="font-display font-bold text-[19px]">
-                {editing ? "Siparişi Düzenle" : "Yeni Satış & Sipariş"}
-              </h3>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
+            <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
+              <div>
+                <h3 className="font-display font-bold text-[18px] text-zinc-900">
+                  {editing ? "Siparişi Düzenle" : "Yeni Satış & Sipariş"}
+                </h3>
+                <span className="text-[11.5px] font-medium text-zinc-500">
+                  Adım {modalStep} / 2 · {modalStep === 1 ? "Müşteri ve Ürün Bilgileri" : "Tutar, Teslimat ve Notlar"}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 text-black/40 hover:text-black cursor-pointer"
+                className="p-1.5 text-zinc-400 hover:text-zinc-900 cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <form onSubmit={handleSave} className="mt-5 space-y-4 text-[14px]">
-              {activeCustomers.length > 0 && (
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">
-                    Kayıtlı Müşteri Seç (Opsiyonel)
-                  </label>
-                  <select
-                    value={customerId}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setCustomerId(val);
-                      const found = activeCustomers.find((c) => String(c.id) === val);
-                      if (found) setCustomerName(found.name);
-                    }}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5 bg-[#f7f6f1]"
-                  >
-                    <option value="">Manuel müşteri adı gir...</option>
-                    {activeCustomers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.phone})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Müşteri Adı *</label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Ürün / Proje *</label>
-                <input
-                  type="text"
-                  required
-                  value={productName}
-                  onChange={(e) => setProductName(e.target.value)}
-                  placeholder="Örn: Salon Takımı + TV Ünitesi"
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Satış Tutarı (₺) *</label>
-                  <input
-                    type="number"
-                    required
-                    min={0}
-                    step="0.01"
-                    value={totalAmount}
-                    onChange={(e) => setTotalAmount(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">
-                    {editing ? "Alınan Toplam (₺)" : "Alınan Kapora (₺)"}
-                  </label>
-                  {editing && bundle.receivables.some((r) => r.orderId === editing.id) ? (
-                    <div className="w-full rounded-[14px] border border-black/10 bg-zinc-50 px-3.5 py-2.5 text-zinc-700 font-semibold">
-                      {formatTL(bundle.receivables.find((r) => r.orderId === editing.id)?.paidAmount ?? editing.depositAmount)}
+            <form onSubmit={handleSave} className="mt-4 space-y-4 text-[14px]">
+              {modalStep === 1 ? (
+                <>
+                  {activeCustomers.length > 0 && (
+                    <div>
+                      <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">
+                        Kayıtlı Müşteri Seç (Opsiyonel)
+                      </label>
+                      <select
+                        value={customerId}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCustomerId(val);
+                          const found = activeCustomers.find((c) => String(c.id) === val);
+                          if (found) setCustomerName(found.name);
+                        }}
+                        className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2.5 bg-zinc-50"
+                      >
+                        <option value="">Manuel müşteri adı gir...</option>
+                        {activeCustomers.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} ({c.phone})
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  ) : (
-                    <input
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      value={depositAmount}
-                      onChange={(e) => setDepositAmount(e.target.value)}
-                      className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                    />
                   )}
-                </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Maliyet (₺)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={costAmount}
-                    onChange={(e) => setCostAmount(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                  />
-                </div>
-              </div>
-              {Number(costAmount) > 0 && (
-                <div className="rounded-xl bg-zinc-50 border border-zinc-200 px-3.5 py-2 text-[12.5px] flex items-center justify-between">
-                  <span className="text-zinc-600">Tahmini Net Kâr:</span>
-                  <strong className={Number(totalAmount || 0) - Number(costAmount || 0) >= 0 ? "text-emerald-700" : "text-red-600"}>
-                    {formatTL(Number(totalAmount || 0) - Number(costAmount || 0))}
-                  </strong>
-                </div>
+
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Müşteri Adı *</label>
+                    <input
+                      type="text"
+                      required
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Ürün / Proje *</label>
+                    <input
+                      type="text"
+                      required
+                      value={productName}
+                      onChange={(e) => setProductName(e.target.value)}
+                      placeholder="Örn: Salon Takımı + TV Ünitesi"
+                      className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Sipariş Durumu</label>
+                    <select
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value as BizOrderStatus)}
+                      className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 bg-white"
+                    >
+                      {STATUS_OPTIONS.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="pt-2 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setModalOpen(false)}
+                      className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                    >
+                      İptal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!customerName.trim() || !productName.trim()) {
+                          alert("Lütfen müşteri adı ve ürün/proje bilgisini girin.");
+                          return;
+                        }
+                        setModalStep(2);
+                      }}
+                      className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
+                    >
+                      Devam Et
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Satış Tutarı (₺) *</label>
+                      <input
+                        type="number"
+                        required
+                        min={0}
+                        step="0.01"
+                        value={totalAmount}
+                        onChange={(e) => setTotalAmount(e.target.value)}
+                        className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 focus:border-zinc-900 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">
+                        {editing ? "Alınan Toplam (₺)" : "Alınan Kapora (₺)"}
+                      </label>
+                      {editing && bundle.receivables.some((r) => r.orderId === editing.id) ? (
+                        <div className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-zinc-700 font-semibold">
+                          {formatTL(bundle.receivables.find((r) => r.orderId === editing.id)?.paidAmount ?? editing.depositAmount)}
+                        </div>
+                      ) : (
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={depositAmount}
+                          onChange={(e) => setDepositAmount(e.target.value)}
+                          className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 focus:border-zinc-900 focus:outline-none"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Maliyet (₺)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={costAmount}
+                        onChange={(e) => setCostAmount(e.target.value)}
+                        className="w-full min-w-0 rounded-lg border border-zinc-300 px-3 py-2 focus:border-zinc-900 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  {Number(costAmount) > 0 && (
+                    <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-3.5 py-2 text-[12.5px] flex items-center justify-between">
+                      <span className="text-zinc-600">Tahmini Net Kâr:</span>
+                      <strong className={Number(totalAmount || 0) - Number(costAmount || 0) >= 0 ? "text-emerald-700" : "text-red-600"}>
+                        {formatTL(Number(totalAmount || 0) - Number(costAmount || 0))}
+                      </strong>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="min-w-0">
+                      <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Teslimat Tarihi</label>
+                      <input
+                        type="date"
+                        value={deliveryDate}
+                        onChange={(e) => setDeliveryDate(e.target.value)}
+                        className="w-full min-w-0 max-w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
+                      />
+                    </div>
+                    {!editing && (
+                      <div className="min-w-0">
+                        <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">
+                          Kalan Ödeme Vadesi
+                        </label>
+                        <input
+                          type="date"
+                          value={dueDate}
+                          onChange={(e) => setDueDate(e.target.value)}
+                          className="w-full min-w-0 max-w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">Notlar</label>
+                    <textarea
+                      rows={2}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      className="w-full min-w-0 rounded-lg border border-zinc-300 px-3.5 py-2 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
+
+                  {!editing && deliveryDate && (
+                    <label className="flex items-center gap-2 text-[13px] text-zinc-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={addToCalendar}
+                        onChange={(e) => setAddToCalendar(e.target.checked)}
+                      />
+                      <span>Teslimat tarihini Genel Takvim'e otomatik hatırlatma olarak ekle</span>
+                    </label>
+                  )}
+
+                  <div className="pt-2 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setModalStep(1)}
+                      className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                    >
+                      Geri
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setModalOpen(false)}
+                        className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                      >
+                        İptal
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
+                      >
+                        {saving ? "Kaydediliyor..." : "Kaydet"}
+                      </button>
+                    </div>
+                  </div>
+                </>
               )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Teslimat Tarihi</label>
-                  <input
-                    type="date"
-                    value={deliveryDate}
-                    onChange={(e) => setDeliveryDate(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Sipariş Durumu</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as BizOrderStatus)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5 bg-white"
-                  >
-                    {STATUS_OPTIONS.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {!editing && (
-                <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">
-                    Kalan Ödeme Vadesi (Opsiyonel — boşsa teslimat tarihi)
-                  </label>
-                  <input
-                    type="date"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-[12.5px] font-medium text-black/65 mb-1">Notlar</label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-[14px] border border-black/15 px-3.5 py-2"
-                />
-              </div>
-
-              {!editing && deliveryDate && (
-                <label className="flex items-center gap-2 text-[13px] text-black/75 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={addToCalendar}
-                    onChange={(e) => setAddToCalendar(e.target.checked)}
-                  />
-                  <span>Teslimat tarihini Genel Takvim'e otomatik hatırlatma olarak ekle</span>
-                </label>
-              )}
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
-                >
-                  {saving ? "Kaydediliyor..." : "Kaydet"}
-                </button>
-              </div>
             </form>
           </div>
         </div>

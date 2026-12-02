@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { formatTL, formatTrDate, formatWhatsAppUrl, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
+import { formatTL, formatTrDate, formatWhatsAppUrl, todayIso, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import {
   addBizLedgerPaymentServerFn,
   archiveBizLedgerServerFn,
@@ -74,6 +74,8 @@ export function BizLedgerView({ type }: Props) {
   const [paySaving, setPaySaving] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState<BizLedgerItem | null>(null);
+
+  useBodyScrollLock(modalOpen || Boolean(paymentTarget) || Boolean(deleteTarget));
 
   const activeCustomers = bundle.customers.filter((c) => !c.archived);
   const activeSuppliers = bundle.suppliers.filter((s) => !s.archived);
@@ -692,8 +694,8 @@ export function BizLedgerView({ type }: Props) {
 
       {/* Create / Edit Ledger Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-xl border border-zinc-200 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
             <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
               <h3 className="font-display font-semibold text-[18px]">
                 {editingItem
@@ -873,8 +875,8 @@ export function BizLedgerView({ type }: Props) {
 
       {/* Partial Payment Add / Edit & History Modal */}
       {paymentTarget && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-xl border border-zinc-200 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 overscroll-contain">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-contain">
             <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
               <div>
                 <span className="text-[11.5px] text-zinc-500 uppercase font-mono">
