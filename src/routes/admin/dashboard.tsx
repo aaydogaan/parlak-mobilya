@@ -60,6 +60,8 @@ function AdminDashboardPage() {
   }
 
   const newTalepler = talepler.filter((t) => t.status === "Yeni");
+  const publishedBlogsCount = blogPosts.filter((b) => b.status !== "draft").length;
+  const draftBlogsCount = blogPosts.length - publishedBlogsCount;
 
   return (
     <AdminLayout
@@ -116,10 +118,12 @@ function AdminDashboardPage() {
             </div>
           </div>
           <p className="mt-3 text-[32px] font-display font-semibold text-[#09090b]">
-            {blogPosts.length}
+            {publishedBlogsCount}
           </p>
           <div className="mt-2 text-[12.5px] text-black/50">
-            SEO Rehber Makaleleri
+            {draftBlogsCount > 0
+              ? `${draftBlogsCount} Taslak · SEO Rehberleri`
+              : "SEO Rehber Makaleleri"}
           </div>
         </div>
 
@@ -162,32 +166,38 @@ function AdminDashboardPage() {
           </div>
 
           <div className="mt-4 divide-y divide-black/5">
-            {talepler.slice(0, 4).map((t) => (
-              <div key={t.id} className="py-3.5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
-                    {t.name.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div>
-                    <span className="font-semibold text-[14.5px] text-[#09090b] block">
-                      {t.name}
-                    </span>
-                    <span className="text-[12.5px] text-black/50">
-                      {t.category} · {t.district}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="text-[12px] text-black/40 hidden sm:inline font-mono">
-                    {formatTalepDate(t.date, t.timestamp)}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-black text-white">
-                    {t.status}
-                  </span>
-                </div>
+            {talepler.length === 0 ? (
+              <div className="py-10 text-center text-[13.5px] text-black/45">
+                Henüz gelen keşif veya teklif talebi bulunmuyor.
               </div>
-            ))}
+            ) : (
+              talepler.slice(0, 4).map((t) => (
+                <div key={t.id} className="py-3.5 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      {t.name.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                      <span className="font-semibold text-[14.5px] text-[#09090b] block">
+                        {t.name}
+                      </span>
+                      <span className="text-[12.5px] text-black/50">
+                        {t.category} · {t.district}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="text-[12px] text-black/40 hidden sm:inline font-mono">
+                      {formatTalepDate(t.date, t.timestamp)}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-black text-white">
+                      {t.status}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 

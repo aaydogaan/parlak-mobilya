@@ -17,6 +17,8 @@ import { useAdminStore } from "@/lib/admin/adminStore";
 import { AdminLoginPage } from "@/components/admin/AdminLoginPage";
 import { getGaleriImagesServerFn } from "@/lib/server/galeri";
 import { getTaleplerServerFn } from "@/lib/server/talepler";
+import { getBlogPostsServerFn } from "@/lib/server/blog";
+import { getProjelerServerFn } from "@/lib/server/projeler";
 
 interface Props {
   children: ReactNode;
@@ -40,6 +42,8 @@ export function AdminLayout({
     talepler,
     setTalepler,
     projeler,
+    setProjeler,
+    setBlogPosts,
     galeriImages,
     setGaleriImages,
     checkSession,
@@ -83,7 +87,24 @@ export function AdminLayout({
         }
       })
       .catch(() => {});
-  }, [isAuthenticated, setGaleriImages, setTalepler]);
+
+    // Live sync blog posts & projects counts from database
+    getBlogPostsServerFn({ data: { includeDrafts: true } })
+      .then((posts) => {
+        if (Array.isArray(posts)) {
+          setBlogPosts(posts);
+        }
+      })
+      .catch(() => {});
+
+    getProjelerServerFn()
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          setProjeler(list);
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated, setGaleriImages, setTalepler, setBlogPosts, setProjeler]);
 
   if (!mounted || !authChecked) {
     return (
@@ -172,7 +193,7 @@ export function AdminLayout({
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-45 md:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] md:hidden animate-in fade-in duration-200"
         />
       )}
 
@@ -271,7 +292,11 @@ export function AdminLayout({
               })}
 
               <a
-                href="/"
+                href={
+                  typeof window !== "undefined" && window.location.hostname.startsWith("admin.")
+                    ? "https://parlakmobilyadekorasyon.com/"
+                    : "/"
+                }
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-between px-3.5 py-2.5 rounded-[14px] text-[14px] font-medium hover:bg-white/5 hover:text-white transition text-white/70"

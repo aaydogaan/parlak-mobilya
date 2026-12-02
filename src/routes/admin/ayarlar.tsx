@@ -102,17 +102,29 @@ function AdminAyarlarPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    let normalizedWhatsapp = whatsapp.trim();
+    if (normalizedWhatsapp && !/^https?:\/\//i.test(normalizedWhatsapp)) {
+      const digits = normalizedWhatsapp.replace(/\D/g, "");
+      const intl = digits.startsWith("90")
+        ? digits
+        : digits.startsWith("0")
+          ? `90${digits.slice(1)}`
+          : `90${digits}`;
+      normalizedWhatsapp = `https://wa.me/${intl}`;
+    }
+
     try {
       const res = await saveSettingsServerFn({
         data: {
           phone,
-          whatsapp,
+          whatsapp: normalizedWhatsapp,
           email,
           addressLines: [address1, address2].filter(Boolean),
           workingHours,
         },
       });
       if (res?.settings) {
+        setWhatsapp(res.settings.whatsapp);
         updateSettings(res.settings);
       }
       setSaved(true);
@@ -136,7 +148,7 @@ function AdminAyarlarPage() {
       return;
     }
 
-    if (!/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+    if (!/[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
       setPasswordError("Yeni şifre en az bir harf ve bir rakam içermelidir.");
       return;
     }
