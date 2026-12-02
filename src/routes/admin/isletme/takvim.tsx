@@ -4,6 +4,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTrDate, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
 import {
   archiveBizCalendarEventServerFn,
+  deleteBizCalendarEventServerFn,
   saveBizCalendarEventServerFn,
   toggleBizCalendarEventServerFn,
   type BizCalendarCategory,
@@ -252,6 +253,15 @@ function BizGenelTakvimPage() {
       setBundle(next);
     } catch (err: any) {
       alert(err?.message || "Arşivlenemedi.");
+    }
+  }
+
+  async function handleDelete(ev: BizCalendarEvent) {
+    try {
+      const next = await deleteBizCalendarEventServerFn({ data: { id: ev.id } });
+      setBundle(next);
+    } catch (err: any) {
+      alert(err?.message || "Silinemedi.");
     }
   }
 
@@ -516,10 +526,10 @@ function BizGenelTakvimPage() {
                 type="button"
                 onClick={() => setShowArchived((v) => !v)}
                 className={`px-3 py-1.5 rounded-full text-[12px] font-medium cursor-pointer ${
-                  showArchived ? "bg-amber-100 text-amber-900" : "bg-[#f7f6f1] text-black/60"
+                  showArchived ? "bg-amber-100 text-amber-900" : "bg-[#f7f6f1] text-black/65 hover:bg-black/5"
                 }`}
               >
-                {showArchived ? "Arşiv" : "Aktif"}
+                {showArchived ? "Aktif Takvime Dön" : "Arşivlenenleri Gör"}
               </button>
             </div>
           </div>
@@ -799,18 +809,40 @@ function BizGenelTakvimPage() {
                 />
               </div>
 
-              <div className="pt-2 flex justify-between items-center">
+              <div className="pt-2 flex flex-wrap justify-between items-center gap-2">
                 {editing ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleArchive(editing);
-                      setModalOpen(false);
-                    }}
-                    className="px-3.5 py-2 rounded-full text-red-600 hover:bg-red-50 text-[13px] font-medium cursor-pointer"
-                  >
-                    {editing.archived ? "Arşivden Çıkar" : "Arşivle"}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleToggle(editing);
+                        setModalOpen(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-zinc-200 text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                    >
+                      {editing.completed ? "Tekrar Aç" : "Tamamlandı"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleArchive(editing);
+                        setModalOpen(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50 text-[12.5px] font-medium cursor-pointer"
+                    >
+                      {editing.archived ? "Arşivden Çıkar" : "Arşivle"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleDelete(editing);
+                        setModalOpen(false);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-[12.5px] font-semibold cursor-pointer"
+                    >
+                      Sil
+                    </button>
+                  </div>
                 ) : (
                   <div />
                 )}

@@ -891,3 +891,14 @@ export const archiveBizCalendarEventServerFn = createServerFn({ method: "POST" }
     await sql`UPDATE biz_calendar_events SET archived = ${data.archived}, updated_at = now() WHERE id = ${data.id}`;
     return fetchFullBundle();
   });
+
+export const deleteBizCalendarEventServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizDashboardBundle> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_calendar_events WHERE id = ${data.id}`;
+    return fetchFullBundle();
+  });

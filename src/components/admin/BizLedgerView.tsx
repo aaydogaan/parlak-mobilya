@@ -249,35 +249,49 @@ export function BizLedgerView({ type }: Props) {
     >
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="rounded-[20px] bg-white p-5 border border-black/5 shadow-sm">
-          <span className="text-[12.5px] font-medium text-black/55">
-            {isReceivable ? "Toplam Alacak" : "Toplam Borç"}
+        <div className="rounded-xl bg-white p-5 border border-zinc-200">
+          <span className="text-[12px] font-medium text-zinc-500 uppercase tracking-wider">
+            {isReceivable ? "Toplam İşlem Tutarı" : "Toplam Borç Tutarı"}
           </span>
-          <p className="mt-2 text-[26px] font-display font-bold text-[#09090b]">
+          <p className="mt-2 text-[26px] font-display font-bold text-zinc-900">
             {formatTL(summary.total)}
           </p>
+          <span className="text-[11.5px] text-zinc-400 mt-0.5 block">
+            Açılan tüm kayıtların toplamı
+          </span>
         </div>
-        <div className="rounded-[20px] bg-white p-5 border border-black/5 shadow-sm">
-          <span className="text-[12.5px] font-medium text-black/55">
+        <div className="rounded-xl bg-white p-5 border border-zinc-200">
+          <span className="text-[12px] font-medium text-zinc-500 uppercase tracking-wider">
             {isReceivable ? "Tahsil Edilen" : "Ödenen Tutar"}
           </span>
           <p className="mt-2 text-[26px] font-display font-bold text-emerald-700">
             {formatTL(summary.paid)}
           </p>
+          <span className="text-[11.5px] text-zinc-400 mt-0.5 block">
+            {isReceivable ? "Kasaya giren toplam" : "Tedarikçiye ödenen"}
+          </span>
         </div>
-        <div className="rounded-[20px] bg-white p-5 border border-black/5 shadow-sm">
-          <span className="text-[12.5px] font-medium text-black/55">
-            {isReceivable ? "Kalan Alacak" : "Kalan Borç"}
+        <div className="rounded-xl bg-white p-5 border border-zinc-200">
+          <span className="text-[12px] font-medium text-zinc-500 uppercase tracking-wider">
+            {isReceivable ? "Kalan (Bekleyen) Alacak" : "Kalan (Ödenecek) Borç"}
           </span>
           <p className="mt-2 text-[26px] font-display font-bold text-amber-700">
             {formatTL(summary.remaining)}
           </p>
+          <span className="text-[11.5px] text-zinc-400 mt-0.5 block">
+            {isReceivable ? "Müşteriden tahsil edilecek" : "Henüz ödenmemiş bakiye"}
+          </span>
         </div>
-        <div className="rounded-[20px] bg-white p-5 border border-black/5 shadow-sm">
-          <span className="text-[12.5px] font-medium text-black/55">Vadesi Geçen</span>
+        <div className="rounded-xl bg-white p-5 border border-zinc-200">
+          <span className="text-[12px] font-medium text-zinc-500 uppercase tracking-wider">
+            Vadesi Geçen
+          </span>
           <p className="mt-2 text-[26px] font-display font-bold text-red-600">
             {summary.overdueCount} Kayıt
           </p>
+          <span className="text-[11.5px] text-zinc-400 mt-0.5 block">
+            Vade tarihi geçmiş açık kayıtlar
+          </span>
         </div>
       </div>
 
