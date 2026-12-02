@@ -1,10 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { getProjectBySlug } from "@/data/projects";
+import { getProjeBySlugServerFn } from "@/lib/server/projeler";
 import { ProjectDetailView } from "@/components/pages/ProjectDetailView";
 
 export const Route = createFileRoute("/projeler/$slug")({
-  loader: ({ params }) => {
-    const project = getProjectBySlug(params.slug);
+  loader: async ({ params }) => {
+    const project = await getProjeBySlugServerFn({ data: { slug: params.slug } });
     if (!project) throw notFound();
     return { project };
   },

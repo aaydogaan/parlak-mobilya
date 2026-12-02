@@ -16,38 +16,43 @@ export function ContactPageView() {
     e.preventDefault();
     const formEl = e.currentTarget;
     setErrorMessage(null);
-    setLoading(true);
 
     const fd = new FormData(formEl);
-    const name = (fd.get("name") as string)?.trim();
-    const phone = (fd.get("phone") as string)?.trim();
-    const email = (fd.get("email") as string)?.trim();
-    const district = (fd.get("district") as string)?.trim() || "Konya / Selçuklu";
+    const name = ((fd.get("name") as string) ?? "").trim();
+    const phone = ((fd.get("phone") as string) ?? "").trim();
+    const email = ((fd.get("email") as string) ?? "").trim();
+    const district = ((fd.get("district") as string) ?? "").trim() || "Konya / Selçuklu";
     const serviceSlug = fd.get("service") as string;
-    const message = (fd.get("message") as string)?.trim();
+    const message = ((fd.get("message") as string) ?? "").trim();
 
+    if (name.length < 2 || phone.length < 8) {
+      setErrorMessage("Lütfen adınızı (en az 2 karakter) ve geçerli telefon numaranızı girin.");
+      return;
+    }
+
+    setLoading(true);
     const matchedService = services.find((s) => s.slug === serviceSlug);
     const category = matchedService?.title || "Özel Mobilya Keşif Talebi";
 
     try {
       await submitTalepServerFn({
         data: {
-          name: name || "İletişim Formu Müşterisi",
-          phone: phone || "05XX XXX XX XX",
+          name,
+          phone,
           email: email || undefined,
-          district: district,
-          category: category,
+          district,
+          category,
           message: message || `${name} iletişim sayfasından keşif ve bilgi talebinde bulundu.`,
         },
       });
 
       // Local store'a da senkronize et
       addTalep({
-        name: name || "İletişim Formu Müşterisi",
-        phone: phone || "05XX XXX XX XX",
+        name,
+        phone,
         email: email || undefined,
-        district: district,
-        category: category,
+        district,
+        category,
         message: message || `${name} iletişim sayfasından keşif ve bilgi talebinde bulundu.`,
       });
 

@@ -55,6 +55,7 @@ interface AdminState {
 
   // Projeler
   projeler: ProjectDetail[];
+  setProjeler: (projeler: ProjectDetail[]) => void;
   addProje: (proje: ProjectDetail) => void;
   updateProje: (slug: string, data: Partial<ProjectDetail>) => void;
   deleteProje: (slug: string) => void;
@@ -164,6 +165,7 @@ export const useAdminStore = create<AdminState>()(
 
       // Projeler
       projeler: allProjectsList,
+      setProjeler: (projeler) => set({ projeler }),
       addProje: (proje) =>
         set((state) => ({ projeler: [proje, ...state.projeler] })),
       updateProje: (slug, data) =>

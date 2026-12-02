@@ -1,19 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import type { ProjectDetail } from "@/data/projects";
+import {
+  getProjelerServerFn,
+  saveProjeServerFn,
+  deleteProjeServerFn,
+} from "@/lib/server/projeler";
 import {
   Plus,
   Search,
   Trash2,
   Edit3,
   ExternalLink,
-  Eye,
-  CheckCircle2,
   X,
-  Upload,
-  Image as ImageIcon,
   AlertTriangle,
 } from "lucide-react";
 
@@ -28,11 +29,22 @@ export const Route = createFileRoute("/admin/projeler")({
 });
 
 function AdminProjelerPage() {
-  const { projeler, addProje, updateProje, deleteProje } = useAdminStore();
+  const { projeler, setProjeler, addProje, updateProje, deleteProje } = useAdminStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectDetail | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    getProjelerServerFn()
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          setProjeler(list);
+        }
+      })
+      .catch(() => {});
+  }, [setProjeler]);
 
   // Form State
   const [formTitle, setFormTitle] = useState("");
@@ -70,53 +82,84 @@ function AdminProjelerPage() {
     setIsModalOpen(true);
   }
 
-  function handleSaveProject(e: React.FormEvent) {
+  async function handleSaveProject(e: React.FormEvent) {
     e.preventDefault();
-    const slug = formSlug.trim() || formTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    if (isSaving) return;
+    const rawSlug =
+      editingSlug ||
+      formSlug.trim() ||
+      formTitle
+        .toLowerCase()
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ı/g, "i")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
 
-    if (editingSlug) {
-      updateProje(editingSlug, {
-        title: formTitle,
-        category: formCategory,
-        metaDesc: formMetaDesc,
-        heroImage: formHeroImage,
-        gallery: formGalleryImages,
-      });
-    } else {
-      const newProject: ProjectDetail = {
-        slug,
-        title: formTitle,
-        category: formCategory,
-        metaTitle: `${formTitle} - Parlak Mobilya ve Dekorasyon`,
-        metaDesc: formMetaDesc,
-        heroImage: formHeroImage || "/images/mutfak-dolaplari.webp",
-        specs: {
-          "Gövde Malzemesi": "1. Sınıf E1 Kalite MDF Lam",
-          "Kapak Seçeneği": "Mat / Parlak Lake & Akrilik",
-          "Mekanizma": "Frenli Samet / Blum Ray Sistemleri",
-          "Garanti": "İşçilik ve Montaj Garantisi",
-        },
-        headings: ["Özel Tasarım & Mimari İmalat", "Kullanılan Malzeme Kalitesi", "Montaj Süreci"],
-        paragraphs: [
-          formMetaDesc,
-          "Konya atölyemizde Ahmet Usta gözetiminde üretilen bu projede milimetrik hassasiyet ve birinci sınıf işçilik uygulanmıştır.",
-          "Müşterimizin mekan ölçülerine ve kullanım alışkanlıklarına göre özel olarak planlanıp teslim edilmiştir.",
-        ],
-        faqs: [
-          {
-            question: "Keşif ve ölçülendirme ücretli mi?",
-            answer: "Konya merkez ilçelerinde (Selçuklu, Meram, Karatay) keşif ve ölçülendirme tamamen ücretsizdir.",
+    const existing = editingSlug ? projeler.find((p) => p.slug === editingSlug) : undefined;
+    const projectPayload: ProjectDetail = existing
+      ? {
+          ...existing,
+          title: formTitle,
+          category: formCategory,
+          metaDesc: formMetaDesc,
+          heroImage: formHeroImage,
+          gallery: formGalleryImages,
+        }
+      : {
+          slug: rawSlug,
+          title: formTitle,
+          category: formCategory,
+          metaTitle: `${formTitle} - Parlak Mobilya ve Dekorasyon`,
+          metaDesc: formMetaDesc,
+          heroImage: formHeroImage || "/images/mutfak-dolaplari.webp",
+          specs: {
+            "Gövde Malzemesi": "1. Sınıf E1 Kalite MDF Lam",
+            "Kapak Seçeneği": "Mat / Parlak Lake & Akrilik",
+            "Mekanizma": "Frenli Samet / Blum Ray Sistemleri",
+            "Garanti": "İşçilik ve Montaj Garantisi",
           },
-          {
-            question: "Üretim ve montaj süresi ne kadar sürer?",
-            answer: "Tasarım onayından sonra 15-25 iş günü içerisinde teslim edilir.",
-          },
-        ],
-        gallery: formGalleryImages.length > 0 ? formGalleryImages : [formHeroImage || "/images/mutfak-dolaplari.webp"],
-      };
-      addProje(newProject);
+          headings: ["Özel Tasarım & Mimari İmalat", "Kullanılan Malzeme Kalitesi", "Montaj Süreci"],
+          paragraphs: [
+            formMetaDesc,
+            "Konya atölyemizde Ahmet Usta gözetiminde üretilen bu projede milimetrik hassasiyet ve birinci sınıf işçilik uygulanmıştır.",
+            "Müşterimizin mekan ölçülerine ve kullanım alışkanlıklarına göre özel olarak planlanıp teslim edilmiştir.",
+          ],
+          faqs: [
+            {
+              question: "Keşif ve ölçülendirme ücretli mi?",
+              answer: "Konya merkez ilçelerinde (Selçuklu, Meram, Karatay) keşif ve ölçülendirme tamamen ücretsizdir.",
+            },
+            {
+              question: "Üretim ve montaj süresi ne kadar sürer?",
+              answer: "Tasarım onayından sonra 15-25 iş günü içerisinde teslim edilir.",
+            },
+          ],
+          gallery:
+            formGalleryImages.length > 0
+              ? formGalleryImages
+              : [formHeroImage || "/images/mutfak-dolaplari.webp"],
+        };
+
+    setIsSaving(true);
+    try {
+      const res = await saveProjeServerFn({ data: { project: projectPayload } });
+      if (res?.projects) {
+        setProjeler(res.projects);
+      } else if (editingSlug) {
+        updateProje(editingSlug, projectPayload);
+      } else {
+        addProje(projectPayload);
+      }
+      setIsModalOpen(false);
+    } catch (err: any) {
+      alert(err?.message || "Proje kaydedilirken bir hata oluştu.");
+    } finally {
+      setIsSaving(false);
     }
-    setIsModalOpen(false);
   }
 
   return (
@@ -389,9 +432,19 @@ function AdminProjelerPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  deleteProje(deleteTarget.slug);
+                onClick={async () => {
+                  const targetSlug = deleteTarget.slug;
                   setDeleteTarget(null);
+                  try {
+                    const res = await deleteProjeServerFn({ data: { slug: targetSlug } });
+                    if (res?.projects) {
+                      setProjeler(res.projects);
+                    } else {
+                      deleteProje(targetSlug);
+                    }
+                  } catch {
+                    deleteProje(targetSlug);
+                  }
                 }}
                 className="flex-1 rounded-full bg-red-600 py-2.5 text-[14px] font-semibold text-white hover:bg-red-700 transition shadow-sm cursor-pointer"
               >

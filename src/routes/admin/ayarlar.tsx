@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import {
-  Settings,
   Phone,
   Mail,
   MapPin,
@@ -18,6 +17,7 @@ import {
   AlertTriangle,
   Loader2,
 } from "lucide-react";
+import { getSettingsServerFn, saveSettingsServerFn } from "@/lib/server/settings";
 import {
   changeAdminPasswordServerFn,
   getAdminSessionServerFn,
@@ -66,6 +66,20 @@ function AdminAyarlarPage() {
   const [loadingLogs, setLoadingLogs] = useState(true);
 
   useEffect(() => {
+    getSettingsServerFn()
+      .then((s) => {
+        if (s) {
+          setPhone(s.phone);
+          setWhatsapp(s.whatsapp);
+          setEmail(s.email);
+          setAddress1(s.addressLines[0] || "");
+          setAddress2(s.addressLines[1] || "");
+          setWorkingHours(s.workingHours);
+          updateSettings(s);
+        }
+      })
+      .catch(() => {});
+
     // Load sessions
     getAdminSessionServerFn()
       .then((res) => {
@@ -86,17 +100,26 @@ function AdminAyarlarPage() {
       .finally(() => setLoadingLogs(false));
   }, []);
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    updateSettings({
-      phone,
-      whatsapp,
-      email,
-      addressLines: [address1, address2],
-      workingHours,
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    try {
+      const res = await saveSettingsServerFn({
+        data: {
+          phone,
+          whatsapp,
+          email,
+          addressLines: [address1, address2].filter(Boolean),
+          workingHours,
+        },
+      });
+      if (res?.settings) {
+        updateSettings(res.settings);
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err: any) {
+      alert(err?.message || "Ayarlar kaydedilirken bir hata oluştu.");
+    }
   }
 
   async function handlePasswordChange(e: React.FormEvent) {

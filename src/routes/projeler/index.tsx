@@ -2,10 +2,14 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
-import { allProjectsList } from "@/data/projects";
+import { getProjelerServerFn } from "@/lib/server/projeler";
 import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/projeler/")({
+  loader: async () => {
+    const projects = await getProjelerServerFn();
+    return { projects };
+  },
   component: ProjectsIndexPage,
   head: () => ({
     meta: [
@@ -32,6 +36,7 @@ export const Route = createFileRoute("/projeler/")({
 });
 
 function ProjectsIndexPage() {
+  const { projects } = Route.useLoaderData();
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const categories = [
@@ -46,8 +51,8 @@ function ProjectsIndexPage() {
 
   const filteredProjects =
     selectedCategory === "all"
-      ? allProjectsList
-      : allProjectsList.filter((p) => p.category === selectedCategory);
+      ? projects
+      : projects.filter((p) => p.category === selectedCategory);
 
   return (
     <SiteLayout
