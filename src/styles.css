@@ -519,4 +519,59 @@ select {
   background-color: rgba(252, 190, 84, 0.2) !important;
 }
 
+/* ============================================================
+   PROFESSIONAL A4 PRINT STYLES (Cari Ekstre & Raporlar)
+   ============================================================ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  main > header {
+    display: none !important;
+  }
+
+  body:has(.print-modal-root) main > div > *:not(.print-modal-root) {
+    display: none !important;
+  }
+
+  .print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .print-modal-card {
+    position: static !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-only-block {
+    display: block !important;
+  }
+}
+
+
 

@@ -79,9 +79,13 @@ function BizMusterilerPage() {
     const receivables = bundle.receivables.filter(
       (r) => !r.archived && (r.customerId === c.id || r.partyName === c.name),
     );
+    const payables = bundle.payables.filter(
+      (p) => !p.archived && (p.customerId === c.id || p.partyName === c.name),
+    );
     const totalSales = receivables.reduce((s, r) => s + r.totalAmount, 0);
     const totalPaid = receivables.reduce((s, r) => s + r.paidAmount, 0);
     const remaining = receivables.reduce((s, r) => s + r.remainingAmount, 0);
+    const totalPayableRemaining = payables.reduce((s, p) => s + p.remainingAmount, 0);
 
     // Unified chronological ledger rows for corporate statement view
     const statementRows: Array<{
@@ -109,9 +113,26 @@ function BizMusterilerPage() {
         });
       }
     }
+    for (const p of payables) {
+      statementRows.push({
+        date: p.createdAt.slice(0, 10),
+        description: `Müşteriye Borç / İade: ${p.title}`,
+        debit: 0,
+        credit: p.totalAmount,
+      });
+      for (const pay of p.payments) {
+        statementRows.push({
+          date: pay.paymentDate,
+          description: `Borç Ödemesi (${p.title})${pay.note ? ` — ${pay.note}` : ""}`,
+          debit: pay.amount,
+          credit: 0,
+          method: pay.paymentMethod,
+        });
+      }
+    }
     statementRows.sort((a, b) => a.date.localeCompare(b.date));
 
-    return { orders, receivables, totalSales, totalPaid, remaining, statementRows };
+    return { orders, receivables, payables, totalSales, totalPaid, remaining, totalPayableRemaining, statementRows };
   }
 
   function openCreate() {
@@ -505,13 +526,35 @@ function BizMusterilerPage() {
 
       {/* Corporate Cari Hesap Statement Modal */}
       {detailCustomer && detailStats && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="print-modal-root fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+          <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Print-only Official Company Letterhead */}
+            <div className="hidden print-only-block pb-4 mb-4 border-b-2 border-zinc-900">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h1 className="text-[20px] font-bold text-zinc-900">
+                    Parlak Mobilya &amp; Dekorasyon
+                  </h1>
+                  <p className="text-[11px] text-zinc-600 mt-0.5">
+                    Horozluhan Mah. Saraycık Sok. No:50, Selçuklu / Konya · Tel: 0507 172 11 96
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-[12px] font-semibold text-zinc-900 block">
+                    Cari Hesap Ekstresi
+                  </span>
+                  <span className="text-[11px] text-zinc-500">
+                    Düzenlenme: {new Date().toLocaleDateString("tr-TR")}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Header */}
             <div className="px-5 py-4 sm:px-6 border-b border-zinc-200 bg-zinc-50 flex items-start justify-between gap-4">
               <div>
-                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">
-                  CARİ HESAP EKSTRESİ · PARLAK MOBİLYA
+                <span className="text-[12px] font-medium text-zinc-500">
+                  Cari Hesap Ekstresi · Parlak Mobilya
                 </span>
                 <h3 className="font-display font-bold text-[19px] text-zinc-900 mt-0.5">
                   {detailCustomer.name}
@@ -522,14 +565,14 @@ function BizMusterilerPage() {
                   {detailCustomer.address && <span>Adres: {detailCustomer.address}</span>}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="no-print flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                 >
                   <Printer className="size-3.5" />
-                  <span>Yazdır</span>
+                  <span>A4 Yazdır</span>
                 </button>
                 <button
                   type="button"
@@ -662,6 +705,19 @@ function BizMusterilerPage() {
                   </div>
                 </div>
               )}
+              {/* Print-only A4 Signature Footer */}
+              <div className="hidden print-only-block pt-8 mt-8 border-t border-zinc-300">
+                <div className="grid grid-cols-2 gap-8 text-[11.5px] text-zinc-600">
+                  <div>
+                    <p className="font-semibold text-zinc-900">Düzenleyen (Parlak Mobilya)</p>
+                    <div className="mt-8 border-t border-zinc-300 w-44 pt-1">Kaşe / İmza</div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-zinc-900">Müşteri ({detailCustomer.name})</p>
+                    <div className="mt-8 border-t border-zinc-300 w-44 ml-auto pt-1">İmza</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

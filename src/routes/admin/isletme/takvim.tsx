@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTrDate, todayIso, useBizBundle } from "@/lib/admin/useBizBundle";
+import { getTurkishSpecialDays, type SpecialDayItem } from "@/lib/admin/specialDaysTr";
 import {
   archiveBizCalendarEventServerFn,
   deleteBizCalendarEventServerFn,
@@ -22,6 +23,7 @@ import {
   Plus,
   Repeat,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -116,6 +118,57 @@ function BizGenelTakvimPage() {
 
   const year = cursorDate.getFullYear();
   const month = cursorDate.getMonth();
+
+  const specialDaysMap = useMemo(() => {
+    const map = new Map<string, SpecialDayItem[]>();
+    for (const y of [year - 1, year, year + 1]) {
+      for (const sd of getTurkishSpecialDays(y)) {
+        const list = map.get(sd.date) ?? [];
+        list.push(sd);
+        map.set(sd.date, list);
+      }
+    }
+    return map;
+  }, [year]);
+
+  const upcomingSpecialDays = useMemo(() => {
+    const nowYear = new Date().getFullYear();
+    const all = [...getTurkishSpecialDays(nowYear), ...getTurkishSpecialDays(nowYear + 1)];
+    const todayDate = new Date(`${today}T12:00:00Z`);
+    return all
+      .map((sd) => {
+        const d = new Date(`${sd.date}T12:00:00Z`);
+        const daysLeft = Math.round((d.getTime() - todayDate.getTime()) / 86400000);
+        return { ...sd, daysLeft };
+      })
+      .filter((sd) => sd.daysLeft >= 0 && sd.daysLeft <= 60)
+      .slice(0, 5);
+  }, [today]);
+
+  async function scheduleSocialPostReminder(sd: SpecialDayItem) {
+    const d = new Date(`${sd.date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 2);
+    const remindDate = d.toISOString().slice(0, 10);
+    const targetDate = remindDate >= today ? remindDate : today;
+    try {
+      const next = await saveBizCalendarEventServerFn({
+        data: {
+          title: `Sosyal Medya Postu: ${sd.title}`,
+          description: `${formatTrDate(sd.date)} tarihli ${sd.title} için görsel/post tasarımı hazırlanacak.`,
+          eventDate: targetDate,
+          startTime: "10:00",
+          category: "Önemli Hatırlatma",
+          priority: "high",
+          recurrence: "none",
+          completed: false,
+        },
+      });
+      setBundle(next);
+      setSelectedDate(targetDate);
+    } catch (err: any) {
+      alert(err?.message || "Hatırlatma eklenemedi.");
+    }
+  }
 
   // Build 42-cell Monday-first calendar grid
   const monthCells = useMemo(() => {
@@ -405,6 +458,45 @@ function BizGenelTakvimPage() {
             </div>
           </div>
 
+          {/* Upcoming Special Days (Social Media Helper) */}
+          <div className="bg-white rounded-[20px] border border-black/5 p-4 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-display font-semibold text-[14.5px] flex items-center gap-1.5">
+                <Sparkles className="size-4 text-purple-600" />
+                <span>Özel Günler (Sosyal Medya)</span>
+              </span>
+            </div>
+            {upcomingSpecialDays.length === 0 ? (
+              <p className="text-[12px] text-black/45 py-2">Yaklaşan özel gün yok.</p>
+            ) : (
+              <div className="space-y-2">
+                {upcomingSpecialDays.map((sd) => (
+                  <div
+                    key={`${sd.date}-${sd.title}`}
+                    className="rounded-xl border border-purple-100 bg-purple-50/40 p-2.5 text-[12px]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-semibold text-zinc-900 leading-snug">{sd.title}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold shrink-0">
+                        {sd.daysLeft === 0 ? "Bugün" : `${sd.daysLeft} gün`}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span className="text-[11px] text-zinc-500">{formatTrDate(sd.date)}</span>
+                      <button
+                        type="button"
+                        onClick={() => scheduleSocialPostReminder(sd)}
+                        className="text-[11px] font-semibold text-purple-700 hover:underline cursor-pointer"
+                      >
+                        + 2 Gün Önceye Hatırlat
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Reminder List (Inspired by SS1 Reminder Card) */}
           <div className="bg-white rounded-[20px] border border-black/5 p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -582,8 +674,21 @@ function BizGenelTakvimPage() {
                         })}
                       </div>
 
-                      {/* Desktop event pills */}
+                      {/* Desktop event pills + Special Days */}
                       <div className="hidden sm:block space-y-1">
+                        {(specialDaysMap.get(cell.date) ?? []).map((sd) => (
+                          <div
+                            key={sd.title}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              scheduleSocialPostReminder(sd);
+                            }}
+                            className="truncate rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-purple-700"
+                            title={`${sd.title} (Tıkla: 2 gün öncesine post hatırlatması ekle)`}
+                          >
+                            ★ {sd.title}
+                          </div>
+                        ))}
                         {dayEvents.slice(0, 3).map((ev) => {
                           const style = getCategoryStyle(ev.category);
                           return (

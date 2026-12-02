@@ -54,7 +54,7 @@ export function BizLedgerView({ type }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<BizLedgerItem | null>(null);
   const [partyName, setPartyName] = useState("");
-  const [selectedPartyId, setSelectedPartyId] = useState<string>("");
+  const [selectedPartyRef, setSelectedPartyRef] = useState<string>(""); // "c:12" or "s:5"
   const [title, setTitle] = useState("");
   const [totalAmount, setTotalAmount] = useState("");
   const [initialPaid, setInitialPaid] = useState("");
@@ -74,9 +74,8 @@ export function BizLedgerView({ type }: Props) {
 
   const [deleteTarget, setDeleteTarget] = useState<BizLedgerItem | null>(null);
 
-  const partyOptions = isReceivable
-    ? bundle.customers.filter((c) => !c.archived)
-    : bundle.suppliers.filter((s) => !s.archived);
+  const activeCustomers = bundle.customers.filter((c) => !c.archived);
+  const activeSuppliers = bundle.suppliers.filter((s) => !s.archived);
 
   const visibleItems = useMemo(() => {
     const today = todayIso();
@@ -119,7 +118,7 @@ export function BizLedgerView({ type }: Props) {
 
   function openCreate() {
     setEditingItem(null);
-    setSelectedPartyId("");
+    setSelectedPartyRef("");
     setPartyName("");
     setTitle("");
     setTotalAmount("");
@@ -132,13 +131,11 @@ export function BizLedgerView({ type }: Props) {
 
   function openEdit(item: BizLedgerItem) {
     setEditingItem(item);
-    setSelectedPartyId(
-      isReceivable
-        ? item.customerId
-          ? String(item.customerId)
-          : ""
+    setSelectedPartyRef(
+      item.customerId
+        ? `c:${item.customerId}`
         : item.supplierId
-          ? String(item.supplierId)
+          ? `s:${item.supplierId}`
           : "",
     );
     setPartyName(item.partyName);
@@ -182,13 +179,20 @@ export function BizLedgerView({ type }: Props) {
     if (!partyName.trim() || !title.trim() || !(numTotal > 0)) return;
 
     setSaving(true);
+    const parsedCustomerId = selectedPartyRef.startsWith("c:")
+      ? Number(selectedPartyRef.slice(2))
+      : null;
+    const parsedSupplierId = selectedPartyRef.startsWith("s:")
+      ? Number(selectedPartyRef.slice(2))
+      : null;
+
     try {
       const next = await saveBizLedgerServerFn({
         data: {
           id: editingItem?.id,
           type,
-          customerId: isReceivable && selectedPartyId ? Number(selectedPartyId) : null,
-          supplierId: !isReceivable && selectedPartyId ? Number(selectedPartyId) : null,
+          customerId: parsedCustomerId,
+          supplierId: parsedSupplierId,
           partyName: partyName.trim(),
           title: title.trim(),
           totalAmount: numTotal,
@@ -676,29 +680,45 @@ export function BizLedgerView({ type }: Props) {
             </div>
 
             <form onSubmit={handleSave} className="mt-4 space-y-3.5 text-[14px]">
-              {partyOptions.length > 0 && (
+              {(activeCustomers.length > 0 || activeSuppliers.length > 0) && (
                 <div>
                   <label className="block text-[12.5px] font-medium text-zinc-700 mb-1">
-                    {isReceivable
-                      ? "Kayıtlı Müşteriden Seç (Opsiyonel)"
-                      : "Kayıtlı Tedarikçiden Seç (Opsiyonel)"}
+                    Rehberden Seç (Müşteri veya Tedarikçi — Opsiyonel)
                   </label>
                   <select
-                    value={selectedPartyId}
+                    value={selectedPartyRef}
                     onChange={(e) => {
                       const val = e.target.value;
-                      setSelectedPartyId(val);
-                      const found = partyOptions.find((p) => String(p.id) === val);
-                      if (found) setPartyName(found.name);
+                      setSelectedPartyRef(val);
+                      if (val.startsWith("c:")) {
+                        const found = activeCustomers.find((c) => c.id === Number(val.slice(2)));
+                        if (found) setPartyName(found.name);
+                      } else if (val.startsWith("s:")) {
+                        const found = activeSuppliers.find((s) => s.id === Number(val.slice(2)));
+                        if (found) setPartyName(found.name);
+                      }
                     }}
                     className="w-full rounded-lg border border-zinc-300 px-3.5 py-2 bg-zinc-50"
                   >
                     <option value="">Manuel isim gir...</option>
-                    {partyOptions.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
+                    {activeCustomers.length > 0 && (
+                      <optgroup label="Müşteriler">
+                        {activeCustomers.map((c) => (
+                          <option key={`c-${c.id}`} value={`c:${c.id}`}>
+                            {c.name} ({c.phone})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {activeSuppliers.length > 0 && (
+                      <optgroup label="Tedarikçiler">
+                        {activeSuppliers.map((s) => (
+                          <option key={`s-${s.id}`} value={`s:${s.id}`}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                 </div>
               )}
