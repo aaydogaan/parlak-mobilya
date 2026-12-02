@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
 const items = [
@@ -27,14 +28,23 @@ export function AboutSplit() {
 
           {/* Sağ: İçerik */}
           <div className="w-full lg:w-1/2 max-w-[520px] flex flex-col items-start">
-            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-              Usta İşçiliği
-            </span>
-            <h2 className="mt-2 font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold leading-[1.15] tracking-[-0.03em] text-[#0d0100]">
-              Mekanlarınıza değer katan 40 yıllık zanaat
+            <h2 className="font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold leading-[1.15] tracking-[-0.03em] text-[#0d0100]">
+              Mekanlarınıza değer katan 40 yıllık Konya marangozluk zanaatı
             </h2>
             <p className="mt-4 text-[15.5px] md:text-[16.5px] leading-[1.7] text-[#524e4e]">
-              Konya&apos;da 1984 yılından bu yana usta marangozluk geleneği, birinci sınıf ahşap malzemeler ve titiz işçiliği bir araya getirerek eviniz ve iş yeriniz için dayanıklı, estetik ve fonksiyonel mobilyalar üretiyoruz.
+              Konya Horozluhan&apos;daki atölyemizde 1984 yılından bu yana birinci sınıf ahşap malzemelerle{" "}
+              <Link to="/projeler/$slug" params={{ slug: "ozel-olcu-vestiyer-modelleri" }} className="font-medium text-ink underline underline-offset-4 decoration-zinc-300 hover:decoration-ink">
+                özel ölçü vestiyer
+              </Link>
+              ,{" "}
+              <Link to="/projeler/$slug" params={{ slug: "konya-tv-unitesi" }} className="font-medium text-ink underline underline-offset-4 decoration-zinc-300 hover:decoration-ink">
+                TV ünitesi
+              </Link>{" "}
+              ve mutfak dolabı imalatı yapıyoruz.{" "}
+              <Link to="/hakkimizda" className="font-medium text-ink underline underline-offset-4 decoration-zinc-300 hover:decoration-ink">
+                Hikayemizi inceleyin
+              </Link>
+              .
             </p>
 
             <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 w-full">

@@ -1,11 +1,11 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { QuoteForm } from "@/components/sections/QuoteForm";
 import { Reveal } from "@/components/motion/Reveal";
 import { site } from "@/data/site";
-import type { ProjectDetail } from "@/data/projects";
-import { Phone, MessageCircle, ChevronDown, CheckCircle2, X } from "lucide-react";
+import { allProjectsList, type ProjectDetail } from "@/data/projects";
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, MessageCircle, Phone, X } from "lucide-react";
 
 interface Props {
   project: ProjectDetail;
@@ -13,12 +13,12 @@ interface Props {
 
 export function ProjectDetailView({ project }: Props) {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [lightboxImg, setLightboxImg] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
 
-  // Karışık görsel sıralaması (kullanıcı isteği)
+  // Karışık görsel sıralaması
   const shuffledGallery = useMemo(() => {
     const list = [...project.gallery];
-    // Deterministic pseudo-random shuffle
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(
         (Math.abs(Math.sin(i * 127 + project.slug.length * 31)) % 1) * (i + 1)
@@ -27,6 +27,38 @@ export function ProjectDetailView({ project }: Props) {
     }
     return list;
   }, [project.gallery, project.slug]);
+
+  const otherProjects = useMemo(
+    () => allProjectsList.filter((p) => p.slug !== project.slug).slice(0, 4),
+    [project.slug],
+  );
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxIndex(null);
+      else if (e.key === "ArrowRight") {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % shuffledGallery.length,
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + shuffledGallery.length) % shuffledGallery.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIndex, shuffledGallery.length]);
+
+  function scrollSlider(direction: "left" | "right") {
+    const el = sliderRef.current;
+    if (!el) return;
+    const step = Math.max(280, Math.round(el.clientWidth * 0.75));
+    el.scrollBy({ left: direction === "right" ? step : -step, behavior: "smooth" });
+  }
 
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -248,28 +280,49 @@ export function ProjectDetailView({ project }: Props) {
         </div>
       </section>
 
-      {/* Gerçek Proje Galerisi */}
+      {/* Gerçek Proje Galerisi (Sağa-Sola Kaydırılabilir Slider) */}
       {shuffledGallery.length > 0 && (
         <section className="bg-zinc-50/70 py-14 md:py-16 border-t border-zinc-200">
           <div className="container-site">
-            <div className="max-w-[680px]">
-              <span className="font-display text-[12.5px] font-semibold text-zinc-500 block">
-                Atölye &amp; Montaj Kareleri
-              </span>
-              <h2 className="mt-1.5 font-display text-[28px] font-bold tracking-[-0.03em] text-ink md:text-[34px]">
-                Konya&apos;da Tamamlanan Gerçek Uygulamalarımız
-              </h2>
-              <p className="mt-2.5 text-[15px] text-subtle leading-relaxed">
-                Tüm görseller Konya merkez, Selçuklu, Meram ve Karatay&apos;da Ahmet Usta ve ekibimiz tarafından bizzat üretilip monte edilen gerçek projelerimize aittir.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="max-w-[680px]">
+                <h2 className="font-display text-[28px] font-bold tracking-[-0.03em] text-ink md:text-[34px]">
+                  Konya&apos;da Tamamlanan Gerçek Uygulamalarımız
+                </h2>
+                <p className="mt-2.5 text-[15px] text-subtle leading-relaxed">
+                  Tüm görseller Konya Selçuklu, Meram ve Karatay&apos;da atölyemizde bizzat üretilip monte edilen gerçek projelerimize aittir.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => scrollSlider("left")}
+                  aria-label="Önceki görseller"
+                  className="size-10 rounded-lg border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 flex items-center justify-center transition cursor-pointer"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollSlider("right")}
+                  aria-label="Sonraki görseller"
+                  className="size-10 rounded-lg border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 flex items-center justify-center transition cursor-pointer"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+              </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 md:gap-5">
+            <div
+              ref={sliderRef}
+              className="mt-7 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+              style={{ scrollbarWidth: "thin" }}
+            >
               {shuffledGallery.map((img, idx) => (
                 <div
                   key={idx}
-                  onClick={() => setLightboxImg(img)}
-                  className="group relative cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 aspect-[4/3]"
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group relative shrink-0 w-[78%] sm:w-[46%] md:w-[31%] lg:w-[24%] snap-start cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 aspect-[4/3]"
                 >
                   <img
                     src={img}
@@ -289,26 +342,57 @@ export function ProjectDetailView({ project }: Props) {
         </section>
       )}
 
-      {/* Lightbox Modal */}
-      {lightboxImg && (
+      {/* Lightbox Modal (Sağ/Sol Oklar + Klavye Desteği) */}
+      {lightboxIndex !== null && shuffledGallery[lightboxIndex] && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={() => setLightboxImg(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4"
+          onClick={() => setLightboxIndex(null)}
         >
-          <div className="relative max-h-[90vh] max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setLightboxImg(null)}
-              className="absolute -top-12 right-0 rounded-full bg-white/20 p-2 text-white hover:bg-white/40 transition"
-              aria-label="Kapat"
-            >
-              <X className="h-6 w-6" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex(
+                (lightboxIndex - 1 + shuffledGallery.length) % shuffledGallery.length,
+              );
+            }}
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
+            aria-label="Önceki fotoğraf"
+          >
+            <ChevronLeft className="size-6" />
+          </button>
+
+          <div className="relative max-h-[88vh] max-w-[88vw] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-full flex items-center justify-between text-white/80 text-[13px] mb-3 px-1">
+              <span>{lightboxIndex + 1} / {shuffledGallery.length}</span>
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                className="rounded-lg bg-white/15 px-2.5 py-1.5 text-white hover:bg-white/30 transition cursor-pointer inline-flex items-center gap-1"
+                aria-label="Kapat"
+              >
+                <X className="h-4 w-4" />
+                <span className="text-[12px]">Kapat</span>
+              </button>
+            </div>
             <img
-              src={lightboxImg}
-              alt="Konya Parlak Mobilya Proje Detayı"
-              className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+              src={shuffledGallery[lightboxIndex]}
+              alt={`${project.title} ${lightboxIndex + 1}`}
+              className="max-h-[78vh] max-w-[85vw] rounded-xl object-contain"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex((lightboxIndex + 1) % shuffledGallery.length);
+            }}
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
+            aria-label="Sonraki fotoğraf"
+          >
+            <ChevronRight className="size-6" />
+          </button>
         </div>
       )}
 
@@ -355,6 +439,55 @@ export function ProjectDetailView({ project }: Props) {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+      )}
+      {/* Diğer Konya Özel İmalat Projelerimiz (İç Linkleme) */}
+      {otherProjects.length > 0 && (
+        <section className="bg-zinc-50 py-12 md:py-16 border-t border-zinc-200">
+          <div className="container-site">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+              <div>
+                <h2 className="font-display text-[24px] md:text-[28px] font-bold tracking-[-0.02em] text-ink">
+                  Diğer Konya Özel İmalat Projelerimiz
+                </h2>
+                <p className="mt-1 text-[14px] text-subtle">
+                  Atölyemizde ürettiğimiz diğer özel ölçü mobilya ve dekorasyon çözümlerimizi inceleyin.
+                </p>
+              </div>
+              <Link
+                to="/projeler"
+                className="inline-flex items-center gap-1.5 font-display text-[13.5px] font-semibold text-ink hover:text-zinc-600 transition shrink-0"
+              >
+                <span>Tüm Projeler</span>
+                <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {otherProjects.map((op) => (
+                <Link
+                  key={op.slug}
+                  to="/projeler/$slug"
+                  params={{ slug: op.slug }}
+                  className="group rounded-xl border border-zinc-200 bg-white overflow-hidden hover:border-zinc-400 transition"
+                >
+                  <div className="aspect-[16/10] bg-zinc-100 overflow-hidden border-b border-zinc-100">
+                    <img
+                      src={op.heroImage}
+                      alt={op.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <span className="text-[11.5px] font-medium text-zinc-500 block">{op.category}</span>
+                    <h3 className="mt-1 font-display text-[15px] font-bold text-ink line-clamp-1 group-hover:text-zinc-700">
+                      {op.title}
+                    </h3>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>

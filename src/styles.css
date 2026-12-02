@@ -588,5 +588,67 @@ select {
   }
 }
 
+/* ============================================================
+   LEGAL PAGES CLEAN TYPOGRAPHY (/kvkk, /gizlilik-politikasi, /cerez-politikasi)
+   ============================================================ */
+.legal-content {
+  color: #3f3f46;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.legal-content h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: #09090b;
+  letter-spacing: -0.02em;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.legal-content h2:first-child {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+.legal-content h3 {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #18181b;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.legal-content p {
+  margin-bottom: 0.9rem;
+}
+
+.legal-content ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.legal-content li {
+  margin-bottom: 0.35rem;
+}
+
+.legal-content hr {
+  border: 0;
+  border-top: 1px solid #e4e4e7;
+  margin: 1.75rem 0;
+  width: 100%;
+}
+
+.legal-content a {
+  color: #09090b;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 
 

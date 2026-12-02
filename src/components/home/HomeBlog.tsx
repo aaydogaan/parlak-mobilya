@@ -14,14 +14,11 @@ export function HomeBlog({ posts }: { posts?: BlogPostItem[] }) {
         <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-[560px]">
-              <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Rehber &amp; Yazılar
-              </span>
-              <h2 className="mt-2 font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
-                Blog &amp; Dekorasyon Notları
+              <h2 className="font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
+                Konya Mobilya Rehberi &amp; Blog
               </h2>
               <p className="mt-2.5 text-[15px] sm:text-[16px] leading-relaxed text-[#524e4e]">
-                Mobilya seçimi, doğru ölçü alma ve modern ev dekorasyonu hakkında pratik ipuçları.
+                Mutfak dolabı fiyatları, doğru ölçü alma ve özel imalat mobilya seçimi hakkında güncel rehberler.
               </p>
             </div>
             <Link

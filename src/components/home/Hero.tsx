@@ -44,14 +44,23 @@ export function Hero() {
         {/* Hero İçerik Alanı */}
         <div className="relative z-10 w-full max-w-[680px] flex flex-col items-start gap-7 md:gap-8 pt-12 sm:pt-0">
           <div className="flex flex-col items-start gap-3.5 md:gap-4">
-            <span className="font-display text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-[0.18em] text-white/75">
-              Konya · 1984&apos;ten Bugüne Özel İmalat
-            </span>
             <h1 className="font-display text-[34px] sm:text-[46px] md:text-[56px] lg:text-[64px] font-bold leading-[1.08] tracking-[-0.035em] text-white">
-              Konya&apos;da 40 yıllık tecrübeyle özel mobilya
+              Konya&apos;da 40 yıllık tecrübeyle özel ölçü mobilya
             </h1>
-            <p className="text-[15.5px] md:text-[17.5px] font-normal leading-[1.65] text-white/85 max-w-[540px]">
-              Ahmet Usta&apos;nın ustalığıyla özel ölçü mutfak dolapları, modern gardıroplar, vestiyer ve komple ev yenileme çözümleri sunuyoruz.
+            <p className="text-[15.5px] md:text-[17.5px] font-normal leading-[1.65] text-white/85 max-w-[560px]">
+              Konya Selçuklu atölyemizde Ahmet Usta&apos;nın ustalığıyla{" "}
+              <Link to="/projeler/$slug" params={{ slug: "konya-mutfak-dolaplari" }} className="underline underline-offset-4 decoration-white/40 hover:text-white">
+                özel ölçü mutfak dolapları
+              </Link>
+              ,{" "}
+              <Link to="/projeler/$slug" params={{ slug: "modern-gardirop-modelleri" }} className="underline underline-offset-4 decoration-white/40 hover:text-white">
+                modern gardıroplar
+              </Link>
+              , vestiyer ve{" "}
+              <Link to="/projeler/$slug" params={{ slug: "komple-ev-yenileme" }} className="underline underline-offset-4 decoration-white/40 hover:text-white">
+                anahtar teslim ev yenileme
+              </Link>{" "}
+              projeleri üretiyoruz.
             </p>
           </div>
 

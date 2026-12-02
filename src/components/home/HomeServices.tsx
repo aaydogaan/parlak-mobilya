@@ -11,14 +11,11 @@ export function HomeServices() {
         <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-[600px]">
-              <span className="font-display text-[12px] font-semibold tracking-[0.04em] text-zinc-500 block">
-                Özel İmalat &amp; Uygulama
-              </span>
-              <h2 className="mt-2 font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
-                Mobilya ve Dekorasyon Hizmetlerimiz
+              <h2 className="font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
+                Konya Mobilya ve Özel İmalat Hizmetlerimiz
               </h2>
               <p className="mt-2.5 text-[15px] sm:text-[16px] leading-relaxed text-[#524e4e]">
-                Konya&apos;da 40 yıllık usta tecrübemizle mekanlarınıza özel ölçü, kaliteli malzeme ve fonksiyonel ahşap çözümleri üretiyoruz.
+                Konya&apos;da 40 yıllık usta tecrübemizle mutfak dolabı, gardırop, vestiyer ve anahtar teslim ev dekorasyonu çözümleri üretiyoruz.
               </p>
             </div>
             <Link

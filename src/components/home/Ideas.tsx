@@ -8,14 +8,11 @@ export function Ideas() {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Sol Kolon: Mimari İçerik */}
           <div className="lg:col-span-6 p-7 sm:p-12 lg:p-16 flex flex-col justify-center">
-            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/55">
-              Atölye &amp; Özel İmalat
-            </span>
-            <h2 className="mt-3 font-display text-[30px] sm:text-[38px] md:text-[42px] font-bold leading-[1.14] tracking-[-0.03em] text-white">
+            <h2 className="font-display text-[30px] sm:text-[38px] md:text-[42px] font-bold leading-[1.14] tracking-[-0.03em] text-white">
               Fikirlerinizi estetik ve kaliteli mekanlara dönüştürüyoruz
             </h2>
             <p className="mt-4 text-[15.5px] md:text-[16.5px] leading-[1.7] text-white/75">
-              1984&apos;ten bu yana Konya&apos;da ahşaba hayat veriyor; özel ölçü mutfak, gardırop ve yaşam alanı projelerinizi titizlikle üretiyoruz.
+              1984&apos;ten bu yana Konya&apos;da ahşaba hayat veriyor; Selçuklu, Meram ve Karatay genelinde özel ölçü mutfak dolabı, gömme gardırop ve yaşam alanı projelerinizi aracısız, doğrudan atölyemizden üretiyoruz.
             </p>
 
             <ul className="mt-7 divide-y divide-white/10 border-y border-white/10">

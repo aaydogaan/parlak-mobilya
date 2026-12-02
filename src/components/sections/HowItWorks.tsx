@@ -12,14 +12,11 @@ export function HowItWorks({ title = "Nasıl Çalışıyoruz?" }: Props) {
       <div className="container-site">
         <Reveal>
           <div className="max-w-[580px]">
-            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-              Üretim Süreci
-            </span>
-            <h2 className="mt-2 font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
+            <h2 className="font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold tracking-[-0.03em] text-[#0d0100]">
               {title}
             </h2>
             <p className="mt-2.5 text-[15px] sm:text-[16px] leading-relaxed text-[#524e4e]">
-              İlk keşif ve ölçüden atölye üretimine, anahtar teslim montaja kadar tüm süreci şeffaf ve planlı yönetiyoruz.
+              Selçuklu, Meram ve Karatay&apos;da ücretsiz keşif ve 3D ölçüden atölye üretimine, anahtar teslim montaja kadar tüm süreci planlı yönetiyoruz.
             </p>
           </div>
         </Reveal>

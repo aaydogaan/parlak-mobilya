@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { getGaleriImagesServerFn } from "@/lib/server/galeri";
 
 
@@ -38,16 +38,23 @@ export const Route = createFileRoute("/galeri")({
 
 function GaleriPage() {
   const { images } = Route.useLoaderData();
-  const [selectedImg, setSelectedImg] = useState<string | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!selectedImg) return;
+    if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedImg(null);
+      if (e.key === "Escape") setSelectedIndex(null);
+      else if (e.key === "ArrowRight") {
+        setSelectedIndex((prev) => (prev === null ? null : (prev + 1) % images.length));
+      } else if (e.key === "ArrowLeft") {
+        setSelectedIndex((prev) =>
+          prev === null ? null : (prev - 1 + images.length) % images.length,
+        );
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedImg]);
+  }, [selectedIndex, images.length]);
 
   return (
     <SiteLayout
@@ -94,7 +101,7 @@ function GaleriPage() {
             {images.map((img, idx) => (
               <Reveal key={idx} delay={(idx % 6) * 35}>
                 <div
-                  onClick={() => setSelectedImg(img)}
+                  onClick={() => setSelectedIndex(idx)}
                   className="group relative cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 aspect-[4/3]"
                 >
                   <img
@@ -115,26 +122,55 @@ function GaleriPage() {
         </div>
       </section>
 
-      {/* Lightbox Modal */}
-      {selectedImg && (
+      {/* Lightbox Modal with Left/Right Arrows */}
+      {selectedIndex !== null && images[selectedIndex] && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedImg(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4"
+          onClick={() => setSelectedIndex(null)}
         >
-          <div className="relative max-h-[90vh] max-w-[90vw]" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setSelectedImg(null)}
-              className="absolute -top-12 right-0 rounded-full bg-white/20 p-2 text-white hover:bg-white/40 transition cursor-pointer"
-              aria-label="Kapat"
-            >
-              <X className="h-6 w-6" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIndex((selectedIndex - 1 + images.length) % images.length);
+            }}
+            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
+            aria-label="Önceki fotoğraf"
+          >
+            <ChevronLeft className="size-6" />
+          </button>
+
+          <div className="relative max-h-[88vh] max-w-[88vw] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-full flex items-center justify-between text-white/80 text-[13px] mb-3 px-1">
+              <span>{selectedIndex + 1} / {images.length}</span>
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(null)}
+                className="rounded-lg bg-white/15 px-2.5 py-1.5 text-white hover:bg-white/30 transition cursor-pointer inline-flex items-center gap-1"
+                aria-label="Kapat"
+              >
+                <X className="h-4 w-4" />
+                <span className="text-[12px]">Kapat</span>
+              </button>
+            </div>
             <img
-              src={selectedImg}
-              alt="Konya Parlak Mobilya Fotoğrafı"
-              className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+              src={images[selectedIndex]}
+              alt={`Konya Parlak Mobilya Fotoğrafı ${selectedIndex + 1}`}
+              className="max-h-[78vh] max-w-[85vw] rounded-xl object-contain"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIndex((selectedIndex + 1) % images.length);
+            }}
+            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
+            aria-label="Sonraki fotoğraf"
+          >
+            <ChevronRight className="size-6" />
+          </button>
         </div>
       )}
     </SiteLayout>
