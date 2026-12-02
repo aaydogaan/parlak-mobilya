@@ -925,16 +925,25 @@ export function BizLedgerView({ type }: Props) {
                 className="mt-4 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/50 p-4"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[13.5px] font-semibold flex items-center gap-1.5 text-zinc-900">
-                    <CheckCircle2 className="size-4 text-emerald-700" />
-                    <span>
-                      {editingPayment
-                        ? "Ödeme Kaydını Düzenle"
-                        : isReceivable
-                          ? "Kısmi / Tam Tahsilat Ekle"
-                          : "Kısmi / Tam Ödeme Ekle"}
-                    </span>
-                  </h4>
+                  <div>
+                    <h4 className="text-[13.5px] font-semibold flex items-center gap-1.5 text-zinc-900">
+                      <CheckCircle2 className="size-4 text-emerald-700" />
+                      <span>
+                        {editingPayment
+                          ? "Ödeme Kaydını Düzenle"
+                          : isReceivable
+                            ? "Tahsilat Girişi"
+                            : "Ödeme Girişi"}
+                      </span>
+                    </h4>
+                    {!editingPayment && (
+                      <p className="text-[11.5px] text-zinc-500 mt-0.5">
+                        {isReceivable
+                          ? "Müşteriden şu an aldığınız tutarı aşağıdan seçin veya elle yazın."
+                          : "Tedarikçiye şu an ödediğiniz tutarı aşağıdan seçin veya elle yazın."}
+                      </p>
+                    )}
+                  </div>
                   {editingPayment && (
                     <button
                       type="button"
@@ -946,44 +955,71 @@ export function BizLedgerView({ type }: Props) {
                   )}
                 </div>
 
+                {!editingPayment && paymentTarget.remainingAmount > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPayAmount(String(paymentTarget.remainingAmount))}
+                      className={`px-3 py-2 rounded-lg border text-[12px] font-semibold text-left transition cursor-pointer ${
+                        Number(payAmount) === paymentTarget.remainingAmount
+                          ? "bg-emerald-700 border-emerald-700 text-white"
+                          : "bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-100"
+                      }`}
+                    >
+                      <span className="block">Tamamını Kapat</span>
+                      <span className={`text-[11px] font-normal ${Number(payAmount) === paymentTarget.remainingAmount ? "text-emerald-100" : "text-zinc-500"}`}>
+                        {formatTL(paymentTarget.remainingAmount)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPayAmount(String(Math.round((paymentTarget.remainingAmount / 2) * 100) / 100))
+                      }
+                      className={`px-3 py-2 rounded-lg border text-[12px] font-semibold text-left transition cursor-pointer ${
+                        Number(payAmount) === Math.round((paymentTarget.remainingAmount / 2) * 100) / 100
+                          ? "bg-zinc-900 border-zinc-900 text-white"
+                          : "bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-100"
+                      }`}
+                    >
+                      <span className="block">Yarısını Gir (%50)</span>
+                      <span className={`text-[11px] font-normal ${Number(payAmount) === Math.round((paymentTarget.remainingAmount / 2) * 100) / 100 ? "text-zinc-300" : "text-zinc-500"}`}>
+                        {formatTL(Math.round((paymentTarget.remainingAmount / 2) * 100) / 100)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPayAmount("")}
+                      className={`px-3 py-2 rounded-lg border text-[12px] font-semibold text-left transition cursor-pointer ${
+                        payAmount === "" || (Number(payAmount) !== paymentTarget.remainingAmount && Number(payAmount) !== Math.round((paymentTarget.remainingAmount / 2) * 100) / 100)
+                          ? "bg-amber-50 border-amber-300 text-amber-900"
+                          : "bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-100"
+                      }`}
+                    >
+                      <span className="block">Farklı Tutar Yaz</span>
+                      <span className="text-[11px] font-normal text-zinc-500">Kısmi tutar gir</span>
+                    </button>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-[12px] text-zinc-600">Tutar (₺) *</label>
-                      {!editingPayment && paymentTarget.remainingAmount > 0 && (
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPayAmount(String(Math.round((paymentTarget.remainingAmount / 2) * 100) / 100))
-                            }
-                            className="px-1.5 py-0.5 rounded bg-zinc-200 hover:bg-zinc-300 text-[10.5px] font-medium cursor-pointer"
-                          >
-                            Yarısı
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPayAmount(String(paymentTarget.remainingAmount))}
-                            className="px-1.5 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10.5px] font-semibold cursor-pointer"
-                          >
-                            Tamamı
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                    <label className="block text-[12px] font-medium text-zinc-700 mb-1">
+                      {isReceivable ? "Alınan Tutar (₺) *" : "Ödenen Tutar (₺) *"}
+                    </label>
                     <input
                       type="number"
                       required
                       min={0.01}
                       step="0.01"
-                      placeholder={`Kalan: ${paymentTarget.remainingAmount}`}
+                      placeholder={`Örn: ${paymentTarget.remainingAmount}`}
                       value={payAmount}
                       onChange={(e) => setPayAmount(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[13.5px]"
+                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[13.5px] font-semibold"
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] text-zinc-600 mb-1">Ödeme Tarihi *</label>
+                    <label className="block text-[12px] font-medium text-zinc-700 mb-1">Ödeme Tarihi *</label>
                     <input
                       type="date"
                       required
@@ -993,6 +1029,19 @@ export function BizLedgerView({ type }: Props) {
                     />
                   </div>
                 </div>
+
+                {!editingPayment && Number(payAmount) > 0 && (
+                  <div className="rounded-lg bg-white border border-zinc-200 px-3 py-2 text-[12px] flex items-center justify-between">
+                    <span className="text-zinc-600">Bu işlem sonrası kalacak bakiye:</span>
+                    {paymentTarget.remainingAmount - Number(payAmount) <= 0 ? (
+                      <strong className="text-emerald-700">0 ₺ (Hesap tamamen kapanacak)</strong>
+                    ) : (
+                      <strong className="text-amber-700">
+                        {formatTL(paymentTarget.remainingAmount - Number(payAmount))}
+                      </strong>
+                    )}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>

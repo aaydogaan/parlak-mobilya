@@ -434,7 +434,7 @@ function BizTedarikcilerPage() {
       )}
 
       {detailSupplier && detailStats && (
-        <div className="print-modal-root fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div className="print-modal-root fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
           <div className="print-modal-card relative w-full max-w-3xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 sm:my-8 max-h-[92vh] flex flex-col overflow-hidden">
             <div className="hidden print-only-block pb-4 mb-4 border-b-2 border-zinc-900">
               <div className="flex items-start justify-between">
@@ -605,7 +605,7 @@ function BizTedarikcilerPage() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl border border-black/10">
             <div className="flex items-center justify-between pb-4 border-b border-black/10">
               <h3 className="font-display font-bold text-[19px]">

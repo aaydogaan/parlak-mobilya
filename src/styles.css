@@ -525,12 +525,15 @@ select {
 @media print {
   @page {
     size: A4;
-    margin: 14mm;
+    margin: 0;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #09090b !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -544,6 +547,15 @@ select {
     display: none !important;
   }
 
+  main > div {
+    padding: 14mm !important;
+    max-width: 100% !important;
+  }
+
+  body:has(.print-modal-root) main > div {
+    padding: 0 !important;
+  }
+
   body:has(.print-modal-root) main > div > *:not(.print-modal-root) {
     display: none !important;
   }
@@ -553,6 +565,7 @@ select {
     inset: auto !important;
     background: #ffffff !important;
     padding: 0 !important;
+    margin: 0 !important;
     overflow: visible !important;
     display: block !important;
   }
@@ -562,6 +575,7 @@ select {
     max-width: 100% !important;
     max-height: none !important;
     margin: 0 !important;
+    padding: 14mm !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
@@ -570,6 +584,7 @@ select {
 
   .print-only-block {
     display: block !important;
+    break-inside: avoid;
   }
 }
 

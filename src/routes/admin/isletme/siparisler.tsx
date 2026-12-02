@@ -52,6 +52,7 @@ function BizSiparislerPage() {
   const [notes, setNotes] = useState("");
   const [addToCalendar, setAddToCalendar] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmEditUpdate, setConfirmEditUpdate] = useState(false);
   const [printOrder, setPrintOrder] = useState<BizOrder | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BizOrder | null>(null);
   const [page, setPage] = useState(1);
@@ -104,11 +105,11 @@ function BizSiparislerPage() {
     setStatus(o.status);
     setNotes(o.notes || "");
     setAddToCalendar(false);
+    setConfirmEditUpdate(false);
     setModalOpen(true);
   }
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
+  async function executeSave() {
     if (!customerName.trim() || !productName.trim()) return;
     setSaving(true);
     try {
@@ -129,12 +130,29 @@ function BizSiparislerPage() {
         },
       });
       setBundle(next);
+      setConfirmEditUpdate(false);
       setModalOpen(false);
     } catch (err: any) {
       alert(err?.message || "Sipariş kaydedilemedi.");
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!customerName.trim() || !productName.trim()) return;
+    if (editing) {
+      const linked = bundle.receivables.find((r) => r.orderId === editing.id);
+      const amountChanged = Number(totalAmount || 0) !== editing.totalAmount;
+      const partyChanged = customerName.trim() !== editing.customerName;
+      const productChanged = productName.trim() !== editing.productName;
+      if ((linked || editing.totalAmount > 0) && (amountChanged || partyChanged || productChanged) && !confirmEditUpdate) {
+        setConfirmEditUpdate(true);
+        return;
+      }
+    }
+    await executeSave();
   }
 
   async function handleQuickStatus(o: BizOrder, nextStatus: BizOrderStatus) {
@@ -493,7 +511,7 @@ function BizSiparislerPage() {
         const remaining = Math.max(0, printOrder.totalAmount - paid);
         const cust = resolveOrderCustomer(printOrder);
         return (
-          <div className="print-modal-root fixed inset-0 z-[105] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="print-modal-root fixed inset-0 z-[105] flex items-start sm:items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
             <div className="print-modal-card relative w-full max-w-2xl rounded-xl bg-white shadow-2xl border border-zinc-200 my-4 p-6 sm:p-8 space-y-6">
               <div className="flex items-start justify-between border-b-2 border-zinc-900 pb-4">
                 <div>
@@ -588,8 +606,8 @@ function BizSiparislerPage() {
       })()}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl border border-black/10 my-8">
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-5 sm:p-6 shadow-2xl border border-black/10 my-2 sm:my-8">
             <div className="flex items-center justify-between pb-4 border-b border-black/10">
               <h3 className="font-display font-bold text-[19px]">
                 {editing ? "Siparişi Düzenle" : "Yeni Satış & Sipariş"}
@@ -665,15 +683,23 @@ function BizSiparislerPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">Alınan Kapora (₺)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
-                  />
+                  <label className="block text-[12.5px] font-medium text-black/65 mb-1">
+                    {editing ? "Alınan Toplam (₺)" : "Alınan Kapora (₺)"}
+                  </label>
+                  {editing && bundle.receivables.some((r) => r.orderId === editing.id) ? (
+                    <div className="w-full rounded-[14px] border border-black/10 bg-zinc-50 px-3.5 py-2.5 text-zinc-700 font-semibold">
+                      {formatTL(bundle.receivables.find((r) => r.orderId === editing.id)?.paidAmount ?? editing.depositAmount)}
+                    </div>
+                  ) : (
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={depositAmount}
+                      onChange={(e) => setDepositAmount(e.target.value)}
+                      className="w-full rounded-[14px] border border-black/15 px-3.5 py-2.5"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-[12.5px] font-medium text-black/65 mb-1">Maliyet (₺)</label>
@@ -757,22 +783,79 @@ function BizSiparislerPage() {
                 </label>
               )}
 
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-black/15 text-[13.5px] cursor-pointer"
-                >
-                  İptal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-6 py-2 rounded-full bg-black text-white text-[13.5px] font-semibold cursor-pointer"
-                >
-                  {saving ? "Kaydediliyor..." : "Kaydet"}
-                </button>
-              </div>
+              {confirmEditUpdate && editing && (() => {
+                const linked = bundle.receivables.find((r) => r.orderId === editing.id);
+                const paid = linked ? linked.paidAmount : editing.depositAmount;
+                const newTotal = Number(totalAmount || 0);
+                const newRemaining = Math.max(0, newTotal - paid);
+                return (
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[13px] space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <AlertTriangle className="size-5 text-amber-700 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-bold text-amber-950">
+                          Bu siparişi güncellemek istediğinizden emin misiniz?
+                        </p>
+                        <p className="text-amber-900 mt-1 leading-relaxed">
+                          Onayladığınızda bu siparişe bağlı <strong>Alacaklar</strong> ve{" "}
+                          <strong>Müşteri Cari Ekstresi</strong> kayıtları da aşağıdaki yeni değerlere göre otomatik güncellenecektir:
+                        </p>
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-white border border-amber-200 p-3 grid grid-cols-3 gap-2 text-center text-[12px]">
+                      <div>
+                        <span className="text-zinc-500 block">Satış Tutarı</span>
+                        <span className="line-through text-zinc-400 mr-1">{formatTL(editing.totalAmount)}</span>
+                        <strong className="text-zinc-900">{formatTL(newTotal)}</strong>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block">Tahsil Edilen</span>
+                        <strong className="text-emerald-700">{formatTL(paid)}</strong>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block">Yeni Kalan</span>
+                        <strong className="text-amber-700">{formatTL(newRemaining)}</strong>
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmEditUpdate(false)}
+                        className="px-3.5 py-1.5 rounded-full border border-amber-300 bg-white text-[12.5px] font-medium text-amber-950 cursor-pointer"
+                      >
+                        Geri Dön
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={executeSave}
+                        className="px-4 py-1.5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-[12.5px] font-semibold cursor-pointer"
+                      >
+                        {saving ? "Güncelleniyor..." : "Evet, Tüm Kayıtları Güncelle"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {!confirmEditUpdate && (
+                <div className="pt-2 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="px-4 py-2 rounded-full border border-black/15 text-[13.5px] cursor-pointer"
+                  >
+                    İptal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-6 py-2 rounded-full bg-black text-white text-[13.5px] font-semibold cursor-pointer"
+                  >
+                    {saving ? "Kaydediliyor..." : "Kaydet"}
+                  </button>
+                </div>
+              )}
             </form>
           </div>
         </div>
