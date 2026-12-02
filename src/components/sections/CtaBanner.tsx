@@ -1,48 +1,49 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRight, Phone } from "lucide-react";
+import { site } from "@/data/site";
 
 export function CtaBanner() {
   return (
-    <section className="w-full bg-white py-8 sm:py-12 md:py-16 px-4 sm:px-6">
-      {/* 
-        Orijinal Framer CTA Card: 
-        Tam ekran genişlik (calc(100vw - 48px), 1920px ekranda tam 1849px),
-        Framer yüksekliği: tam 472px, border-radius: 20px
-      */}
-      <div className="relative w-full h-[472px] min-h-[472px] rounded-[20px] overflow-hidden flex items-center shadow-sm">
-        {/* Kullanıcının istediği gerçek atölye görseli: DSCF4566-2-scaled.webp */}
-        <img
-          decoding="auto"
-          src="/images/DSCF4566-2-scaled.webp"
-          alt="Konya Parlak Mobilya ve Dekorasyon İmalatı"
-          className="absolute inset-0 w-full h-full object-cover object-[center_top]"
-          loading="lazy"
-        />
-
-        {/* Orijinal Framer Lineer Gradyan Katmanı (div.framer-1yci8p4) */}
-        <div
-          className="absolute inset-y-0 left-0 w-full sm:w-[60%] md:w-[50%] min-w-[340px] pointer-events-none"
-          style={{
-            background: "linear-gradient(90deg, rgba(39, 29, 18, 0.95) 0%, rgba(39, 29, 18, 0.85) 60%, rgba(39, 29, 18, 0) 100%)",
-            opacity: 1,
-          }}
-        />
-
-        {/* Mobil ek karartma katmanı */}
-        <div className="absolute inset-0 bg-black/40 sm:hidden pointer-events-none" />
-
-        {/* İçerik Kapsayıcı */}
-        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-6 sm:px-12 md:px-16 flex items-center">
-          <div className="max-w-[540px] flex flex-col items-start gap-8 md:gap-9">
-            <h2 className="font-['Lexend'] text-[32px] sm:text-[40px] md:text-[48px] lg:text-[50px] font-semibold leading-[1.15] tracking-[-2px] text-white drop-shadow-md">
-              Konya'da hayalinizdeki mobilyayı birlikte tasarlayalım
+    <section className="w-full bg-white py-10 sm:py-14 md:py-16 px-4 sm:px-6">
+      <div className="mx-auto max-w-[1280px] rounded-2xl overflow-hidden bg-[#1a1410] border border-zinc-900">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-7 p-7 sm:p-12 lg:p-14 flex flex-col justify-center">
+            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#fcbe54]">
+              Ücretsiz Keşif &amp; 3D Projelendirme
+            </span>
+            <h2 className="mt-3 font-display text-[28px] sm:text-[36px] md:text-[42px] font-bold leading-[1.15] tracking-[-0.03em] text-white">
+              Konya&apos;da hayalinizdeki mobilyayı birlikte tasarlayalım
             </h2>
+            <p className="mt-3.5 text-[15px] sm:text-[16px] leading-relaxed text-white/75 max-w-[540px]">
+              Selçuklu, Meram ve Karatay başta olmak üzere Konya genelinde yerinde ücretsiz ölçü alıyor, 3D tasarım ve şeffaf fiyat teklifi sunuyoruz.
+            </p>
 
-            <Link
-              to="/iletisim"
-              className="inline-flex items-center justify-center px-8 py-4 rounded-[90px] bg-[#0d0100] text-white font-['Lexend'] font-medium text-[16px] hover:bg-black/80 border border-white/20 transition-all shadow-sm cursor-pointer"
-            >
-              Ücretsiz Keşif &amp; Fiyat Teklifi Al
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                to="/iletisim"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white text-[#0d0100] font-display font-semibold text-[14.5px] hover:bg-zinc-100 transition cursor-pointer"
+              >
+                <span>Ücretsiz Keşif Planla</span>
+                <ArrowRight className="size-4" />
+              </Link>
+              <a
+                href={`tel:${site.phoneRaw}`}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg border border-white/25 text-white font-display font-medium text-[14.5px] hover:bg-white/10 transition"
+              >
+                <Phone className="size-4 text-[#fcbe54]" />
+                <span>{site.phone}</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[280px] border-t lg:border-t-0 lg:border-l border-white/10">
+            <img
+              src="/images/DSCF4566-2-scaled.webp"
+              alt="Konya Parlak Mobilya ve Dekorasyon İmalatı"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#1a1410]/60 lg:to-transparent pointer-events-none" />
           </div>
         </div>
       </div>

@@ -6,25 +6,25 @@ const stats = [
 
 export function Stats() {
   return (
-    <section className="bg-white py-16 md:py-24">
+    <section className="bg-white py-12 md:py-16 border-t border-zinc-100">
       <div className="container-site">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 lg:gap-16">
-          <div className="max-w-[400px]">
-            <h2 className="font-['Lexend'] text-[32px] sm:text-[38px] md:text-[44px] font-semibold leading-[1.15] tracking-[-1.5px] text-[#0d0100]">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 lg:gap-16">
+          <div className="max-w-[380px]">
+            <h2 className="font-display text-[28px] sm:text-[34px] md:text-[38px] font-bold leading-[1.15] tracking-[-0.03em] text-[#0d0100]">
               Rakamlarla 40 Yıllık Güven ve Zanaat
             </h2>
           </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 w-full lg:w-auto flex-1">
+
+          <div className="grid grid-cols-3 gap-4 sm:gap-5 w-full lg:w-auto flex-1">
             {stats.map((s) => (
               <div
                 key={s.label}
-                className="bg-[#f6f5f5] rounded-[18px] p-6 sm:p-7 flex flex-col justify-between min-h-[140px] border border-black/[0.04]"
+                className="bg-zinc-50 rounded-xl p-4 sm:p-6 flex flex-col justify-between border border-zinc-200"
               >
-                <span className="font-['Lexend'] text-[36px] sm:text-[42px] font-semibold leading-none tracking-[-1.5px] text-[#0d0100]">
+                <span className="font-display text-[26px] sm:text-[38px] font-bold leading-none tracking-[-0.03em] text-[#0d0100]">
                   {s.value}
                 </span>
-                <p className="mt-4 font-['Lexend'] text-[14px] md:text-[15px] font-medium text-[#524e4e]">
+                <p className="mt-3 text-[12.5px] sm:text-[14px] font-medium text-[#524e4e]">
                   {s.label}
                 </p>
               </div>

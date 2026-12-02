@@ -13,7 +13,7 @@ export function AboutSplit() {
       <div className="container-site">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-20">
           {/* Sol: Ahmet Usta / Atölye Görseli */}
-          <div className="w-full lg:w-1/2 overflow-hidden rounded-[20px] aspect-[1.09/1] max-w-[580px] shadow-sm">
+          <div className="w-full lg:w-1/2 overflow-hidden rounded-xl aspect-[1.09/1] max-w-[560px] border border-zinc-200">
             <img
               src="/images/ahmet-parlak-mobilyaa-1.webp"
               alt="Ahmet Parlak - Parlak Mobilya Kurucusu & Baş Marangoz Ustası"
@@ -27,18 +27,21 @@ export function AboutSplit() {
 
           {/* Sağ: İçerik */}
           <div className="w-full lg:w-1/2 max-w-[520px] flex flex-col items-start">
-            <h2 className="font-['Lexend'] text-[32px] sm:text-[38px] md:text-[44px] lg:text-[48px] font-semibold leading-[1.2] tracking-[-1.8px] text-[#0d0100]">
+            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+              Usta İşçiliği
+            </span>
+            <h2 className="mt-2 font-display text-[30px] sm:text-[36px] md:text-[42px] font-bold leading-[1.15] tracking-[-0.03em] text-[#0d0100]">
               Mekanlarınıza değer katan 40 yıllık zanaat
             </h2>
-            <p className="mt-5 font-['Lexend'] text-[16px] md:text-[17px] font-light leading-[1.7] text-[#524e4e]">
-              Konya'da 1984 yılından bu yana usta marangozluk geleneği, birinci sınıf ahşap malzemeler ve titiz işçiliği bir araya getirerek eviniz ve iş yeriniz için dayanıklı, estetik ve fonksiyonel mobilyalar üretiyoruz.
+            <p className="mt-4 text-[15.5px] md:text-[16.5px] leading-[1.7] text-[#524e4e]">
+              Konya&apos;da 1984 yılından bu yana usta marangozluk geleneği, birinci sınıf ahşap malzemeler ve titiz işçiliği bir araya getirerek eviniz ve iş yeriniz için dayanıklı, estetik ve fonksiyonel mobilyalar üretiyoruz.
             </p>
 
-            <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 w-full">
+            <ul className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 w-full">
               {items.map((item) => (
-                <li key={item} className="flex items-center gap-3 font-['Lexend'] text-[15px] font-normal text-[#0d0100]">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#feedd1] text-[#271d12]">
-                    <Check className="size-3.5" strokeWidth={2.8} />
+                <li key={item} className="flex items-center gap-2.5 text-[14.5px] font-medium text-[#0d0100]">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white">
+                    <Check className="size-3.5" strokeWidth={2.5} />
                   </span>
                   {item}
                 </li>

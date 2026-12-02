@@ -81,21 +81,21 @@ export function AboutPageView() {
           {/* Başlık */}
           <div className="relative z-10 pt-10 sm:pt-14 md:pt-16 pb-10 sm:pb-12 text-center px-4 sm:px-6">
             <Reveal>
-              <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-[13px] font-medium tracking-wide text-white border border-white/15">
-                1984'ten Bu Yana Konya'da Bir Zanaat Yolculuğu
+              <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-white/65 block">
+                1984&apos;ten Bu Yana Konya&apos;da Bir Zanaat Yolculuğu
               </span>
-              <h1 className="mt-4 font-['Lexend'] text-[38px] sm:text-[50px] md:text-[60px] font-semibold tracking-[-2px] text-white">
+              <h1 className="mt-3 font-display text-[36px] sm:text-[48px] md:text-[56px] font-bold tracking-[-0.035em] text-white">
                 Hakkımızda
               </h1>
-              <p className="mt-4 mx-auto max-w-[620px] font-['Lexend'] text-[16px] sm:text-[18px] font-light leading-[1.65] text-[#f6f5f5]">
-                Ahmet Usta'nın kırk yıllık el emeği ile Emre Bey'in modern 3D mimari vizyonu, Parlak Mobilya'da tek bir çatı altında buluşuyor.
+              <p className="mt-4 mx-auto max-w-[600px] text-[15.5px] sm:text-[17px] leading-[1.65] text-white/80">
+                Ahmet Usta&apos;nın kırk yıllık el emeği ile Emre Bey&apos;in modern 3D mimari vizyonu, Parlak Mobilya&apos;da tek bir çatı altında buluşuyor.
               </p>
             </Reveal>
           </div>
 
           {/* Video Kapsayıcısı */}
           <div className="relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 pb-12 sm:pb-16 md:pb-20">
-            <div className="relative aspect-[16/10] sm:aspect-[1.58/1] w-full rounded-[20px] overflow-hidden shadow-2xl bg-[#1c140d]">
+            <div className="relative aspect-[16/10] sm:aspect-[1.6/1] w-full rounded-2xl overflow-hidden border border-black/10 bg-[#1c140d]">
               <video
                 src="/videos/konya_parlak_mobilya_dekorasyon.mp4"
                 loop
@@ -112,10 +112,10 @@ export function AboutPageView() {
               <button
                 type="button"
                 onClick={() => setPlaying(true)}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-16 sm:size-20 rounded-full bg-white text-ink flex items-center justify-center shadow-2xl hover:scale-105 transition-transform cursor-pointer"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-14 sm:size-16 rounded-full bg-white text-ink flex items-center justify-center shadow-xl hover:scale-105 transition-transform cursor-pointer"
                 aria-label="Videoyu sesli oynat"
               >
-                <Play className="ml-1 size-7 sm:size-8 fill-ink text-ink" />
+                <Play className="ml-0.5 size-6 sm:size-7 fill-ink text-ink" />
               </button>
             </div>
           </div>
@@ -311,39 +311,39 @@ export function AboutPageView() {
       </section>
 
       {/* Vizyon, Misyon ve Değerlerimiz */}
-      <section className="bg-[#271d12] text-white py-16 md:py-24">
+      <section className="bg-[#1a1410] text-white py-16 md:py-24">
         <div className="container-site">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-14">
             <Reveal>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm h-full">
-                <div className="inline-flex items-center gap-2 text-white/90 mb-4">
-                  <Compass className="size-5" />
-                  <span className="font-semibold uppercase tracking-wider text-[13px]">Geleceğe Bakışımız</span>
+              <div className="rounded-xl border border-white/10 bg-[#221b16] p-7 sm:p-8 h-full">
+                <div className="inline-flex items-center gap-2 text-white/70 mb-3">
+                  <Compass className="size-4" />
+                  <span className="font-semibold uppercase tracking-wider text-[11.5px]">Geleceğe Bakışımız</span>
                 </div>
-                <h3 className="font-['Lexend'] text-[26px] font-semibold text-white mb-4">
+                <h3 className="font-display text-[24px] font-bold text-white mb-3">
                   Vizyonumuz
                 </h3>
-                <div className="space-y-3 font-['Lexend'] text-[15.5px] text-[#f6f5f5]/85 leading-relaxed font-light">
+                <div className="space-y-3 text-[15px] text-white/80 leading-relaxed">
                   <p>
-                    1984'te kurulan bir atölyenin vizyonu olmaz diyenler yanılıyor. Ahmet Usta'nın o yıl kurduğu temelden bugüne taşıdığımız tek bir hedef var:
+                    1984&apos;te kurulan bir atölyenin vizyonu olmaz diyenler yanılıyor. Ahmet Usta&apos;nın o yıl kurduğu temelden bugüne taşıdığımız tek bir hedef var:
                   </p>
                   <p>
-                    Konya'dan yükselen bu usta-çırak disiplinini, teknolojiye rağmen değil, teknolojiyle birlikte büyütmek. Her dokunuşta güven, her tasarımda dürüstlük inşa etmek.
+                    Konya&apos;dan yükselen bu usta-çırak disiplinini, teknolojiye rağmen değil, teknolojiyle birlikte büyütmek. Her dokunuşta güven, her tasarımda dürüstlük inşa etmek.
                   </p>
                 </div>
               </div>
             </Reveal>
 
             <Reveal delay={100}>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm h-full">
-                <div className="inline-flex items-center gap-2 text-white/90 mb-4">
-                  <HeartHandshake className="size-5" />
-                  <span className="font-semibold uppercase tracking-wider text-[13px]">Varoluş Amacımız</span>
+              <div className="rounded-xl border border-white/10 bg-[#221b16] p-7 sm:p-8 h-full">
+                <div className="inline-flex items-center gap-2 text-white/70 mb-3">
+                  <HeartHandshake className="size-4" />
+                  <span className="font-semibold uppercase tracking-wider text-[11.5px]">Varoluş Amacımız</span>
                 </div>
-                <h3 className="font-['Lexend'] text-[26px] font-semibold text-white mb-4">
+                <h3 className="font-display text-[24px] font-bold text-white mb-3">
                   Misyonumuz
                 </h3>
-                <div className="space-y-3 font-['Lexend'] text-[15.5px] text-[#f6f5f5]/85 leading-relaxed font-light">
+                <div className="space-y-3 text-[15px] text-white/80 leading-relaxed">
                   <p>
                     Her projeye şu soruyla başlıyoruz: <em>“Bu alanı kullanan kişi burada huzur bulacak mı?”</em>
                   </p>
@@ -358,19 +358,21 @@ export function AboutPageView() {
           {/* Değerlerimiz */}
           <div>
             <Reveal>
-              <h3 className="font-['Lexend'] text-[28px] sm:text-[34px] font-semibold text-center text-white mb-10">
+              <h3 className="font-display text-[26px] sm:text-[32px] font-bold text-center text-white mb-8">
                 Bizi Biz Yapan Değerlerimiz
               </h3>
             </Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {values.map((v, i) => (
-                <Reveal key={v.title} delay={i * 80}>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-6 hover:border-white/40 transition-colors h-full">
-                    <CheckCircle2 className="size-6 text-white mb-3" />
-                    <h4 className="font-['Lexend'] text-[18px] font-semibold text-white">
+                <Reveal key={v.title} delay={i * 70}>
+                  <div className="rounded-xl border border-white/10 bg-[#221b16] p-6 h-full">
+                    <span className="font-display text-[12px] font-bold text-[#fcbe54] tracking-wider block mb-3">
+                      0{i + 1}
+                    </span>
+                    <h4 className="font-display text-[17.5px] font-bold text-white">
                       {v.title}
                     </h4>
-                    <p className="mt-2 text-[14px] text-white/75 font-light leading-relaxed">
+                    <p className="mt-2 text-[14px] text-white/75 leading-relaxed">
                       {v.body}
                     </p>
                   </div>

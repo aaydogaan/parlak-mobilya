@@ -106,8 +106,8 @@ export function Header({ variant = "light" }: Props) {
       <div className="container-site flex items-center justify-between gap-4">
         <Logo light={!light} />
 
-        {/* Desktop Menü: WordPress Menüsü ile Birebir Aynı, Açılır Menü Yok */}
-        <nav className={cn("hidden items-center gap-7 lg:flex font-['Lexend']", light ? "text-ink" : "text-white")}>
+        {/* Desktop Menü */}
+        <nav className={cn("hidden items-center gap-7 lg:flex font-display", light ? "text-ink" : "text-white")}>
           {navItems.map((item) => {
             const active = isActive(item.href);
             return (
@@ -130,7 +130,7 @@ export function Header({ variant = "light" }: Props) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <GoldButton to="/iletisim" className="hidden sm:inline-flex font-['Lexend'] font-medium">
+          <GoldButton to="/iletisim" className="hidden sm:inline-flex font-display font-medium">
             Hızlı Teklif Al
           </GoldButton>
           <button
@@ -166,7 +166,7 @@ export function Header({ variant = "light" }: Props) {
           </div>
 
           {/* Menü Linkleri */}
-          <div className="container-site flex-1 flex flex-col justify-between py-6 overflow-y-auto font-['Lexend']">
+          <div className="container-site flex-1 flex flex-col justify-between py-6 overflow-y-auto font-display">
             <div className="flex flex-col gap-1">
               {navItems.map((item) => {
                 const active = isActive(item.href);

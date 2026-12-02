@@ -31,30 +31,30 @@ export function ServicesPageView() {
       <section className="bg-white py-16 md:py-20">
         <div className="container-site grid gap-6 lg:grid-cols-2">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[24px] bg-[#1a120c] h-full flex flex-col justify-end">
+            <div className="relative overflow-hidden rounded-xl bg-[#1a1410] h-full min-h-[380px] flex flex-col justify-end border border-zinc-800">
               <div className="absolute inset-0">
                 <img
                   src="/images/komple-ev.webp"
                   alt="Konya Parlak Mobilya Özel İmalat"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/10" />
               </div>
-              <div className="relative p-8 md:p-10 text-white">
-                <span className="rounded-full bg-white/90 px-3 py-1 text-[12px] font-semibold text-ink uppercase tracking-wider">
-                  Ücretsiz Keşif
+              <div className="relative p-7 md:p-10 text-white">
+                <span className="font-display text-[11.5px] font-semibold text-[#fcbe54] uppercase tracking-[0.16em] block">
+                  Ücretsiz Keşif &amp; Ölçülendirme
                 </span>
-                <h3 className="mt-3 font-display text-[28px] font-medium leading-tight text-white md:text-[34px]">
-                  Evinize Özel Ölçü & Mimari Çözümler
+                <h3 className="mt-2 font-display text-[26px] font-bold leading-tight text-white md:text-[32px]">
+                  Evinize Özel Ölçü &amp; Mimari Çözümler
                 </h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-white/80">
-                  Konya merkez, Selçuklu, Meram ve Karatay'da evinize gelerek milimetrik ölçü alıyor, 3D çizim ve şeffaf malzeme teklifiyle projenizi başlatıyoruz.
+                  Konya merkez, Selçuklu, Meram ve Karatay&apos;da evinize gelerek milimetrik ölçü alıyor, 3D çizim ve şeffaf malzeme teklifiyle projenizi başlatıyoruz.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <Link to="/iletisim" className="rounded-full bg-white px-6 py-3 text-[14.5px] font-medium text-ink hover:bg-white/90 transition shadow-sm inline-flex">
+                  <Link to="/iletisim" className="rounded-lg bg-white px-5 py-3 text-[14px] font-display font-semibold text-ink hover:bg-zinc-100 transition inline-flex">
                     Hemen İletişime Geçin
                   </Link>
-                  <Link to="/projeler" className="rounded-full bg-white/20 backdrop-blur-md px-6 py-3 text-[14px] font-medium text-white hover:bg-white/30 transition">
+                  <Link to="/projeler" className="rounded-lg border border-white/30 px-5 py-3 text-[14px] font-display font-medium text-white hover:bg-white/10 transition">
                     Projelerimizi Görün
                   </Link>
                 </div>

@@ -79,16 +79,16 @@ export function ContactPageView() {
           <Reveal>
             <div className="flex flex-col gap-6">
               <div>
-                <h2 className="font-['Lexend'] text-[28px] sm:text-[32px] font-semibold text-ink tracking-tight">
-                  Konya'daki Atölyemize Bekleriz
+                <h2 className="font-display text-[26px] sm:text-[32px] font-bold text-ink tracking-[-0.025em]">
+                  Konya&apos;daki Atölyemize Bekleriz
                 </h2>
-                <p className="mt-2.5 font-['Lexend'] text-[15px] text-muted font-light leading-relaxed">
+                <p className="mt-2.5 text-[15px] text-muted leading-relaxed">
                   Tasarım aşamasından ahşabın işlenişine kadar tüm süreci atölyemizde yerinde görebilir, mekana özel projeniz için Ahmet Usta ile yüz yüze görüşebilirsiniz.
                 </p>
               </div>
 
-              {/* Minimalist İletişim Listesi (Tek ve Şık Mimari Panel) */}
-              <div className="rounded-[22px] border border-black/8 bg-[#faf7f2]/80 p-4 sm:p-7 shadow-[0_4px_20px_rgba(0,0,0,0.03)] backdrop-blur-sm divide-y divide-black/8 w-full max-w-full overflow-hidden">
+              {/* Minimalist İletişim Listesi */}
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 sm:p-6 divide-y divide-zinc-200 w-full max-w-full overflow-hidden">
                 {/* 1. Atölye & Adres */}
                 <a
                   href={site.addressHref}

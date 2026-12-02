@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Lexend", "Inter", system-ui, sans-serif;
-  --font-sans: "Inclusive Sans", "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
   --color-ink: #0d0100;
   --color-brown: #271d12;
   --color-brown-deep: #1c140d;
