@@ -72,6 +72,22 @@ export function AdminLayout({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     setMounted(true);
     try {
       if (localStorage.getItem("pm_admin_sidebar_collapsed") === "1") {
@@ -291,13 +307,13 @@ export function AdminLayout({
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="no-print fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] lg:hidden"
+          className="no-print fixed inset-0 bg-black/60 backdrop-blur-xs z-[45] lg:hidden touch-none"
         />
       )}
 
       {/* Sidebar - Collapsible Corporate Dark Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 bg-[#111113] text-[#a1a1aa] flex flex-col justify-between transition-all duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#111113] text-[#a1a1aa] flex flex-col justify-between overflow-y-auto overscroll-contain transition-all duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
           sidebarCollapsed ? "lg:w-[74px] lg:px-2.5 lg:py-4" : "lg:w-[248px] lg:p-4"
         } w-[264px] p-4 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
@@ -518,7 +534,7 @@ export function AdminLayout({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0">
+      <main className="flex-1 flex flex-col min-w-0 overflow-x-clip">
         {/* Top Breadcrumb / Action Bar */}
         <header
           className={`px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 bg-white ${
