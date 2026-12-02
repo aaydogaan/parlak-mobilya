@@ -92,7 +92,6 @@ export const Route = createRootRoute({
         property: "og:image",
         content: "https://parlakmobilyadekorasyon.com/og.jpg",
       },
-      { property: "og:url", content: "https://parlakmobilyadekorasyon.com" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Konya Özel Ölçü Mobilya | Parlak Mobilya ve Dekorasyon" },
       {

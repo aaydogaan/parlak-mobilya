@@ -41,19 +41,34 @@ export async function generateSitemapXml(): Promise<string> {
   // 1. Core Indexable Pages (Excludes noindex legal pages)
   const staticPages: SitemapUrl[] = [
     { loc: `${BASE_URL}/`, lastmod: today },
-    { loc: `${BASE_URL}/hakkimizda`, lastmod: "2026-10-01" },
-    { loc: `${BASE_URL}/iletisim`, lastmod: "2026-10-01" },
-    { loc: `${BASE_URL}/galeri`, lastmod: "2026-10-01" },
-    { loc: `${BASE_URL}/hizmetler`, lastmod: "2026-10-01" },
-    { loc: `${BASE_URL}/projeler`, lastmod: "2026-10-01" },
-    { loc: `${BASE_URL}/blog`, lastmod: "2026-10-16" },
+    { loc: `${BASE_URL}/hakkimizda`, lastmod: today },
+    { loc: `${BASE_URL}/iletisim`, lastmod: today },
+    { loc: `${BASE_URL}/galeri`, lastmod: today },
+    { loc: `${BASE_URL}/hizmetler`, lastmod: today },
+    { loc: `${BASE_URL}/projeler`, lastmod: today },
+    { loc: `${BASE_URL}/blog`, lastmod: today },
   ];
 
-  // 2. Dynamic Projects
-  const projectPages: SitemapUrl[] = allProjectsList.map((p) => ({
+  // 2. Dynamic Projects from Database (fallback to static allProjectsList)
+  let projectPages: SitemapUrl[] = allProjectsList.map((p) => ({
     loc: `${BASE_URL}/projeler/${p.slug}`,
-    lastmod: "2026-10-01",
+    lastmod: today,
   }));
+  try {
+    const { getSql } = await import("../db.ts");
+    const sql = await getSql();
+    const projectRows = await sql<{ slug: string; updated_at: string }>`
+      SELECT slug, updated_at FROM projects ORDER BY id ASC
+    `;
+    if (projectRows && projectRows.length > 0) {
+      projectPages = projectRows.map((p) => ({
+        loc: `${BASE_URL}/projeler/${p.slug}`,
+        lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split("T")[0] : today,
+      }));
+    }
+  } catch {
+    // fallback to static projectPages
+  }
 
   // 3. Dynamic Published Blog Posts from Database
   let blogEntries: { slug: string; date?: string; updatedAt?: string }[] = [];

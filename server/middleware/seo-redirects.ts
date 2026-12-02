@@ -76,6 +76,17 @@ export default async function seoRedirectsMiddleware(
   const isAdminSubdomain = host.startsWith("admin.");
   const isLocal = host === "localhost" || host === "127.0.0.1";
 
+  // 0. Canonical host normalization: www.parlakmobilyadekorasyon.com -> parlakmobilyadekorasyon.com (301)
+  if (host === "www.parlakmobilyadekorasyon.com") {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: `https://parlakmobilyadekorasyon.com${pathname}${search}`,
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+  }
+
   // 1. If accessing /admin on the main domain (parlakmobilyadekorasyon.com or www.),
   // do not open the admin panel or redirect to dashboard: redirect directly to home (/)
   // The admin panel remains exclusively accessible via admin.parlakmobilyadekorasyon.com
