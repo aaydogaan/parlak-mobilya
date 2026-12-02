@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { ArrowLeft, Home, Phone, Wrench } from "lucide-react";
+import { Home, Phone, Wrench } from "lucide-react";
 
 export function NotFoundView() {
   return (

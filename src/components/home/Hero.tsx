@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 export function Hero() {
   return (
-    <section className="relative w-full h-screen min-h-[700px] p-4 sm:p-5 md:p-6 flex items-center justify-center bg-white overflow-hidden">
+    <section className="relative w-full h-[100svh] min-h-[600px] sm:min-h-[700px] p-4 sm:p-5 md:p-6 flex items-center justify-center bg-white overflow-hidden">
       {/* Kart Kapsayıcı (Framer: border-radius: 20px, height: 100%, relative) */}
       <div className="relative w-full h-full rounded-[20px] overflow-hidden flex items-center px-6 sm:px-12 md:px-16 lg:px-20">
         {/* LCP Optimize Arka Plan Görseli - Mobilde 23 KB retina, masaüstünde tam boy */}

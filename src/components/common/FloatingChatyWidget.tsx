@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Phone, MapPin, X, MessageCircle } from "lucide-react";
+import { Phone, MapPin, X } from "lucide-react";
 import { useLocation } from "@tanstack/react-router";
 
 export function FloatingChatyWidget() {

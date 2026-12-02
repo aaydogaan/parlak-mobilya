@@ -49,6 +49,15 @@ export function Header({ variant = "light" }: Props) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   if (isAdminSubdomain) return null;
 
   const isTransparent = variant === "transparent";
@@ -80,19 +89,20 @@ export function Header({ variant = "light" }: Props) {
   };
 
   return (
-    <header
-      className={cn(
-        "z-50 transition-all duration-300 w-full",
-        isTransparent
-          ? cn(
-              "fixed top-0 left-0 right-0",
-              scrolled
-                ? "bg-black/85 backdrop-blur-md py-3 shadow-lg border-b border-white/10"
-                : "bg-transparent py-4 sm:py-6 lg:py-8"
-            )
-          : cn("relative pt-7 md:pt-8 pb-3 md:pb-4", light ? "bg-white" : "bg-[#271d12]")
-      )}
-    >
+    <>
+      <header
+        className={cn(
+          "z-50 transition-all duration-300 w-full",
+          isTransparent
+            ? cn(
+                "fixed top-0 left-0 right-0",
+                scrolled
+                  ? "bg-black/85 backdrop-blur-md py-3 shadow-lg border-b border-white/10"
+                  : "bg-transparent py-4 sm:py-6 lg:py-8"
+              )
+            : cn("relative pt-7 md:pt-8 pb-3 md:pb-4", light ? "bg-white" : "bg-[#271d12]")
+        )}
+      >
       <div className="container-site flex items-center justify-between gap-4">
         <Logo light={!light} />
 
@@ -130,14 +140,16 @@ export function Header({ variant = "light" }: Props) {
               light ? "text-ink" : "text-white",
             )}
             aria-label={open ? "Menüyü Kapat" : "Menüyü Aç"}
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Menü: Tam Ekran Kusursuz Siyah Panel (Üstte boşluk kalmaz, logo ve butonlar siyah zeminle bütünleşir) */}
+      {/* Mobile Menü: <header> dışında render edilir; böylece backdrop-blur-md fixed containing block oluşturmaz */}
       {open ? (
         <div className="fixed inset-0 z-[100] bg-black text-white flex flex-col lg:hidden animate-in fade-in duration-200">
           {/* Üst Bar: Logo ve Kapat Butonu */}
@@ -197,6 +209,6 @@ export function Header({ variant = "light" }: Props) {
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }
