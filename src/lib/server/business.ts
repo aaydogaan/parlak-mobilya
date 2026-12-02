@@ -534,6 +534,26 @@ export const saveBizOrderServerFn = createServerFn({ method: "POST" })
             updated_at = now()
         WHERE id = ${data.id}
       `;
+
+      // Sync linked receivable ledger entry if it exists
+      const linkedLedgers = await sql<{ id: number }>`
+        SELECT id FROM biz_ledger WHERE order_id = ${data.id} LIMIT 1
+      `;
+      if (linkedLedgers && linkedLedgers.length > 0) {
+        const lid = Number(linkedLedgers[0].id);
+        await sql`
+          UPDATE biz_ledger
+          SET customer_id = ${data.customerId ?? null},
+              party_name = ${customerName},
+              title = ${productName},
+              total_amount = ${data.totalAmount},
+              due_date = COALESCE(${dueDate}, due_date),
+              notes = ${notes},
+              updated_at = now()
+          WHERE id = ${lid}
+        `;
+        await recalculateLedger(sql, lid);
+      }
     } else {
       const inserted = await sql<{ id: number }>`
         INSERT INTO biz_orders (customer_id, customer_name, product_name, total_amount, deposit_amount, delivery_date, status, notes)

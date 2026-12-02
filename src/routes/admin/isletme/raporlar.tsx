@@ -98,18 +98,46 @@ function BizRaporlarPage() {
     return { monthlySeries, pieData, recCollected, recRemaining, payPaid, payRemaining };
   }, [bundle, minDate]);
 
+  function csvCell(val: string | number | null | undefined): string {
+    const raw = String(val ?? "");
+    const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+
   function exportCsv() {
     const rows: string[] = [
       "Tür;Kişi/Firma;Açıklama;Toplam Tutar;Ödenen/Alınan;Kalan;Vade Tarihi;Durum",
     ];
     for (const r of bundle.receivables.filter((x) => !x.archived)) {
       rows.push(
-        `Alacak;"${r.partyName}";"${r.title}";${r.totalAmount};${r.paidAmount};${r.remainingAmount};${r.dueDate || ""};${r.status}`,
+        [
+          "Alacak",
+          r.partyName,
+          r.title,
+          r.totalAmount,
+          r.paidAmount,
+          r.remainingAmount,
+          r.dueDate || "",
+          r.status,
+        ]
+          .map(csvCell)
+          .join(";"),
       );
     }
     for (const p of bundle.payables.filter((x) => !x.archived)) {
       rows.push(
-        `Borç;"${p.partyName}";"${p.title}";${p.totalAmount};${p.paidAmount};${p.remainingAmount};${p.dueDate || ""};${p.status}`,
+        [
+          "Borç",
+          p.partyName,
+          p.title,
+          p.totalAmount,
+          p.paidAmount,
+          p.remainingAmount,
+          p.dueDate || "",
+          p.status,
+        ]
+          .map(csvCell)
+          .join(";"),
       );
     }
 
@@ -221,25 +249,38 @@ function BizRaporlarPage() {
               Henüz cari kayıt bulunmuyor.
             </div>
           ) : (
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={reportData.pieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={85}
-                    label={({ name }) => name}
-                  >
-                    {reportData.pieData.map((entry, idx) => (
-                      <Cell key={idx} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(val: unknown) => formatTL(Number(val))} />
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="space-y-4">
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={reportData.pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label={false}
+                    >
+                      {reportData.pieData.map((entry, idx) => (
+                        <Cell key={idx} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(val: unknown) => formatTL(Number(val))} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[12.5px]">
+                {reportData.pieData.map((entry, idx) => (
+                  <div key={idx} className="flex items-center justify-between rounded-xl bg-[#f7f6f1] px-3 py-2">
+                    <span className="flex items-center gap-2 text-black/75">
+                      <span className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: entry.color }} />
+                      <span className="truncate">{entry.name}</span>
+                    </span>
+                    <span className="font-semibold text-[#09090b] ml-2 shrink-0">{formatTL(entry.value)}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

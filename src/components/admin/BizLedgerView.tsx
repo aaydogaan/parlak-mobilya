@@ -482,8 +482,8 @@ export function BizLedgerView({ type }: Props) {
 
       {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 sm:p-7 shadow-2xl border border-black/10 my-8">
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-5 sm:p-7 shadow-2xl border border-black/10 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-black/10">
               <h3 className="font-display font-bold text-[19px]">
                 {editingItem
@@ -647,8 +647,8 @@ export function BizLedgerView({ type }: Props) {
 
       {/* Partial Payment & History Modal */}
       {paymentTarget && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-6 sm:p-7 shadow-2xl border border-black/10 my-8">
+        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-[24px] bg-white p-5 sm:p-7 shadow-2xl border border-black/10 my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-black/10">
               <div>
                 <span className="text-[12px] text-black/50">{paymentTarget.partyName}</span>
