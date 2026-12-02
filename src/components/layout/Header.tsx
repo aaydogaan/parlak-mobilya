@@ -30,8 +30,6 @@ export function Header({ variant = "light" }: Props) {
     setIsAdminSubdomain(window.location.hostname.startsWith("admin."));
   }, []);
 
-  if (isAdminSubdomain) return null;
-
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -50,6 +48,8 @@ export function Header({ variant = "light" }: Props) {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  if (isAdminSubdomain) return null;
 
   const isTransparent = variant === "transparent";
   const light = variant === "light" && !isTransparent;

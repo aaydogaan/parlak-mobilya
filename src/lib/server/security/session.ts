@@ -1,5 +1,5 @@
-import { getSql, isProduction } from "../../db";
-import { hashPassword } from "./password";
+import { getSql, isProduction } from "../../db.ts";
+import { hashPassword } from "./password.ts";
 
 async function getCrypto() {
   return await import("node:crypto");
@@ -83,7 +83,15 @@ export async function ensureAdminProvisioned(): Promise<void> {
     // Check if any admin exists
     const users = await sql<{ id: string }>`SELECT id FROM admin_users LIMIT 1`;
     if (!users || users.length === 0) {
-      const initialPassword = process.env.INITIAL_ADMIN_PASSWORD || "parlak1984";
+      const envPassword = process.env.INITIAL_ADMIN_PASSWORD?.trim();
+      if (isProduction && !envPassword) {
+        console.error(
+          "[security] CRITICAL: INITIAL_ADMIN_PASSWORD is not set in production. Initial admin provisioning skipped.",
+        );
+        return;
+      }
+
+      const initialPassword = envPassword || "parlak1984";
       const initialHash = await hashPassword(initialPassword);
       const adminId = "adm_parlak_master";
 

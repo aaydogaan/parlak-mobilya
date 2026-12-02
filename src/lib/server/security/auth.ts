@@ -4,12 +4,10 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
   verifyAdminSession,
-  createAdminSession,
-  revokeAdminSession,
   type AdminUserRecord,
   type AdminSessionRecord,
-} from "./session";
-import { logAuditEvent } from "./audit";
+} from "./session.ts";
+import { logAuditEvent } from "./audit.ts";
 
 export class CrossSiteRequestError extends Error {
   readonly status = 403;
@@ -73,11 +71,20 @@ export function validateCsrfOrigin(req?: Request | null): void {
 
   const originClean = origin.trim().toLowerCase();
   if (!ALLOWED_ORIGINS.has(originClean)) {
-    // If running under a dynamic Coolify / preview domain, check hostname
-    const url = new URL(originClean);
+    // Reject explicit "null" origin (e.g. sandboxed iframes / data: URLs) and malformed origins
+    let url: URL;
+    try {
+      url = new URL(originClean);
+    } catch {
+      console.warn("[security CSRF] Blocked malformed origin:", originClean);
+      throw new CrossSiteRequestError();
+    }
+
     const hostname = url.hostname;
     const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
-    const isDomain = hostname.endsWith("parlakmobilyadekorasyon.com");
+    const isDomain =
+      hostname === "parlakmobilyadekorasyon.com" ||
+      hostname.endsWith(".parlakmobilyadekorasyon.com");
 
     if (!isLocal && !isDomain) {
       console.warn("[security CSRF] Blocked request from disallowed origin:", originClean);

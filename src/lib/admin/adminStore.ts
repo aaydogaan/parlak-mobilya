@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { allProjectsList, type ProjectDetail } from "@/data/projects";
 import { migratedBlogPosts, type BlogPostItem } from "@/data/posts";
-import galeriImagesJson from "@/data/galeri_images.json";
 import { adminLoginServerFn, adminLogoutServerFn, getAdminSessionServerFn } from "@/lib/server/admin";
 
 export type TalepStatus = "Yeni" | "İncelendi" | "Arandı" | "Keşif Planlandı" | "Tamamlandı" | "İptal";
@@ -79,60 +78,7 @@ interface AdminState {
   updateSettings: (newSettings: Partial<AdminSettings>) => void;
 }
 
-const initialTalepler: TalepItem[] = [
-  {
-    id: "TLP-1048",
-    name: "Ayşe Kaya",
-    phone: "0532 456 78 90",
-    email: "ayse.kaya@gmail.com",
-    district: "Selçuklu / Yazır",
-    category: "Mutfak Dolabı",
-    message: "Yeni aldığımız daire için L tipi lake mutfak dolabı ve ada tezgah yaptırmak istiyoruz. Yerinde keşif rica ediyoruz.",
-    date: "Bugün, 14:20",
-    timestamp: Date.now() - 1000 * 60 * 35,
-    status: "Yeni",
-    estimatedBudget: "85.000 ₺ - 120.000 ₺",
-  },
-  {
-    id: "TLP-1047",
-    name: "Mustafa Yılmaz",
-    phone: "0505 123 45 67",
-    email: "mustafa.yilmaz@hotmail.com",
-    district: "Meram / Havzan",
-    category: "Modern Gardırop",
-    message: "Yatak odası için tavana kadar sürgülü ve füme aynalı gardırop projemiz var.",
-    date: "Bugün, 11:45",
-    timestamp: Date.now() - 1000 * 60 * 180,
-    status: "Yeni",
-    estimatedBudget: "45.000 ₺ - 60.000 ₺",
-  },
-  {
-    id: "TLP-1046",
-    name: "Mehmet Torun",
-    phone: "0544 987 65 43",
-    district: "Karatay / Fetih",
-    category: "Komple Ev Yenileme",
-    message: "Eski evimizin mutfak, vestiyer ve salon TV ünitesini komple yenilemek istiyoruz.",
-    date: "Dün, 16:30",
-    timestamp: Date.now() - 1000 * 60 * 60 * 26,
-    status: "İncelendi",
-    notes: "Müşteri arandı, Cumartesi saat 14:00'e keşif randevusu verildi.",
-    estimatedBudget: "180.000 ₺+",
-  },
-  {
-    id: "TLP-1045",
-    name: "Fatma Şahin",
-    phone: "0553 321 00 11",
-    district: "Selçuklu / Bosna",
-    category: "Özel Ölçü Vestiyer",
-    message: "Geniş antre için boy aynalı, ayakkabılıklı ve gizli LED'li vestiyer istiyoruz.",
-    date: "2 gün önce",
-    timestamp: Date.now() - 1000 * 60 * 60 * 50,
-    status: "Arandı",
-    notes: "WhatsApp üzerinden örnek modeller yollandı.",
-    estimatedBudget: "35.000 ₺",
-  },
-];
+const initialTalepler: TalepItem[] = [];
 
 export const useAdminStore = create<AdminState>()(
   persist(

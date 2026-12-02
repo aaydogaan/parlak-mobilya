@@ -27,6 +27,53 @@ const ALLOWED_ATTRS: Record<string, Set<string>> = {
 
 const DANGEROUS_PROTOCOLS = /^(javascript|vbscript|data):/i;
 
+const ALLOWED_CSS_PROPERTIES = new Set([
+  "text-align",
+  "color",
+  "background-color",
+  "font-size",
+  "font-weight",
+  "font-style",
+  "text-decoration",
+  "width",
+  "max-width",
+  "height",
+  "margin",
+  "padding",
+]);
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&#(\d+);?/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+function isSafeUrl(rawUrl: string): boolean {
+  const decoded = decodeHtmlEntities(rawUrl);
+  // Strip ASCII control chars and whitespace before checking protocol (prevents java\tscript: bypass)
+  // eslint-disable-next-line no-control-regex
+  const normalized = decoded.replace(/[\u0000-\u0020\u007f]+/g, "").trim();
+  return !DANGEROUS_PROTOCOLS.test(normalized);
+}
+
+function sanitizeInlineStyle(rawStyle: string): string {
+  const decoded = decodeHtmlEntities(rawStyle);
+  if (/expression|javascript:|vbscript:|@import|behavior|url\s*\(/i.test(decoded)) {
+    return "";
+  }
+  const safeDeclarations: string[] = [];
+  for (const decl of decoded.split(";")) {
+    const colonIdx = decl.indexOf(":");
+    if (colonIdx === -1) continue;
+    const prop = decl.slice(0, colonIdx).trim().toLowerCase();
+    const val = decl.slice(colonIdx + 1).trim();
+    if (ALLOWED_CSS_PROPERTIES.has(prop) && val && !/[<>]/.test(val)) {
+      safeDeclarations.push(`${prop}: ${val}`);
+    }
+  }
+  return safeDeclarations.join("; ");
+}
+
 /**
  * Sanitizes rich text HTML content for blog articles, stripping any malicious scripts,
  * event handlers, iframes, and dangerous protocol URLs.
@@ -74,17 +121,21 @@ export function sanitizeBlogHtml(dirtyHtml: string): string {
         continue;
       }
 
-      // Check protocol on href / src
+      // Check protocol on href / src (including entity-encoded and control-char obfuscation)
       if (attrName === "href" || attrName === "src") {
-        const trimmedVal = attrValue.trim();
-        if (DANGEROUS_PROTOCOLS.test(trimmedVal)) {
+        if (!isSafeUrl(attrValue)) {
           continue;
         }
       }
 
       if (allowedTagAttrs.has(attrName)) {
-        // Enforce safe link rel
-        if (tag === "a" && attrName === "target" && attrValue === "_blank") {
+        // Sanitize inline CSS styles
+        if (attrName === "style") {
+          const safeStyle = sanitizeInlineStyle(attrValue);
+          if (safeStyle) {
+            cleanedAttrs.push(`style="${safeStyle.replace(/"/g, "&quot;")}"`);
+          }
+        } else if (tag === "a" && attrName === "target" && attrValue === "_blank") {
           cleanedAttrs.push('target="_blank" rel="noopener noreferrer"');
         } else if (tag === "a" && attrName === "rel") {
           // Handled alongside target

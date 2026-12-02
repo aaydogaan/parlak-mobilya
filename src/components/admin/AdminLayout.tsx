@@ -1,5 +1,5 @@
 import { type ReactNode, useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Inbox,
@@ -9,11 +9,9 @@ import {
   Settings,
   ExternalLink,
   LogOut,
-  Zap,
   Menu,
   X,
   ChevronRight,
-  ShieldAlert,
 } from "lucide-react";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import { AdminLoginPage } from "@/components/admin/AdminLoginPage";
@@ -55,6 +53,19 @@ export function AdminLayout({
     setMounted(true);
     checkSession();
 
+    // Google ve arama motorlarının admin paneli indekslemesini engelle
+    let metaRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.name = "robots";
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.content = "noindex, nofollow";
+  }, [checkSession]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
     // Live sync actual gallery count from database
     getGaleriImagesServerFn()
       .then((imgs) => {
@@ -72,16 +83,7 @@ export function AdminLayout({
         }
       })
       .catch(() => {});
-
-    // Google ve arama motorlarının admin paneli indekslemesini engelle
-    let metaRobots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!metaRobots) {
-      metaRobots = document.createElement("meta");
-      metaRobots.name = "robots";
-      document.head.appendChild(metaRobots);
-    }
-    metaRobots.content = "noindex, nofollow";
-  }, [checkSession]);
+  }, [isAuthenticated, setGaleriImages, setTalepler]);
 
   if (!mounted || !authChecked) {
     return (

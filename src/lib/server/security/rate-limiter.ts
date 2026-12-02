@@ -20,21 +20,32 @@ if (typeof setInterval !== "undefined") {
 }
 
 /**
- * Extract caller client IP address securely from Cloudflare / reverse-proxy headers.
+ * Extract caller client IP address from trusted reverse-proxy headers.
+ * Prioritizes platform-injected headers before client-modifiable Cloudflare/forwarded headers
+ * unless TRUST_CLOUDFLARE=true is explicitly enabled.
  */
 export function getClientIp(req?: Request | Headers | null): string {
   if (!req) return "127.0.0.1";
 
   const headers = "headers" in req ? req.headers : req;
-  const cfIp = headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
+
+  if (typeof process !== "undefined" && process.env.TRUST_CLOUDFLARE === "true") {
+    const cfIp = headers.get("cf-connecting-ip");
+    if (cfIp) return cfIp.trim();
+  }
+
+  const vercelIp = headers.get("x-vercel-forwarded-for");
+  if (vercelIp) {
+    const ips = vercelIp.split(",").map((s) => s.trim()).filter(Boolean);
+    if (ips[0]) return ips[0];
+  }
 
   const realIp = headers.get("x-real-ip");
   if (realIp) return realIp.trim();
 
   const forwardedFor = headers.get("x-forwarded-for");
   if (forwardedFor) {
-    const ips = forwardedFor.split(",").map((s) => s.trim());
+    const ips = forwardedFor.split(",").map((s) => s.trim()).filter(Boolean);
     if (ips[0]) return ips[0];
   }
 
@@ -52,7 +63,7 @@ export function checkRateLimit(
   key: string,
   maxAttempts = 5,
   windowMs = 15 * 60 * 1000,
-  blockDurationMs = 15 * 60 * 1000,
+  _blockDurationMs = 15 * 60 * 1000,
 ): { allowed: boolean; remaining: number; retryAfterSec: number } {
   const now = Date.now();
   const record = rateLimitStore.get(key);

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { migratedBlogPosts, type BlogPostItem } from "@/data/posts";
+import { adminAuthMiddleware } from "./security/auth";
 
 let blogMemoryCache: BlogPostItem[] | null = null;
 
@@ -80,7 +81,17 @@ export const getBlogPostsServerFn = createServerFn({ method: "GET" })
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`;
 
-      // Ensure all migrated posts are seeded if missing
+      const existingRows = await sql`
+        SELECT * FROM blog_posts ORDER BY id DESC
+      `;
+
+      if (existingRows && existingRows.length > 0) {
+        const posts = existingRows.map(rowToPost);
+        blogMemoryCache = posts;
+        return includeDrafts ? posts : posts.filter((p) => p.status !== "draft");
+      }
+
+      // Seed initial migrated posts only when the table is empty
       for (const p of [...migratedBlogPosts].reverse()) {
         try {
           await sql`INSERT INTO blog_posts (
@@ -164,17 +175,18 @@ export const getBlogPostBySlugServerFn = createServerFn({ method: "POST" })
     return post;
   });
 
-// Save (create or update) blog post - PROTECTED WITH ADMIN AUTH
+// Save (create or update) blog post - PROTECTED WITH ADMIN AUTH + CSRF
 export const saveBlogPostServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
   .validator((d: { post: unknown }) => BlogPostSchema.parse(d.post))
   .handler(
     async ({
       data: postData,
+      context,
     }): Promise<{ success: boolean; post: BlogPostItem; posts: BlogPostItem[] }> => {
+      const { adminUser } = context;
       const { getServerRequest } = await import("./security/cookies");
       const req = getServerRequest();
-      const { requireAdmin } = await import("./security/auth");
-      const { user: adminUser } = await requireAdmin(req);
       const { sanitizeText, sanitizeBlogHtml } = await import("./security/sanitize");
       const { logAuditEvent } = await import("./security/audit");
       const { syncSitemapFile } = await import("./sitemap");
@@ -256,18 +268,19 @@ export const saveBlogPostServerFn = createServerFn({ method: "POST" })
     },
   );
 
-// Delete blog post - PROTECTED WITH ADMIN AUTH
+// Delete blog post - PROTECTED WITH ADMIN AUTH + CSRF
 export const deleteBlogPostServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
   .validator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(160) }).parse(d))
   .handler(
     async ({
       data,
+      context,
     }): Promise<{ success: boolean; posts: BlogPostItem[] }> => {
       const { slug } = data;
+      const { adminUser } = context;
       const { getServerRequest } = await import("./security/cookies");
       const req = getServerRequest();
-      const { requireAdmin } = await import("./security/auth");
-      const { user: adminUser } = await requireAdmin(req);
       const { logAuditEvent } = await import("./security/audit");
       const { syncSitemapFile } = await import("./sitemap");
 
@@ -297,20 +310,21 @@ export const deleteBlogPostServerFn = createServerFn({ method: "POST" })
     },
   );
 
-// Toggle blog post published/draft status - PROTECTED WITH ADMIN AUTH
+// Toggle blog post published/draft status - PROTECTED WITH ADMIN AUTH + CSRF
 export const toggleBlogPostStatusServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
   .validator((d: { slug: string; status: "published" | "draft" }) =>
     z.object({ slug: z.string().min(1), status: z.enum(["published", "draft"]) }).parse(d),
   )
   .handler(
     async ({
       data,
+      context,
     }): Promise<{ success: boolean; status: "published" | "draft"; posts: BlogPostItem[] }> => {
       const { slug, status } = data;
+      const { adminUser } = context;
       const { getServerRequest } = await import("./security/cookies");
       const req = getServerRequest();
-      const { requireAdmin } = await import("./security/auth");
-      const { user: adminUser } = await requireAdmin(req);
       const { logAuditEvent } = await import("./security/audit");
       const { syncSitemapFile } = await import("./sitemap");
 

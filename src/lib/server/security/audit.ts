@@ -1,5 +1,5 @@
-import { getSql } from "../../db";
-import { getClientIp } from "./rate-limiter";
+import { getSql } from "../../db.ts";
+import { getClientIp } from "./rate-limiter.ts";
 
 export type AuditAction =
   | "LOGIN_SUCCESS"

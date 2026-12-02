@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { GoldButton } from "@/components/ui/GoldButton";
 import { services, site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { submitTalepServerFn } from "@/lib/server/talepler";
@@ -18,25 +17,30 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
-    setLoading(true);
 
     const fd = new FormData(e.currentTarget);
-    const name = (fd.get("name") as string)?.trim();
-    const phone = (fd.get("phone") as string)?.trim();
-    const email = (fd.get("email") as string)?.trim();
+    const name = ((fd.get("name") as string) ?? "").trim();
+    const phone = ((fd.get("phone") as string) ?? "").trim();
+    const email = ((fd.get("email") as string) ?? "").trim();
     const serviceSlug = fd.get("service") as string;
 
+    if (name.length < 2 || phone.length < 8) {
+      setErrorMessage("Lütfen adınızı (en az 2 karakter) ve geçerli telefon numaranızı girin.");
+      return;
+    }
+
+    setLoading(true);
     const matchedService = services.find((s) => s.slug === serviceSlug);
 
     try {
       await submitTalepServerFn({
         data: {
-          name: name || "Müşteri",
-          phone: phone || "05XX XXX XX XX",
+          name,
+          phone,
           email: email || undefined,
           district: "Konya / Merkez",
           category: matchedService?.title || "Özel Mobilya Talebi",
-          message: `${name || "Müşteri"} web sitesi üzerinden ${matchedService?.title || "özel mobilya"} için keşif ve teklif talebinde bulundu.`,
+          message: `${name} web sitesi üzerinden ${matchedService?.title || "özel mobilya"} için keşif ve teklif talebinde bulundu.`,
         },
       });
       setSent(true);
