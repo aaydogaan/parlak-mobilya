@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
@@ -8,6 +8,7 @@ import {
   saveProjeServerFn,
   deleteProjeServerFn,
 } from "@/lib/server/projeler";
+import { uploadImageToR2ServerFn } from "@/lib/server/galeri";
 import {
   Plus,
   Search,
@@ -16,7 +17,58 @@ import {
   ExternalLink,
   X,
   AlertTriangle,
+  UploadCloud,
+  RefreshCw,
+  Image as ImageIcon,
 } from "lucide-react";
+
+function getPublicProjectUrl(slug: string): string {
+  if (typeof window !== "undefined" && window.location.hostname.startsWith("admin.")) {
+    return `https://parlakmobilyadekorasyon.com/projeler/${slug}`;
+  }
+  return `/projeler/${slug}`;
+}
+
+async function uploadProjectImageToR2(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.drawImage(bitmap, 0, 0);
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("WebP dönüştürme hatası"))),
+      "image/webp",
+      0.92,
+    );
+  });
+
+  const base64Data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve((reader.result as string).split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+
+  const cleanName = file.name
+    .replace(/\.[^/.]+$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+  const res = await uploadImageToR2ServerFn({
+    data: {
+      fileName: `proje-${cleanName || "gorsel"}-${Date.now()}.webp`,
+      base64Data,
+      contentType: "image/webp",
+      addToGallery: false,
+    },
+  });
+  if (!res.success || !res.url) {
+    throw new Error("Görsel yüklenemedi.");
+  }
+  return res.url;
+}
 
 export const Route = createFileRoute("/admin/projeler")({
   component: AdminProjelerPage,
@@ -31,10 +83,15 @@ export const Route = createFileRoute("/admin/projeler")({
 function AdminProjelerPage() {
   const { projeler, setProjeler, addProje, updateProje, deleteProje } = useAdminStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectDetail | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
+  const heroFileRef = useRef<HTMLInputElement>(null);
+  const galleryFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getProjelerServerFn()
@@ -54,11 +111,20 @@ function AdminProjelerPage() {
   const [formHeroImage, setFormHeroImage] = useState("");
   const [formGalleryImages, setFormGalleryImages] = useState<string[]>([]);
   const [galleryInput, setGalleryInput] = useState("");
+  const [specMaterial, setSpecMaterial] = useState("1. Sınıf E1 Kalite MDF Lam");
+  const [specDoor, setSpecDoor] = useState("Mat / Parlak Lake & Akrilik");
+  const [specHardware, setSpecHardware] = useState("Frenli Samet / Blum Ray Sistemleri");
+  const [specWarranty, setSpecWarranty] = useState("İşçilik ve Montaj Garantisi");
+  const [formDetailsText, setFormDetailsText] = useState("");
 
-  const filteredProjects = projeler.filter((p) =>
-    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const categories = Array.from(new Set(projeler.map((p) => p.category)));
+  const filteredProjects = projeler.filter((p) => {
+    if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
+    return (
+      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  });
 
   function openCreateModal() {
     setEditingSlug(null);
@@ -68,6 +134,11 @@ function AdminProjelerPage() {
     setFormMetaDesc("");
     setFormHeroImage("/images/mutfak-dolaplari.webp");
     setFormGalleryImages([]);
+    setSpecMaterial("1. Sınıf E1 Kalite MDF Lam");
+    setSpecDoor("Mat / Parlak Lake & Akrilik");
+    setSpecHardware("Frenli Samet / Blum Ray Sistemleri");
+    setSpecWarranty("İşçilik ve Montaj Garantisi");
+    setFormDetailsText("");
     setIsModalOpen(true);
   }
 
@@ -79,7 +150,48 @@ function AdminProjelerPage() {
     setFormMetaDesc(project.metaDesc);
     setFormHeroImage(project.heroImage);
     setFormGalleryImages(project.gallery || []);
+    setSpecMaterial(project.specs?.["Gövde Malzemesi"] || "1. Sınıf E1 Kalite MDF Lam");
+    setSpecDoor(project.specs?.["Kapak Seçeneği"] || "Mat / Parlak Lake & Akrilik");
+    setSpecHardware(project.specs?.["Mekanizma"] || "Frenli Samet / Blum Ray Sistemleri");
+    setSpecWarranty(project.specs?.["Garanti"] || "İşçilik ve Montaj Garantisi");
+    setFormDetailsText((project.paragraphs || []).join("\n\n"));
     setIsModalOpen(true);
+  }
+
+  async function handleHeroUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingHero(true);
+    try {
+      const url = await uploadProjectImageToR2(file);
+      setFormHeroImage(url);
+    } catch (err: any) {
+      alert(err?.message || "Kapak görseli yüklenemedi.");
+    } finally {
+      setUploadingHero(false);
+      if (heroFileRef.current) heroFileRef.current.value = "";
+    }
+  }
+
+  async function handleGalleryUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploadingGallery(true);
+    try {
+      const uploaded: string[] = [];
+      for (const file of Array.from(files)) {
+        if (!file.type.startsWith("image/")) continue;
+        uploaded.push(await uploadProjectImageToR2(file));
+      }
+      if (uploaded.length > 0) {
+        setFormGalleryImages((prev) => [...prev, ...uploaded]);
+      }
+    } catch (err: any) {
+      alert(err?.message || "Galeri görseli yüklenemedi.");
+    } finally {
+      setUploadingGallery(false);
+      if (galleryFileRef.current) galleryFileRef.current.value = "";
+    }
   }
 
   async function handleSaveProject(e: React.FormEvent) {
@@ -100,6 +212,18 @@ function AdminProjelerPage() {
         .replace(/^-+|-+$/g, "");
 
     const existing = editingSlug ? projeler.find((p) => p.slug === editingSlug) : undefined;
+    const parsedParagraphs = formDetailsText
+      .split(/\n{2,}/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const mergedSpecs = {
+      ...(existing?.specs ?? {}),
+      "Gövde Malzemesi": specMaterial.trim() || "1. Sınıf E1 Kalite MDF Lam",
+      "Kapak Seçeneği": specDoor.trim() || "Mat / Parlak Lake & Akrilik",
+      "Mekanizma": specHardware.trim() || "Frenli Samet / Blum Ray Sistemleri",
+      "Garanti": specWarranty.trim() || "İşçilik ve Montaj Garantisi",
+    };
+
     const projectPayload: ProjectDetail = existing
       ? {
           ...existing,
@@ -107,6 +231,8 @@ function AdminProjelerPage() {
           category: formCategory,
           metaDesc: formMetaDesc,
           heroImage: formHeroImage,
+          specs: mergedSpecs,
+          paragraphs: parsedParagraphs.length > 0 ? parsedParagraphs : existing.paragraphs,
           gallery: formGalleryImages,
         }
       : {
@@ -116,18 +242,16 @@ function AdminProjelerPage() {
           metaTitle: `${formTitle} - Parlak Mobilya ve Dekorasyon`,
           metaDesc: formMetaDesc,
           heroImage: formHeroImage || "/images/mutfak-dolaplari.webp",
-          specs: {
-            "Gövde Malzemesi": "1. Sınıf E1 Kalite MDF Lam",
-            "Kapak Seçeneği": "Mat / Parlak Lake & Akrilik",
-            "Mekanizma": "Frenli Samet / Blum Ray Sistemleri",
-            "Garanti": "İşçilik ve Montaj Garantisi",
-          },
+          specs: mergedSpecs,
           headings: ["Özel Tasarım & Mimari İmalat", "Kullanılan Malzeme Kalitesi", "Montaj Süreci"],
-          paragraphs: [
-            formMetaDesc,
-            "Konya atölyemizde Ahmet Usta gözetiminde üretilen bu projede milimetrik hassasiyet ve birinci sınıf işçilik uygulanmıştır.",
-            "Müşterimizin mekan ölçülerine ve kullanım alışkanlıklarına göre özel olarak planlanıp teslim edilmiştir.",
-          ],
+          paragraphs:
+            parsedParagraphs.length > 0
+              ? parsedParagraphs
+              : [
+                  formMetaDesc,
+                  "Konya atölyemizde Ahmet Usta gözetiminde üretilen bu projede milimetrik hassasiyet ve birinci sınıf işçilik uygulanmıştır.",
+                  "Müşterimizin mekan ölçülerine ve kullanım alışkanlıklarına göre özel olarak planlanıp teslim edilmiştir.",
+                ],
           faqs: [
             {
               question: "Keşif ve ölçülendirme ücretli mi?",
@@ -176,78 +300,108 @@ function AdminProjelerPage() {
         </button>
       }
     >
-      {/* Search Bar */}
-      <div className="bg-white rounded-[20px] p-4 border border-black/5 shadow-sm mb-6 flex items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-black/40" />
+      {/* Search & Category Filter Bar */}
+      <div className="bg-white rounded-xl p-3.5 border border-zinc-200 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("all")}
+            className={`px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
+              categoryFilter === "all"
+                ? "bg-zinc-900 text-white"
+                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+            }`}
+          >
+            Tümü ({projeler.length})
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
+                categoryFilter === cat
+                  ? "bg-zinc-900 text-white"
+                  : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full lg:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Proje adı veya kategori ara..."
-            className="w-full rounded-full bg-[#f7f6f1] border border-black/5 py-2 pl-10 pr-4 text-[13.5px] text-ink placeholder-black/40 focus:bg-white focus:outline-none"
+            className="w-full rounded-lg bg-zinc-50 border border-zinc-200 py-1.5 pl-9 pr-3 text-[13px] focus:bg-white focus:border-zinc-400 focus:outline-none"
           />
         </div>
-        <span className="text-[13px] text-black/50 font-medium">
-          Toplam {filteredProjects.length} Proje
-        </span>
       </div>
 
       {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredProjects.map((p) => (
           <div
             key={p.slug}
-            className="group rounded-[22px] bg-white border border-black/5 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+            className="group rounded-xl bg-white border border-zinc-200 overflow-hidden hover:border-zinc-400 transition flex flex-col justify-between"
           >
             <div>
               {/* Hero Image */}
-              <div className="relative aspect-[16/10] rounded-[16px] overflow-hidden bg-black mb-4">
+              <div className="relative aspect-[16/10] bg-zinc-100 overflow-hidden border-b border-zinc-200">
                 <img
                   src={p.heroImage}
                   alt={p.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <span className="absolute top-3 left-3 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-black">
+                <span className="absolute top-2.5 left-2.5 rounded-md bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-900 border border-zinc-200">
                   {p.category}
+                </span>
+                <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 px-2 py-0.5 text-[10.5px] font-medium text-white inline-flex items-center gap-1">
+                  <ImageIcon className="size-3" />
+                  <span>{p.gallery?.length || 1}</span>
                 </span>
               </div>
 
-              {/* Title & Excerpt */}
-              <h3 className="font-display font-semibold text-[17px] text-[#09090b] leading-snug">
-                {p.title}
-              </h3>
-              <p className="mt-1.5 text-[13px] text-black/60 line-clamp-2 leading-relaxed">
-                {p.metaDesc}
-              </p>
+              <div className="p-4">
+                <h3 className="font-display font-semibold text-[16px] text-zinc-900 leading-snug">
+                  {p.title}
+                </h3>
+                <p className="mt-1.5 text-[12.5px] text-zinc-500 line-clamp-2 leading-relaxed">
+                  {p.metaDesc}
+                </p>
+              </div>
             </div>
 
             {/* Actions */}
-            <div className="mt-5 pt-4 border-t border-black/5 flex items-center justify-between">
+            <div className="px-4 py-3 border-t border-zinc-100 bg-zinc-50/50 flex items-center justify-between">
               <a
-                href={`/projeler/${p.slug}`}
+                href={getPublicProjectUrl(p.slug)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[13px] font-medium text-black/60 hover:text-black transition inline-flex items-center gap-1"
+                className="text-[12.5px] font-medium text-zinc-600 hover:text-zinc-900 transition inline-flex items-center gap-1"
               >
                 <span>Sitede Gör</span>
                 <ExternalLink className="size-3.5" />
               </a>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   onClick={() => openEditModal(p)}
-                  className="p-2 text-black/70 hover:text-black hover:bg-black/5 rounded-lg transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 text-[12px] font-medium cursor-pointer"
                   title="Düzenle"
                 >
-                  <Edit3 className="size-4" />
+                  <Edit3 className="size-3.5" />
+                  <span>Düzenle</span>
                 </button>
                 <button
                   onClick={() => setDeleteTarget(p)}
-                  className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                  className="p-1.5 rounded-md border border-zinc-200 bg-white text-red-600 hover:bg-red-50 transition cursor-pointer"
                   title="Sil"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-3.5" />
                 </button>
               </div>
             </div>
@@ -257,44 +411,43 @@ function AdminProjelerPage() {
 
       {/* Create / Edit Project Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl rounded-[24px] bg-white p-6 sm:p-8 shadow-2xl border border-black/10 my-8">
-            <div className="flex items-center justify-between pb-4 border-b border-black/10">
-              <h3 className="font-display font-bold text-[20px] text-[#09090b]">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="relative w-full max-w-2xl rounded-xl bg-white p-5 sm:p-6 shadow-2xl border border-zinc-200 my-2 sm:my-8">
+            <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200">
+              <h3 className="font-display font-bold text-[18px] text-zinc-900">
                 {editingSlug ? "Projeyi Düzenle" : "Yeni Proje Ekle"}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 text-black/40 hover:text-black rounded-lg cursor-pointer"
+                className="p-1.5 text-zinc-400 hover:text-zinc-900 rounded-lg cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveProject} className="mt-6 space-y-4 text-[14px]">
-              <div>
-                <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                  Proje Başlığı
-                </label>
-                <input
-                  type="text"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="Örn: Konya Özel Ölçü Ada Mutfak Dolabı"
-                  required
-                  className="w-full rounded-[14px] border border-black/15 px-4 py-2.5 text-[14px] text-ink focus:outline-none focus:border-black"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={handleSaveProject} className="mt-4 space-y-4 text-[13.5px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                    Kategori
+                  <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                    Proje Başlığı *
+                  </label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="Örn: Konya Özel Ölçü Ada Mutfak"
+                    required
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[13.5px] focus:outline-none focus:border-zinc-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                    Kategori *
                   </label>
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full rounded-[14px] border border-black/15 px-4 py-2.5 text-[14px] text-ink focus:outline-none cursor-pointer"
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[13.5px] bg-white cursor-pointer"
                   >
                     <option value="Mutfak Dolapları">Mutfak Dolapları</option>
                     <option value="Yatak Odası & Gardırop">Gardırop Modelleri</option>
@@ -304,48 +457,151 @@ function AdminProjelerPage() {
                     <option value="Anahtar Teslim Yenileme">Komple Ev Yenileme</option>
                   </select>
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                    Kapak Görseli URL
-                  </label>
+              {/* Cover Image with Direct Upload + URL */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[12px] font-semibold text-zinc-700">Kapak Görseli *</label>
+                  <input
+                    ref={heroFileRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleHeroUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingHero}
+                    onClick={() => heroFileRef.current?.click()}
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-zinc-800 hover:underline cursor-pointer"
+                  >
+                    {uploadingHero ? (
+                      <RefreshCw className="size-3 animate-spin" />
+                    ) : (
+                      <UploadCloud className="size-3.5" />
+                    )}
+                    <span>{uploadingHero ? "Yükleniyor..." : "Bilgisayardan Yükle"}</span>
+                  </button>
+                </div>
+                <div className="flex items-center gap-3">
+                  {formHeroImage && (
+                    <img
+                      src={formHeroImage}
+                      alt="Kapak"
+                      className="size-11 rounded-lg object-cover border border-zinc-200 shrink-0"
+                    />
+                  )}
                   <input
                     type="text"
                     value={formHeroImage}
                     onChange={(e) => setFormHeroImage(e.target.value)}
                     placeholder="/images/mutfak-dolaplari.webp"
                     required
-                    className="w-full rounded-[14px] border border-black/15 px-4 py-2.5 text-[14px] text-ink focus:outline-none focus:border-black"
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[12.5px] font-mono focus:outline-none focus:border-zinc-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                  Proje Açıklaması & Özeti
+                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                  Kısa Açıklama &amp; SEO Özeti *
                 </label>
                 <textarea
                   value={formMetaDesc}
                   onChange={(e) => setFormMetaDesc(e.target.value)}
-                  placeholder="Projenin detayları, kullanılan malzemeler, mekan özellikleri..."
-                  rows={3}
+                  placeholder="Proje özet açıklaması..."
+                  rows={2}
                   required
-                  className="w-full rounded-[14px] border border-black/15 px-4 py-2.5 text-[14px] text-ink focus:outline-none focus:border-black"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[13px] focus:outline-none focus:border-zinc-900"
                 />
               </div>
 
-              {/* Gallery Photos URL Adder */}
+              {/* Technical Specs */}
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 space-y-2.5">
+                <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
+                  Teknik Özellikler
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12.5px]">
+                  <input
+                    type="text"
+                    value={specMaterial}
+                    onChange={(e) => setSpecMaterial(e.target.value)}
+                    placeholder="Gövde Malzemesi"
+                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5"
+                  />
+                  <input
+                    type="text"
+                    value={specDoor}
+                    onChange={(e) => setSpecDoor(e.target.value)}
+                    placeholder="Kapak Seçeneği"
+                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5"
+                  />
+                  <input
+                    type="text"
+                    value={specHardware}
+                    onChange={(e) => setSpecHardware(e.target.value)}
+                    placeholder="Mekanizma / Ray"
+                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5"
+                  />
+                  <input
+                    type="text"
+                    value={specWarranty}
+                    onChange={(e) => setSpecWarranty(e.target.value)}
+                    placeholder="Garanti"
+                    className="rounded-md border border-zinc-300 bg-white px-2.5 py-1.5"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                  Galeri Fotoğrafları ({formGalleryImages.length} adet)
+                <label className="block text-[12px] font-semibold text-zinc-700 mb-1">
+                  Proje Detay Metni (Paragraflar arasında boş satır bırakın)
                 </label>
+                <textarea
+                  value={formDetailsText}
+                  onChange={(e) => setFormDetailsText(e.target.value)}
+                  placeholder="Kullanılan malzemeler, ölçü ve montaj detayları..."
+                  rows={3}
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[13px] focus:outline-none focus:border-zinc-900"
+                />
+              </div>
+
+              {/* Gallery Photos Upload + URL Adder */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[12px] font-semibold text-zinc-700">
+                    Proje Galeri Fotoğrafları ({formGalleryImages.length} adet)
+                  </label>
+                  <input
+                    ref={galleryFileRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleGalleryUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingGallery}
+                    onClick={() => galleryFileRef.current?.click()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-900 text-white text-[11.5px] font-semibold cursor-pointer"
+                  >
+                    {uploadingGallery ? (
+                      <RefreshCw className="size-3 animate-spin" />
+                    ) : (
+                      <UploadCloud className="size-3.5" />
+                    )}
+                    <span>{uploadingGallery ? "Yükleniyor..." : "Bilgisayardan Çoklu Yükle"}</span>
+                  </button>
+                </div>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={galleryInput}
                     onChange={(e) => setGalleryInput(e.target.value)}
-                    placeholder="Görsel yolu veya URL yapıştırın..."
-                    className="flex-1 rounded-[14px] border border-black/15 px-4 py-2 text-[13.5px] text-ink focus:outline-none focus:border-black"
+                    placeholder="veya görsel URL yapıştırın..."
+                    className="flex-1 rounded-lg border border-zinc-300 px-3 py-1.5 text-[12.5px] font-mono focus:outline-none focus:border-zinc-900"
                   />
                   <button
                     type="button"
@@ -355,16 +611,16 @@ function AdminProjelerPage() {
                         setGalleryInput("");
                       }
                     }}
-                    className="rounded-full bg-black/10 px-4 py-2 text-[13px] font-medium text-ink hover:bg-black/20 cursor-pointer"
+                    className="rounded-lg border border-zinc-300 bg-zinc-100 px-3.5 py-1.5 text-[12.5px] font-medium text-zinc-800 hover:bg-zinc-200 cursor-pointer"
                   >
                     Ekle
                   </button>
                 </div>
 
                 {formGalleryImages.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-black/5 rounded-xl bg-[#faf9f5]">
+                  <div className="mt-2.5 flex flex-wrap gap-2 max-h-28 overflow-y-auto p-2 border border-zinc-200 rounded-lg bg-zinc-50">
                     {formGalleryImages.map((img, i) => (
-                      <div key={i} className="relative group size-14 rounded-lg overflow-hidden border border-black/10">
+                      <div key={i} className="relative group size-14 rounded-md overflow-hidden border border-zinc-200">
                         <img src={img} alt="Galeri" className="w-full h-full object-cover" />
                         <button
                           type="button"
@@ -380,19 +636,20 @@ function AdminProjelerPage() {
               </div>
 
               {/* Submit Buttons */}
-              <div className="mt-6 pt-4 border-t border-black/10 flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-zinc-200 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-full px-5 py-2.5 text-[14px] font-medium text-black/60 hover:bg-black/5 transition cursor-pointer"
+                  className="rounded-lg border border-zinc-300 px-4 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-black px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-zinc-800 transition shadow-sm cursor-pointer"
+                  disabled={isSaving}
+                  className="rounded-lg bg-zinc-900 px-5 py-2 text-[13px] font-semibold text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
                 >
-                  {editingSlug ? "Değişiklikleri Kaydet" : "Projeyi Yayınla"}
+                  {isSaving ? "Kaydediliyor..." : editingSlug ? "Değişiklikleri Kaydet" : "Projeyi Yayınla"}
                 </button>
               </div>
             </form>

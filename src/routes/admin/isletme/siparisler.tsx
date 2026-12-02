@@ -783,83 +783,93 @@ function BizSiparislerPage() {
                 </label>
               )}
 
-              {confirmEditUpdate && editing && (() => {
-                const linked = bundle.receivables.find((r) => r.orderId === editing.id);
-                const paid = linked ? linked.paidAmount : editing.depositAmount;
-                const newTotal = Number(totalAmount || 0);
-                const newRemaining = Math.max(0, newTotal - paid);
-                return (
-                  <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[13px] space-y-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <AlertTriangle className="size-5 text-amber-700 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-bold text-amber-950">
-                          Bu siparişi güncellemek istediğinizden emin misiniz?
-                        </p>
-                        <p className="text-amber-900 mt-1 leading-relaxed">
-                          Onayladığınızda bu siparişe bağlı <strong>Alacaklar</strong> ve{" "}
-                          <strong>Müşteri Cari Ekstresi</strong> kayıtları da aşağıdaki yeni değerlere göre otomatik güncellenecektir:
-                        </p>
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-white border border-amber-200 p-3 grid grid-cols-3 gap-2 text-center text-[12px]">
-                      <div>
-                        <span className="text-zinc-500 block">Satış Tutarı</span>
-                        <span className="line-through text-zinc-400 mr-1">{formatTL(editing.totalAmount)}</span>
-                        <strong className="text-zinc-900">{formatTL(newTotal)}</strong>
-                      </div>
-                      <div>
-                        <span className="text-zinc-500 block">Tahsil Edilen</span>
-                        <strong className="text-emerald-700">{formatTL(paid)}</strong>
-                      </div>
-                      <div>
-                        <span className="text-zinc-500 block">Yeni Kalan</span>
-                        <strong className="text-amber-700">{formatTL(newRemaining)}</strong>
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmEditUpdate(false)}
-                        className="px-3.5 py-1.5 rounded-full border border-amber-300 bg-white text-[12.5px] font-medium text-amber-950 cursor-pointer"
-                      >
-                        Geri Dön
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={executeSave}
-                        className="px-4 py-1.5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-[12.5px] font-semibold cursor-pointer"
-                      >
-                        {saving ? "Güncelleniyor..." : "Evet, Tüm Kayıtları Güncelle"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {!confirmEditUpdate && (
-                <div className="pt-2 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(false)}
-                    className="px-4 py-2 rounded-full border border-black/15 text-[13.5px] cursor-pointer"
-                  >
-                    İptal
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-6 py-2 rounded-full bg-black text-white text-[13.5px] font-semibold cursor-pointer"
-                  >
-                    {saving ? "Kaydediliyor..." : "Kaydet"}
-                  </button>
-                </div>
-              )}
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-zinc-300 text-[13.5px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                >
+                  İptal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-5 py-2 rounded-lg bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 cursor-pointer"
+                >
+                  {saving ? "Kaydediliyor..." : "Kaydet"}
+                </button>
+              </div>
             </form>
           </div>
         </div>
       )}
+
+      {confirmEditUpdate && editing && (() => {
+        const linked = bundle.receivables.find((r) => r.orderId === editing.id);
+        const paid = linked ? linked.paidAmount : editing.depositAmount;
+        const newTotal = Number(totalAmount || 0);
+        const newRemaining = Math.max(0, newTotal - paid);
+        return (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+            <div className="w-full max-w-md rounded-xl bg-white shadow-2xl border border-zinc-200 overflow-hidden">
+              <div className="px-5 py-4 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between">
+                <h4 className="font-display font-semibold text-[16px] text-zinc-900">
+                  Sipariş Güncelleme Onayı
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setConfirmEditUpdate(false)}
+                  className="p-1 text-zinc-400 hover:text-zinc-800 cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+              <div className="p-5 space-y-4 text-[13.5px]">
+                <p className="text-zinc-600 leading-relaxed">
+                  Bu siparişi güncellediğinizde bağlı <strong className="text-zinc-900">Alacaklar</strong> ve{" "}
+                  <strong className="text-zinc-900">Müşteri Cari Ekstresi</strong> kayıtları da aşağıdaki şekilde güncellenecektir:
+                </p>
+
+                <div className="rounded-lg border border-zinc-200 divide-y divide-zinc-200 text-[13px]">
+                  <div className="px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-zinc-500">Satış Tutarı</span>
+                    <span>
+                      <span className="line-through text-zinc-400 mr-2">{formatTL(editing.totalAmount)}</span>
+                      <strong className="text-zinc-900">{formatTL(newTotal)}</strong>
+                    </span>
+                  </div>
+                  <div className="px-3.5 py-2.5 flex items-center justify-between">
+                    <span className="text-zinc-500">Tahsil Edilmiş</span>
+                    <strong className="text-emerald-700">{formatTL(paid)}</strong>
+                  </div>
+                  <div className="px-3.5 py-2.5 flex items-center justify-between bg-zinc-50">
+                    <span className="font-medium text-zinc-700">Yeni Kalan Bakiye</span>
+                    <strong className="text-zinc-900">{formatTL(newRemaining)}</strong>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmEditUpdate(false)}
+                    className="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={executeSave}
+                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[13px] font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {saving ? "Güncelleniyor..." : "Onayla ve Güncelle"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </AdminLayout>
   );
 }

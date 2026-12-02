@@ -72,6 +72,42 @@ const CustomImageExtension = ImageExtension.extend({
   },
 });
 
+function cleanPastedHtml(html: string): string {
+  if (typeof DOMParser === "undefined") return html;
+  try {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const allowedAttrs = new Set(["href", "target", "rel", "src", "alt", "colspan", "rowspan"]);
+
+    // Convert <h1> to <h2> to match editorial heading hierarchy
+    doc.querySelectorAll("h1").forEach((h1) => {
+      const h2 = doc.createElement("h2");
+      while (h1.firstChild) h2.appendChild(h1.firstChild);
+      h1.replaceWith(h2);
+    });
+
+    // Unwrap <p> inside <li> so ChatGPT lists paste cleanly
+    doc.querySelectorAll("li > p").forEach((p) => {
+      const parent = p.parentElement;
+      if (!parent) return;
+      while (p.firstChild) parent.insertBefore(p.firstChild, p);
+      p.remove();
+    });
+
+    // Strip inline styles, classes, and ChatGPT data-* attributes
+    doc.body.querySelectorAll("*").forEach((el) => {
+      for (const attr of Array.from(el.attributes)) {
+        if (!allowedAttrs.has(attr.name.toLowerCase())) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    });
+
+    return doc.body.innerHTML;
+  } catch {
+    return html;
+  }
+}
+
 export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
   const [isHtmlMode, setIsHtmlMode] = useState(false);
   const [rawHtml, setRawHtml] = useState(content);
@@ -131,7 +167,28 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
     editorProps: {
       attributes: {
         class:
-          "blog-content tiptap max-w-none focus:outline-none min-h-[350px] p-4 text-ink leading-relaxed",
+          "blog-content tiptap max-w-none focus:outline-none min-h-[420px] p-4 text-ink leading-relaxed",
+      },
+      transformPastedHTML: (html) => cleanPastedHtml(html),
+      handleKeyDown: (_view, event) => {
+        if (event.key === "Enter" && !event.shiftKey && editor) {
+          if (editor.isActive("heading")) {
+            const { $from } = editor.state.selection;
+            const atEnd = $from.parentOffset === $from.parent.content.size;
+            const isEmpty = $from.parent.content.size === 0;
+            if (isEmpty) {
+              event.preventDefault();
+              editor.chain().focus().setParagraph().run();
+              return true;
+            }
+            if (atEnd) {
+              event.preventDefault();
+              editor.chain().focus().splitBlock().setParagraph().run();
+              return true;
+            }
+          }
+        }
+        return false;
       },
     },
   });
@@ -285,7 +342,7 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
   const isTableActive = editor.isActive("table");
 
   return (
-    <div className="rounded-[24px] border border-black/10 bg-white shadow-xs relative">
+    <div className="rounded-xl border border-zinc-200 bg-white relative">
       {/* Hidden image input for inserting into article */}
       <input
         type="file"
@@ -295,62 +352,75 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
         className="hidden"
       />
 
-      {/* Formatting Toolbar - Sticky at top so user never has to scroll up to format text */}
-      <div className="sticky top-[53px] md:top-0 z-30 flex flex-wrap items-center gap-1.5 p-2.5 sm:p-3 bg-[#f8f7f4] border-b border-black/10 rounded-t-[23px] shadow-sm select-none">
-        {/* Headings */}
+      {/* Formatting Toolbar */}
+      <div className="sticky top-[53px] lg:top-0 z-30 flex flex-wrap items-center gap-1 p-2.5 bg-zinc-50 border-b border-zinc-200 rounded-t-xl select-none">
+        {/* Paragraph & Headings */}
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().setParagraph().run()}
+          className={`px-2.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition cursor-pointer ${
+            editor.isActive("paragraph") && !editor.isActive("heading")
+              ? "bg-zinc-900 text-white"
+              : "text-zinc-700 hover:bg-zinc-200/70"
+          }`}
+          title="Normal Paragraf"
+        >
+          Paragraf
+        </button>
+
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`px-2.5 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1 transition ${
+          className={`px-2 py-1.5 rounded-lg text-[12.5px] font-semibold flex items-center gap-1 transition cursor-pointer ${
             editor.isActive("heading", { level: 2 })
-              ? "bg-black text-white"
-              : "text-black/70 hover:bg-black/5"
+              ? "bg-zinc-900 text-white"
+              : "text-zinc-700 hover:bg-zinc-200/70"
           }`}
           title="Başlık 2 (H2)"
         >
-          <Heading2 className="size-4" />
+          <Heading2 className="size-3.5" />
           <span>H2</span>
         </button>
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={`px-2.5 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1 transition ${
+          className={`px-2 py-1.5 rounded-lg text-[12.5px] font-semibold flex items-center gap-1 transition cursor-pointer ${
             editor.isActive("heading", { level: 3 })
-              ? "bg-black text-white"
-              : "text-black/70 hover:bg-black/5"
+              ? "bg-zinc-900 text-white"
+              : "text-zinc-700 hover:bg-zinc-200/70"
           }`}
           title="Başlık 3 (H3)"
         >
-          <Heading3 className="size-4" />
+          <Heading3 className="size-3.5" />
           <span>H3</span>
         </button>
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-          className={`px-2.5 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1 transition ${
+          className={`px-2 py-1.5 rounded-lg text-[12.5px] font-semibold flex items-center gap-1 transition cursor-pointer ${
             editor.isActive("heading", { level: 4 })
-              ? "bg-black text-white"
-              : "text-black/70 hover:bg-black/5"
+              ? "bg-zinc-900 text-white"
+              : "text-zinc-700 hover:bg-zinc-200/70"
           }`}
           title="Başlık 4 (H4)"
         >
-          <Heading4 className="size-4" />
+          <Heading4 className="size-3.5" />
           <span>H4</span>
         </button>
 
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()}
-          className={`px-2.5 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1 transition ${
+          className={`px-2 py-1.5 rounded-lg text-[12.5px] font-semibold flex items-center gap-1 transition cursor-pointer ${
             editor.isActive("heading", { level: 5 })
-              ? "bg-black text-white"
-              : "text-black/70 hover:bg-black/5"
+              ? "bg-zinc-900 text-white"
+              : "text-zinc-700 hover:bg-zinc-200/70"
           }`}
           title="Başlık 5 (H5)"
         >
-          <Heading5 className="size-4" />
+          <Heading5 className="size-3.5" />
           <span>H5</span>
         </button>
 
@@ -666,7 +736,7 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
           placeholder="<p>HTML içeriği...</p>"
         />
       ) : (
-        <div className="p-5 sm:p-7 min-h-[450px] bg-white blog-content rounded-b-[23px]">
+        <div className="p-4 sm:p-6 min-h-[450px] bg-white blog-content rounded-b-xl">
           <EditorContent editor={editor} />
         </div>
       )}

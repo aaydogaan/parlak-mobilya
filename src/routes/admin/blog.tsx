@@ -111,6 +111,13 @@ function isoToTurkishDate(isoStr: string): string {
   return `${parseInt(dayNum, 10).toString().padStart(2, "0")} ${monthName} ${year}`;
 }
 
+function getPublicBlogUrl(slug: string): string {
+  if (typeof window !== "undefined" && window.location.hostname.startsWith("admin.")) {
+    return `https://parlakmobilyadekorasyon.com/blog/${slug}`;
+  }
+  return `/blog/${slug}`;
+}
+
 function generateSlug(text: string): string {
   return text
     .toLowerCase()
@@ -448,21 +455,33 @@ function AdminBlogPage() {
         subtitle="Makale başlığı, kapak görseli, zengin metin içeriği, yayın durumu ve Google arama önizlemesi."
         stickyHeader={false}
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 sm:px-5 sm:py-2.5 text-[13px] sm:text-[13.5px] font-medium text-black hover:bg-black/5 transition cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer"
             >
               <ArrowLeft className="size-4" />
               <span>Listeye Dön</span>
             </button>
 
+            {editingSlug && formStatus === "published" && (
+              <a
+                href={getPublicBlogUrl(currentSlugPreview)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 transition"
+              >
+                <ExternalLink className="size-3.5" />
+                <span>Sitede Gör</span>
+              </a>
+            )}
+
             <button
               type="button"
               onClick={handleSavePost}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-zinc-800 transition shadow-sm cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -480,136 +499,97 @@ function AdminBlogPage() {
         }
       >
         {saveSuccessMsg && (
-          <div className="mb-6 rounded-[16px] bg-emerald-500/10 border border-emerald-500/20 p-4 text-[14px] text-emerald-800 font-medium flex items-center gap-2.5 animate-in fade-in">
-            <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
+          <div className="mb-5 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-[13.5px] text-emerald-800 font-medium flex items-center gap-2">
+            <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
             <span>{saveSuccessMsg}</span>
           </div>
         )}
 
-        <form onSubmit={handleSavePost} className="max-w-5xl mx-auto space-y-7 pb-12">
-          {/* 1. Status Selection Banner */}
-          <div className="bg-white rounded-[24px] border border-black/5 shadow-xs p-5 sm:p-6">
-            <span className="text-[12px] font-semibold text-black/40 uppercase tracking-wider font-mono block mb-3">
-              YAYIN DURUMU
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <label
-                onClick={() => setFormStatus("published")}
-                className={`flex items-start gap-3.5 p-4 rounded-[18px] border cursor-pointer transition select-none ${
-                  formStatus === "published"
-                    ? "border-emerald-600/40 bg-emerald-50/50 shadow-xs"
-                    : "border-black/10 bg-white hover:bg-[#faf9f5]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="status"
-                  value="published"
-                  checked={formStatus === "published"}
-                  onChange={() => setFormStatus("published")}
-                  className="mt-1 size-4 accent-emerald-600"
-                />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-block size-2 rounded-full bg-emerald-500" />
-                    <span className="text-[14.5px] font-semibold text-[#09090b]">
-                      Yayında (Aktif)
-                    </span>
-                  </div>
-                  <p className="text-[12.5px] text-black/60 mt-1 leading-relaxed">
-                    Makale sitede anında canlıya alınır ve ziyaretçiler tarafından okunabilir.
-                  </p>
+        <form onSubmit={handleSavePost} className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start pb-12">
+          {/* LEFT: MAIN WRITING WORKSPACE */}
+          <div className="space-y-4 min-w-0">
+            <div className="bg-white rounded-xl border border-zinc-200 p-4 sm:p-5 space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider">
+                    Makale Başlığı *
+                  </label>
+                  <span className="text-[11.5px] text-zinc-400">
+                    {formTitle.length} karakter
+                  </span>
                 </div>
-              </label>
-
-              <label
-                onClick={() => setFormStatus("draft")}
-                className={`flex items-start gap-3.5 p-4 rounded-[18px] border cursor-pointer transition select-none ${
-                  formStatus === "draft"
-                    ? "border-amber-600/40 bg-amber-50/50 shadow-xs"
-                    : "border-black/10 bg-white hover:bg-[#faf9f5]"
-                }`}
-              >
                 <input
-                  type="radio"
-                  name="status"
-                  value="draft"
-                  checked={formStatus === "draft"}
-                  onChange={() => setFormStatus("draft")}
-                  className="mt-1 size-4 accent-amber-600"
+                  type="text"
+                  value={formTitle}
+                  onChange={(e) => {
+                    setFormTitle(e.target.value);
+                    if (!editingSlug) {
+                      setFormSlug(generateSlug(e.target.value));
+                    }
+                  }}
+                  placeholder="Örn: Özel Ölçü Mobilya Yaptırmadan Önce Bilmeniz Gerekenler"
+                  required
+                  className="w-full rounded-lg border border-zinc-300 px-3.5 py-2.5 text-[16px] font-semibold text-zinc-900 focus:outline-none focus:border-zinc-900 placeholder:text-zinc-400 placeholder:font-normal"
                 />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-block size-2 rounded-full bg-amber-500" />
-                    <span className="text-[14.5px] font-semibold text-[#09090b]">
-                      Pasif / Taslak
-                    </span>
-                  </div>
-                  <p className="text-[12.5px] text-black/60 mt-1 leading-relaxed">
-                    Sitede görünmez. Sadece admin panelinde saklanır ve daha sonra yayınlanabilir.
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* 2. Article Core Info */}
-          <div className="bg-white rounded-[24px] border border-black/5 shadow-xs p-6 sm:p-8 space-y-6">
-            <span className="text-[12px] font-semibold text-black/40 uppercase tracking-wider font-mono block border-b border-black/5 pb-3">
-              TEMEL BİLGİLER
-            </span>
-
-            {/* Title */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-[13.5px] font-semibold text-[#09090b]">
-                  Makale Başlığı *
-                </label>
-                <span className="text-[12px] text-black/40">
-                  {formTitle.length} karakter
-                </span>
               </div>
-              <input
-                type="text"
-                value={formTitle}
-                onChange={(e) => {
-                  setFormTitle(e.target.value);
-                  if (!editingSlug) {
-                    setFormSlug(generateSlug(e.target.value));
-                  }
-                }}
-                placeholder="Örn: Özel Ölçü Mobilya Yaptırmadan Önce Bilmeniz Gerekenler"
-                required
-                className="w-full rounded-[16px] border border-black/15 px-4 py-3 text-[16px] font-medium text-ink focus:outline-none focus:border-black transition placeholder:text-black/35"
-              />
-            </div>
 
-            {/* Custom URL Slug */}
-            <div>
-              <label className="block text-[13px] font-medium text-black/70 mb-1.5">
-                Sayfa Bağlantısı (URL Slug)
-              </label>
-              <div className="flex items-center rounded-[14px] border border-black/15 bg-[#faf9f5] px-3.5 py-2.5 text-[13.5px] text-black/70">
-                <span className="text-black/40 shrink-0">
-                  parlakmobilyadekorasyon.com/blog/
-                </span>
+              <div className="flex items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-[12.5px] text-zinc-600">
+                <span className="text-zinc-400 shrink-0">parlakmobilyadekorasyon.com/blog/</span>
                 <input
                   type="text"
                   value={formSlug}
                   onChange={(e) => setFormSlug(generateSlug(e.target.value))}
                   placeholder="makale-url-adresi"
-                  className="w-full bg-transparent font-mono text-[13px] text-ink focus:outline-none ml-1 font-medium"
+                  className="w-full bg-transparent font-mono text-[12.5px] text-zinc-900 focus:outline-none ml-1 font-medium"
                 />
               </div>
             </div>
 
-            {/* Category & Date Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {/* Category */}
+            <TipTapEditor
+              content={formContentHtml}
+              onChange={(newHtml) => setFormContentHtml(newHtml)}
+              onSave={handleSavePost}
+              isSaving={isSaving}
+            />
+          </div>
+
+          {/* RIGHT: COMPACT SETTINGS & SEO SIDEBAR */}
+          <div className="space-y-4">
+            {/* Publish Settings */}
+            <div className="bg-white rounded-xl border border-zinc-200 p-4 space-y-4">
+              <h3 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider border-b border-zinc-100 pb-2.5">
+                Yayın Ayarları
+              </h3>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFormStatus("published")}
+                  className={`px-3 py-2 rounded-lg border text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                    formStatus === "published"
+                      ? "bg-emerald-700 border-emerald-700 text-white"
+                      : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                  }`}
+                >
+                  <span className={`size-2 rounded-full ${formStatus === "published" ? "bg-white" : "bg-emerald-500"}`} />
+                  <span>Yayında</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormStatus("draft")}
+                  className={`px-3 py-2 rounded-lg border text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition ${
+                    formStatus === "draft"
+                      ? "bg-amber-600 border-amber-600 text-white"
+                      : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                  }`}
+                >
+                  <span className={`size-2 rounded-full ${formStatus === "draft" ? "bg-white" : "bg-amber-500"}`} />
+                  <span>Taslak</span>
+                </button>
+              </div>
+
               <div>
-                <label className="block text-[13.5px] font-semibold text-[#09090b] mb-2">
-                  Kategori *
-                </label>
+                <label className="block text-[12px] font-medium text-zinc-600 mb-1">Kategori *</label>
                 <select
                   value={isCustomCategory ? "__custom__" : formCategory}
                   onChange={(e) => {
@@ -620,91 +600,73 @@ function AdminBlogPage() {
                       setFormCategory(e.target.value);
                     }
                   }}
-                  className="w-full rounded-[16px] border border-black/15 px-4 py-3 text-[14px] text-ink focus:outline-none focus:border-black bg-white cursor-pointer"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-[13px] text-zinc-900 bg-white cursor-pointer"
                 >
                   {CATEGORY_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
+                    <option key={cat} value={cat}>{cat}</option>
                   ))}
                   <option value="__custom__">+ Farklı Kategori Yaz...</option>
                 </select>
-
                 {isCustomCategory && (
                   <input
                     type="text"
                     value={customCategory}
                     onChange={(e) => setCustomCategory(e.target.value)}
                     placeholder="Kategori adını yazın..."
-                    className="mt-2 w-full rounded-[14px] border border-black/15 px-3.5 py-2 text-[13.5px] text-ink focus:outline-none focus:border-black"
+                    className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-[13px]"
                   />
                 )}
               </div>
 
-              {/* Date with Interactive Calendar Picker */}
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-[13.5px] font-semibold text-[#09090b]">
-                    Yayın Tarihi *
-                  </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[12px] font-medium text-zinc-600">Yayın Tarihi *</label>
                   <button
                     type="button"
                     onClick={() => setFormDate(getTurkishTodayDate())}
-                    className="text-[12px] text-amber-800 hover:underline font-medium cursor-pointer"
+                    className="text-[11.5px] text-zinc-700 hover:underline font-medium cursor-pointer"
                   >
-                    Bugünün Tarihini Al
+                    Bugün
                   </button>
                 </div>
-
-                {/* Hidden native date input for browser calendar picker */}
                 <input
                   ref={datePickerInputRef}
                   type="date"
                   value={turkishDateToIso(formDate)}
                   onChange={(e) => {
-                    if (e.target.value) {
-                      setFormDate(isoToTurkishDate(e.target.value));
-                    }
+                    if (e.target.value) setFormDate(isoToTurkishDate(e.target.value));
                   }}
                   className="sr-only pointer-events-none"
                   tabIndex={-1}
                 />
-
-                <div
-                  onClick={handleOpenCalendar}
-                  className="relative group cursor-pointer"
-                >
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-black/40 group-hover:text-black transition" />
+                <div onClick={handleOpenCalendar} className="relative cursor-pointer">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-zinc-400" />
                   <input
                     type="text"
                     readOnly
                     value={formDate}
                     onClick={handleOpenCalendar}
-                    placeholder="Tarih seçmek için tıklayın..."
-                    className="w-full rounded-[16px] border border-black/15 pl-10 pr-24 py-3 text-[14px] text-ink focus:outline-none group-hover:border-black/50 transition cursor-pointer bg-white font-medium select-none"
+                    className="w-full rounded-lg border border-zinc-300 pl-8 pr-3 py-2 text-[13px] text-zinc-900 bg-white cursor-pointer"
                   />
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenCalendar();
-                    }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 text-[11.5px] font-semibold text-zinc-800 transition cursor-pointer flex items-center gap-1 shadow-2xs"
-                  >
-                    <Calendar className="size-3" />
-                    <span>Takvim</span>
-                  </button>
                 </div>
               </div>
             </div>
 
-            {/* Cover Image Upload (Direct PC Upload with WebP + R2) */}
-            <div>
-              <label className="block text-[13.5px] font-semibold text-[#09090b] mb-2">
-                Kapak Görseli *
-              </label>
+            {/* Cover Image */}
+            <div className="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+                <h3 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider">
+                  Kapak Görseli *
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowManualUrlInput(!showManualUrlInput)}
+                  className="text-[11.5px] text-zinc-500 hover:text-zinc-900 hover:underline cursor-pointer"
+                >
+                  {showManualUrlInput ? "URL Kapat" : "URL Gir"}
+                </button>
+              </div>
 
-              {/* Hidden File Input */}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -713,275 +675,130 @@ function AdminBlogPage() {
                 className="hidden"
               />
 
-              {/* If Image is Uploaded / Selected */}
               {formImage ? (
-                <div className="rounded-[20px] border border-black/10 bg-[#faf9f5] p-4 flex flex-col sm:flex-row items-center gap-4">
-                  <div className="relative w-full sm:w-44 aspect-[16/9] rounded-[14px] overflow-hidden bg-black/5 border border-black/10 shrink-0">
-                    <img
-                      src={formImage}
-                      alt="Kapak Görseli"
-                      className="w-full h-full object-cover"
-                    />
+                <div className="space-y-2.5">
+                  <div className="aspect-[16/9] rounded-lg overflow-hidden bg-zinc-100 border border-zinc-200">
+                    <img src={formImage} alt="Kapak Görseli" className="w-full h-full object-cover" />
                   </div>
-
-                  <div className="min-w-0 flex-1 space-y-1.5 w-full">
-                    <span className="text-[12px] font-semibold text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
-                      <CheckCircle2 className="size-3" /> Yüklendi (Cloudflare R2 / WebP)
-                    </span>
-                    <p className="font-mono text-[11.5px] text-black/60 truncate block">
-                      {formImage}
-                    </p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isUploadingCover}
-                        className="rounded-full bg-black text-white px-3.5 py-1.5 text-[12px] font-semibold hover:bg-zinc-800 transition cursor-pointer"
-                      >
-                        Görseli Değiştir
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFormImage("")}
-                        className="rounded-full border border-black/15 bg-white text-red-600 px-3 py-1.5 text-[12px] font-medium hover:bg-red-50 transition cursor-pointer"
-                      >
-                        Kaldır
-                      </button>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploadingCover}
+                      className="flex-1 rounded-lg bg-zinc-900 text-white py-1.5 text-[12px] font-medium hover:bg-zinc-800 cursor-pointer"
+                    >
+                      Değiştir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormImage("")}
+                      className="rounded-lg border border-zinc-300 text-red-600 px-3 py-1.5 text-[12px] font-medium hover:bg-red-50 cursor-pointer"
+                    >
+                      Kaldır
+                    </button>
                   </div>
                 </div>
               ) : (
-                /* Drag & Drop Upload Zone */
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-[20px] p-8 text-center cursor-pointer transition select-none ${
-                    isUploadingCover
-                      ? "border-black/20 bg-black/5"
-                      : "border-black/15 bg-[#faf9f5] hover:border-black/40 hover:bg-white"
-                  }`}
+                  className="border-2 border-dashed border-zinc-300 rounded-lg p-5 text-center cursor-pointer hover:border-zinc-500 hover:bg-zinc-50 transition"
                 >
                   {isUploadingCover ? (
-                    <div className="flex flex-col items-center justify-center gap-2 py-3">
-                      <RefreshCw className="size-8 text-black/50 animate-spin" />
-                      <span className="text-[14px] font-semibold text-black">
-                        Görsel WebP formatına dönüştürülüp yükleniyor...
-                      </span>
-                      <span className="text-[12px] text-black/40">Lütfen bekleyin</span>
+                    <div className="flex flex-col items-center gap-1.5 py-2">
+                      <RefreshCw className="size-5 text-zinc-500 animate-spin" />
+                      <span className="text-[12.5px] font-medium text-zinc-700">Yükleniyor...</span>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center gap-2 py-2">
-                      <div className="size-12 rounded-full bg-black/5 flex items-center justify-center text-black/70 mb-1">
-                        <UploadCloud className="size-6" />
-                      </div>
-                      <span className="text-[14.5px] font-semibold text-[#09090b]">
-                        Bilgisayardan Kapak Görseli Seç
-                      </span>
-                      <p className="text-[12.5px] text-black/50 max-w-sm">
-                        JPG, PNG veya WEBP görseller otomatik olarak kayıpsız WebP formatına dönüştürülüp Cloudflare R2'ye yüklenir.
-                      </p>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <UploadCloud className="size-6 text-zinc-400" />
+                      <span className="text-[12.5px] font-semibold text-zinc-800">Bilgisayardan Yükle</span>
+                      <span className="text-[11px] text-zinc-500">JPG, PNG, WebP (Otomatik WebP)</span>
                     </div>
                   )}
                 </div>
               )}
 
               {coverUploadError && (
-                <p className="text-[12.5px] text-red-600 mt-2 flex items-center gap-1.5">
+                <p className="text-[12px] text-red-600 flex items-center gap-1">
                   <AlertCircle className="size-3.5" />
                   {coverUploadError}
                 </p>
               )}
 
-              {/* Toggle manual URL input */}
-              <div className="mt-2 text-right">
-                <button
-                  type="button"
-                  onClick={() => setShowManualUrlInput(!showManualUrlInput)}
-                  className="text-[12px] text-black/50 hover:text-black hover:underline cursor-pointer"
-                >
-                  {showManualUrlInput ? "URL Girişini Kapat" : "veya Manuel Görsel URL'si Gir"}
-                </button>
-              </div>
-
               {showManualUrlInput && (
-                <div className="mt-2">
-                  <input
-                    type="text"
-                    value={formImage}
-                    onChange={(e) => setFormImage(e.target.value)}
-                    placeholder="https://... veya /images/..."
-                    className="w-full rounded-[14px] border border-black/15 px-3.5 py-2 text-[13px] text-ink focus:outline-none focus:border-black font-mono"
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={formImage}
+                  onChange={(e) => setFormImage(e.target.value)}
+                  placeholder="https://... veya /images/..."
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-[12px] font-mono"
+                />
               )}
             </div>
 
-            {/* Meta Description */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-[13.5px] font-semibold text-[#09090b]">
-                  Kısa Özet & SEO Açıklaması (Meta Description) *
-                </label>
-                <span
-                  className={`text-[12px] font-medium ${
-                    descCharCount > 160 ? "text-amber-600" : "text-black/40"
-                  }`}
-                >
-                  {descCharCount} / 160 karakter
+            {/* SEO & SERP Preview */}
+            <div className="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
+                <h3 className="text-[12px] font-semibold text-zinc-500 uppercase tracking-wider">
+                  SEO &amp; Google Önizleme
+                </h3>
+                <span className={`text-[11px] font-medium ${descCharCount > 160 ? "text-amber-600" : "text-zinc-400"}`}>
+                  {descCharCount}/160
                 </span>
               </div>
+
               <textarea
                 value={formMetaDesc}
                 onChange={(e) => setFormMetaDesc(e.target.value)}
-                placeholder="Google aramalarında ve blog kartlarında görünecek 120-160 karakter arası özet metin..."
+                placeholder="Google aramalarında görünecek kısa özet (120-160 karakter)..."
                 rows={3}
                 required
-                className="w-full rounded-[16px] border border-black/15 p-3.5 text-[14px] text-ink focus:outline-none focus:border-black"
+                className="w-full rounded-lg border border-zinc-300 p-2.5 text-[12.5px] text-zinc-900 focus:outline-none focus:border-zinc-900"
               />
-            </div>
-          </div>
 
-          {/* 3. Google SERP Snippet Preview (Arama Sonucu Nasıl Görünecek?) */}
-          <div className="bg-white rounded-[24px] border border-black/5 shadow-xs p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Globe className="size-4 text-blue-600" />
-                  <span className="text-[13.5px] font-semibold text-[#09090b]">
-                    Google Arama Sonucu Önizlemesi (SERP)
-                  </span>
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 space-y-1">
+                <div className="flex items-center justify-between text-[10.5px] text-zinc-500">
+                  <span className="truncate">parlakmobilyadekorasyon.com › blog › {currentSlugPreview}</span>
+                  <div className="flex items-center gap-1 shrink-0 ml-2">
+                    <button
+                      type="button"
+                      onClick={() => setSerpDevice("desktop")}
+                      className={`p-1 rounded cursor-pointer ${serpDevice === "desktop" ? "bg-zinc-200 text-zinc-900" : ""}`}
+                      title="Masaüstü"
+                    >
+                      <Monitor className="size-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSerpDevice("mobile")}
+                      className={`p-1 rounded cursor-pointer ${serpDevice === "mobile" ? "bg-zinc-200 text-zinc-900" : ""}`}
+                      title="Mobil"
+                    >
+                      <Smartphone className="size-3" />
+                    </button>
+                  </div>
                 </div>
-                <p className="text-[12px] text-black/50 mt-0.5">
-                  Bu makalenin Google aramalarında ziyaretçilere nasıl görüneceğini canlı olarak izleyin.
-                </p>
-              </div>
-
-              {/* Desktop / Mobile Switcher */}
-              <div className="flex items-center rounded-full bg-[#f4f3ee] p-1 border border-black/5 self-start sm:self-center">
-                <button
-                  type="button"
-                  onClick={() => setSerpDevice("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition cursor-pointer ${
-                    serpDevice === "desktop"
-                      ? "bg-white text-black shadow-xs font-semibold"
-                      : "text-black/60 hover:text-black"
-                  }`}
-                >
-                  <Monitor className="size-3.5" />
-                  <span>Masaüstü</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSerpDevice("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition cursor-pointer ${
-                    serpDevice === "mobile"
-                      ? "bg-white text-black shadow-xs font-semibold"
-                      : "text-black/60 hover:text-black"
-                  }`}
-                >
-                  <Smartphone className="size-3.5" />
-                  <span>Mobil</span>
-                </button>
+                <p className="text-[14px] text-[#1a0dab] font-medium leading-snug line-clamp-2">{serpTitle}</p>
+                <p className="text-[11.5px] text-zinc-600 leading-snug line-clamp-2">{serpDesc}</p>
               </div>
             </div>
 
-            {/* Google Result Card */}
-            <div
-              className={`rounded-[18px] border border-black/10 bg-[#ffffff] p-5 shadow-xs transition-all ${
-                serpDevice === "mobile" ? "max-w-[420px] mx-auto" : "w-full"
-              }`}
-            >
-              {/* Site Header */}
-              <div className="flex items-center gap-2.5 mb-1.5">
-                <div className="size-6 rounded-full bg-[#f1f3f4] flex items-center justify-center text-[11px] font-bold text-black border border-black/10 shrink-0">
-                  P
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[13px] text-[#202124] font-medium block leading-tight truncate">
-                    Parlak Mobilya ve Dekorasyon
-                  </span>
-                  <span className="text-[11px] text-[#5f6368] font-mono block leading-tight truncate">
-                    https://parlakmobilyadekorasyon.com › blog › {currentSlugPreview}
-                  </span>
-                </div>
-              </div>
-
-              {/* Blue Link Heading */}
-              <h4 className="text-[19px] sm:text-[20px] text-[#1a0dab] hover:underline font-normal cursor-pointer leading-snug line-clamp-2 mt-1">
-                {serpTitle}
-              </h4>
-
-              {/* Snippet */}
-              <p className="text-[13.5px] text-[#4d5156] leading-relaxed mt-1.5 line-clamp-2">
-                <span className="text-[#70757a] text-[12.5px] mr-1">{formDate || "Bugün"} —</span>
-                {serpDesc}
-              </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className="flex-1 rounded-lg border border-zinc-300 bg-white py-2.5 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="flex-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 py-2.5 text-[13px] font-semibold text-white cursor-pointer disabled:opacity-50"
+              >
+                {isSaving ? "Kaydediliyor..." : editingSlug ? "Kaydet" : "Yayınla"}
+              </button>
             </div>
-
-            {/* SEO Health Check Indicators */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-[12.5px]">
-              <div className="flex items-center justify-between p-3 rounded-[14px] bg-[#faf9f5] border border-black/5">
-                <span className="text-black/60">Başlık Uzunluğu:</span>
-                <span
-                  className={`font-semibold px-2 py-0.5 rounded-full text-[11.5px] ${
-                    titleCharCount >= 30 && titleCharCount <= 65
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
-                  }`}
-                >
-                  {titleCharCount} Karakter {titleCharCount > 65 ? "(Google kesebilir)" : "(İdeal)"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-3 rounded-[14px] bg-[#faf9f5] border border-black/5">
-                <span className="text-black/60">Meta Açıklama:</span>
-                <span
-                  className={`font-semibold px-2 py-0.5 rounded-full text-[11.5px] ${
-                    descCharCount >= 100 && descCharCount <= 165
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
-                  }`}
-                >
-                  {descCharCount} Karakter {descCharCount > 165 ? "(Biraz uzun)" : "(İdeal: 120-160)"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Professional Rich Text Editor */}
-          <TipTapEditor
-            content={formContentHtml}
-            onChange={(newHtml) => setFormContentHtml(newHtml)}
-            onSave={handleSavePost}
-            isSaving={isSaving}
-          />
-
-          {/* Bottom Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-black/10">
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className="w-full sm:w-auto rounded-full px-6 py-3 text-[14px] font-medium text-black/70 hover:bg-black/5 transition cursor-pointer"
-            >
-              Vazgeç
-            </button>
-
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-black px-8 py-3.5 text-[14.5px] font-semibold text-white hover:bg-zinc-800 transition shadow-md cursor-pointer disabled:opacity-50"
-            >
-              {isSaving ? (
-                <>
-                  <RefreshCw className="size-4 animate-spin" />
-                  <span>Kaydediliyor...</span>
-                </>
-              ) : (
-                <>
-                  <Check className="size-4" />
-                  <span>{editingSlug ? "Değişiklikleri Kaydet" : "Makaleyi Yayınla"}</span>
-                </>
-              )}
-            </button>
           </div>
         </form>
       </AdminLayout>
@@ -1197,7 +1014,7 @@ function AdminBlogPage() {
                   <div className="flex items-center gap-1.5">
                     {!isDraft && (
                       <a
-                        href={`/blog/${post.slug}`}
+                        href={getPublicBlogUrl(post.slug)}
                         target="_blank"
                         rel="noreferrer"
                         className="px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium text-black/70 hover:text-black hover:bg-black/5 transition inline-flex items-center gap-1"

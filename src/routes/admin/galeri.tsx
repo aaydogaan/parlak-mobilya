@@ -21,6 +21,8 @@ import {
   RefreshCw,
   CheckSquare,
   Square,
+  Search,
+  Eye,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/galeri")({
@@ -67,6 +69,8 @@ function AdminGaleriPage() {
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   // Upload state
   const [isDragging, setIsDragging] = useState(false);
@@ -365,7 +369,10 @@ function AdminGaleriPage() {
     }
   }
 
-  const isAllSelected = images.length > 0 && selectedUrls.length === images.length;
+  const filteredImages = images.filter((url) =>
+    !searchQuery.trim() ? true : url.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+  const isAllSelected = filteredImages.length > 0 && selectedUrls.length === filteredImages.length;
 
   return (
     <AdminLayout
@@ -407,28 +414,28 @@ function AdminGaleriPage() {
         className="hidden"
       />
 
-      {/* Main Drag & Drop Upload Zone (Clean, No Technical Badges) */}
+      {/* Main Drag & Drop Upload Zone */}
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative overflow-hidden rounded-[24px] border-2 border-dashed p-8 md:p-10 text-center transition-all cursor-pointer mb-8 ${
+        className={`rounded-xl border-2 border-dashed p-6 md:p-8 text-center transition cursor-pointer mb-5 ${
           isDragging
-            ? "border-black bg-zinc-50 scale-[1.005] shadow-lg"
-            : "border-black/15 bg-white hover:border-black/30 hover:bg-[#faf9f5]"
+            ? "border-zinc-900 bg-zinc-50"
+            : "border-zinc-300 bg-white hover:border-zinc-500 hover:bg-zinc-50/70"
         }`}
       >
-        <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#f4f2ec] text-ink mb-3.5 shadow-xs">
-          <Upload className="size-6" />
+        <div className="mx-auto flex size-11 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 mb-3">
+          <Upload className="size-5" />
         </div>
 
-        <h3 className="font-display font-semibold text-[18px] md:text-[20px] text-[#09090b]">
-          Görselleri Buraya Sürükleyin veya Bilgisayarınızdan Seçin
+        <h3 className="font-display font-semibold text-[16px] text-zinc-900">
+          Görselleri Sürükleyip Bırakın veya Bilgisayardan Seçin
         </h3>
 
-        <p className="mt-1.5 text-[14px] text-black/60 max-w-lg mx-auto leading-relaxed">
-          Fotoğraflarınızı seçip tekli veya toplu olarak doğrudan galeriye ekleyebilirsiniz.
+        <p className="mt-1 text-[13px] text-zinc-500 max-w-lg mx-auto">
+          Tekli veya toplu fotoğraf seçebilirsiniz. Görseller otomatik WebP formatına dönüştürülerek yayınlanır.
         </p>
       </div>
 
@@ -538,34 +545,49 @@ function AdminGaleriPage() {
         )}
       </div>
 
-      {/* Media Grid Header & Multi-Select Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 bg-white p-4 rounded-[18px] border border-black/5 shadow-xs">
-        <div className="flex items-center gap-3">
-          <span className="text-[14.5px] font-semibold text-black/80">
-            Yayındaki Galeri Görselleri ({images.length} Adet)
+      {/* Media Grid Header, Search & Multi-Select Controls */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-xl border border-zinc-200">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-[14px] font-semibold text-zinc-900">
+            Galeri Görselleri ({filteredImages.length})
           </span>
 
           {selectedUrls.length > 0 && (
-            <span className="rounded-full bg-black text-white px-2.5 py-0.5 text-[12px] font-medium">
+            <span className="rounded-md bg-zinc-900 text-white px-2.5 py-0.5 text-[12px] font-medium">
               {selectedUrls.length} seçildi
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          {images.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 sm:w-56">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-zinc-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Dosya adı ara..."
+              className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-1.5 pl-8 pr-3 text-[13px] focus:bg-white focus:border-zinc-400 focus:outline-none"
+            />
+          </div>
+
+          {filteredImages.length > 0 && (
             <button
-              onClick={isAllSelected ? clearSelection : selectAll}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/70 hover:text-black px-3 py-1.5 rounded-lg border border-black/10 hover:bg-black/5 transition cursor-pointer"
+              type="button"
+              onClick={() => {
+                if (isAllSelected) clearSelection();
+                else setSelectedUrls([...filteredImages]);
+              }}
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-700 hover:text-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 transition cursor-pointer"
             >
               {isAllSelected ? (
                 <>
-                  <CheckSquare className="size-4 text-black" />
+                  <CheckSquare className="size-3.5 text-zinc-900" />
                   <span>Seçimi Kaldır</span>
                 </>
               ) : (
                 <>
-                  <Square className="size-4 text-black/50" />
+                  <Square className="size-3.5 text-zinc-400" />
                   <span>Tümünü Seç</span>
                 </>
               )}
@@ -574,8 +596,9 @@ function AdminGaleriPage() {
 
           {selectedUrls.length > 0 && (
             <button
+              type="button"
               onClick={() => setIsBulkDeleteModalOpen(true)}
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white bg-red-600 hover:bg-red-700 px-3.5 py-1.5 rounded-lg transition cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-white bg-red-600 hover:bg-red-700 px-3.5 py-1.5 rounded-lg transition cursor-pointer"
             >
               <Trash2 className="size-3.5" />
               <span>Seçilenleri Sil ({selectedUrls.length})</span>
@@ -584,95 +607,143 @@ function AdminGaleriPage() {
         </div>
       </div>
 
-      {/* Media Grid with Multi-Select Checkboxes */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {images.map((imgUrl, i) => {
+      {/* Media Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+        {filteredImages.map((imgUrl, i) => {
           const isSelected = selectedUrls.includes(imgUrl);
+          const fileLabel = imgUrl.split("/").pop()?.split("?")[0] || `Gorsel-${i + 1}`;
 
           return (
             <div
               key={`${imgUrl}-${i}`}
               onClick={() => toggleSelect(imgUrl)}
-              className={`group relative aspect-square rounded-[18px] overflow-hidden bg-black transition-all cursor-pointer ${
+              className={`group relative rounded-xl overflow-hidden bg-white transition cursor-pointer flex flex-col ${
                 isSelected
-                  ? "ring-3 ring-black shadow-lg scale-[0.98]"
-                  : "border border-black/10 shadow-xs hover:shadow-md"
+                  ? "ring-2 ring-zinc-900 border border-zinc-900"
+                  : "border border-zinc-200 hover:border-zinc-400"
               }`}
             >
-              <img
-                src={imgUrl}
-                alt={`Galeri Fotoğrafı ${i + 1}`}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-              />
-
-              {/* Selection Checkbox (Always visible if selected, visible on hover if unselected) */}
-              <div
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleSelect(imgUrl);
-                }}
-                className={`absolute top-2.5 left-2.5 z-20 size-7 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-black text-white shadow-md scale-100"
-                    : "bg-white/80 backdrop-blur-xs text-black/40 border border-black/20 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-black"
-                }`}
-              >
-                <Check
-                  className={`size-4 stroke-[3] ${
-                    isSelected ? "text-white" : "opacity-0"
-                  }`}
+              <div className="relative aspect-square bg-zinc-100 overflow-hidden">
+                <img
+                  src={imgUrl}
+                  alt={fileLabel}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  loading="lazy"
                 />
-              </div>
 
-              {/* Index Number */}
-              <div className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[10.5px] text-white/80 font-mono">
-                #{i + 1}
-              </div>
-
-              {/* Hover Actions Overlay */}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-3">
-                <button
+                {/* Selection Checkbox */}
+                <div
                   onClick={(e) => {
                     e.stopPropagation();
-                    copyToClipboard(imgUrl);
+                    toggleSelect(imgUrl);
                   }}
-                  title="URL Kopyala"
-                  className="size-8 rounded-full bg-white/20 text-white hover:bg-white hover:text-black flex items-center justify-center transition cursor-pointer"
+                  className={`absolute top-2 left-2 z-20 size-6 rounded-md flex items-center justify-center transition cursor-pointer ${
+                    isSelected
+                      ? "bg-zinc-900 text-white"
+                      : "bg-white/90 text-zinc-400 border border-zinc-300 opacity-0 group-hover:opacity-100 hover:text-zinc-900"
+                  }`}
                 >
-                  {copiedUrl === imgUrl ? (
-                    <Check className="size-4 text-emerald-400" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </button>
+                  <Check className={`size-3.5 stroke-[3] ${isSelected ? "text-white" : "opacity-0"}`} />
+                </div>
 
-                <a
-                  href={imgUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  title="Yeni Sekmede Aç"
-                  className="size-8 rounded-full bg-white/20 text-white hover:bg-white hover:text-black flex items-center justify-center transition"
-                >
-                  <ExternalLink className="size-4" />
-                </a>
+                {/* Hover Actions */}
+                <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPreviewUrl(imgUrl);
+                    }}
+                    title="Büyüt"
+                    className="size-8 rounded-lg bg-white/90 text-zinc-900 hover:bg-white flex items-center justify-center transition cursor-pointer"
+                  >
+                    <Eye className="size-4" />
+                  </button>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDeleteTargetUrl(imgUrl);
-                  }}
-                  title="Görseli Sil"
-                  className="size-8 rounded-full bg-red-600/90 text-white hover:bg-red-600 flex items-center justify-center transition cursor-pointer"
-                >
-                  <Trash2 className="size-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      copyToClipboard(imgUrl);
+                    }}
+                    title="URL Kopyala"
+                    className="size-8 rounded-lg bg-white/90 text-zinc-900 hover:bg-white flex items-center justify-center transition cursor-pointer"
+                  >
+                    {copiedUrl === imgUrl ? (
+                      <Check className="size-4 text-emerald-600" />
+                    ) : (
+                      <Copy className="size-4" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleteTargetUrl(imgUrl);
+                    }}
+                    title="Görseli Sil"
+                    className="size-8 rounded-lg bg-red-600 text-white hover:bg-red-700 flex items-center justify-center transition cursor-pointer"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-2.5 py-1.5 border-t border-zinc-100 flex items-center justify-between gap-1 text-[11px] text-zinc-500 bg-white">
+                <span className="truncate font-mono">{fileLabel}</span>
+                <span className="shrink-0 text-zinc-400">#{i + 1}</span>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Lightbox Preview Modal */}
+      {previewUrl && (
+        <div
+          onClick={() => setPreviewUrl(null)}
+          className="fixed inset-0 z-[120] bg-black/80 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-white rounded-xl overflow-hidden shadow-2xl border border-zinc-200"
+          >
+            <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between gap-3 bg-zinc-50">
+              <span className="text-[12.5px] font-mono text-zinc-600 truncate">{previewUrl}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(previewUrl)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                >
+                  <Copy className="size-3.5" />
+                  <span>{copiedUrl === previewUrl ? "Kopyalandı" : "URL Kopyala"}</span>
+                </button>
+                <a
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-700 hover:bg-zinc-50"
+                >
+                  <ExternalLink className="size-3.5" />
+                  <span>Aç</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewUrl(null)}
+                  className="p-1 text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </div>
+            <div className="bg-zinc-950 flex items-center justify-center max-h-[78vh]">
+              <img src={previewUrl} alt="Önizleme" className="max-h-[78vh] w-auto object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating Bottom Sticky Bar for Multi-Select Actions */}
       {selectedUrls.length > 0 && (
