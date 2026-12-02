@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from "react";
-import { useNavigate, Link } from "@tanstack/react-router";
+import { useNavigate, useLocation, Link } from "@tanstack/react-router";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import {
   ArrowRight,
@@ -19,6 +19,8 @@ export function AdminLoginPage() {
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>();
   const { login, checkSession } = useAdminStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isLoginRoute = location.pathname === "/admin/login";
 
   const turnstileSiteKey =
     typeof import.meta !== "undefined" && import.meta.env?.VITE_TURNSTILE_SITE_KEY
@@ -27,11 +29,11 @@ export function AdminLoginPage() {
 
   useEffect(() => {
     checkSession().then((authenticated) => {
-      if (authenticated) {
+      if (authenticated && isLoginRoute) {
         navigate({ to: "/admin/dashboard" });
       }
     });
-  }, [checkSession, navigate]);
+  }, [checkSession, navigate, isLoginRoute]);
 
   // Turnstile script loader if site key is configured
   useEffect(() => {
@@ -61,7 +63,9 @@ export function AdminLoginPage() {
     try {
       const result = await login(email, password, turnstileToken);
       if (result.success) {
-        navigate({ to: "/admin/dashboard" });
+        if (isLoginRoute) {
+          navigate({ to: "/admin/dashboard" });
+        }
       } else {
         setErrorMsg(result.error || "Giriş bilgileri hatalı.");
       }

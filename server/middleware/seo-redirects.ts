@@ -89,6 +89,18 @@ export default async function seoRedirectsMiddleware(
     });
   }
 
+  // 1b. If accessing root (/) on admin subdomain, redirect server-side to /admin/dashboard
+  // so the public homepage never flashes before client redirect.
+  if (isAdminSubdomain && (pathname === "/" || pathname === "")) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "/admin/dashboard",
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    });
+  }
+
   // 2. Immediately drop spam/hacked URLs with HTTP 410 Gone (Permanently Removed)
   // Googlebot prioritizes 410 over 404 to rapidly purge dead URLs from the index.
   if (isSpamRequest(url)) {
