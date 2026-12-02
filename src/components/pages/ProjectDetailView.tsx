@@ -339,7 +339,7 @@ export function ProjectDetailView({ project }: Props) {
                     <button
                       type="button"
                       onClick={() => setActiveFaq(isOpen ? null : i)}
-                      className="flex w-full items-center justify-between text-left font-['Lexend'] text-[16px] sm:text-[17px] font-medium text-[#0d0100] transition-colors hover:text-amber-900 cursor-pointer gap-4"
+                      className="flex w-full items-center justify-between text-left font-display text-[16px] sm:text-[17px] font-medium text-[#0d0100] transition-colors hover:text-amber-900 cursor-pointer gap-4"
                     >
                       <span>{faq.question}</span>
                       <div className="size-7 rounded-full bg-black/5 flex items-center justify-center shrink-0">
@@ -351,7 +351,7 @@ export function ProjectDetailView({ project }: Props) {
                       </div>
                     </button>
                     {isOpen && (
-                      <p className="mt-3.5 font-['Lexend'] font-light text-[14.5px] leading-relaxed text-[#524e4e] pr-8 animate-in fade-in duration-200">
+                      <p className="mt-3.5 font-display font-light text-[14.5px] leading-relaxed text-[#524e4e] pr-8 animate-in fade-in duration-200">
                         {faq.answer}
                       </p>
                     )}

@@ -4,13 +4,13 @@ export function TestimonialCard({ item }: { item: Testimonial }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[20px] bg-white p-6 sm:p-7 shadow-[0_4px_25px_rgba(13,1,0,0.04)] border border-black/[0.04]">
       <div>
-        <span className="font-['Lexend'] text-[38px] leading-none text-ink font-serif block select-none">
+        <span className="font-display text-[38px] leading-none text-ink font-serif block select-none">
           “
         </span>
-        <h3 className="mt-2 font-['Lexend'] text-[18px] sm:text-[19px] font-semibold tracking-[-0.3px] text-[#0d0100]">
+        <h3 className="mt-2 font-display text-[18px] sm:text-[19px] font-semibold tracking-[-0.3px] text-[#0d0100]">
           {item.title}
         </h3>
-        <p className="mt-3 text-[14.5px] font-['Lexend'] font-light leading-[1.65] text-[#524e4e]">
+        <p className="mt-3 text-[14.5px] font-display font-light leading-[1.65] text-[#524e4e]">
           “{item.quote}”
         </p>
       </div>
@@ -29,8 +29,8 @@ export function TestimonialCard({ item }: { item: Testimonial }) {
           </div>
         )}
         <div>
-          <p className="font-['Lexend'] text-[14.5px] font-medium text-[#0d0100]">{item.name}</p>
-          <p className="font-['Lexend'] text-[12.5px] text-[#908c8c]">{item.role}</p>
+          <p className="font-display text-[14.5px] font-medium text-[#0d0100]">{item.name}</p>
+          <p className="font-display text-[12.5px] text-[#908c8c]">{item.role}</p>
         </div>
       </div>
     </article>

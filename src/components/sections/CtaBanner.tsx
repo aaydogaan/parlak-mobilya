@@ -8,7 +8,7 @@ export function CtaBanner() {
       <div className="mx-auto max-w-[1280px] rounded-2xl overflow-hidden bg-[#1a1410] border border-zinc-900">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 p-7 sm:p-12 lg:p-14 flex flex-col justify-center">
-            <span className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#fcbe54]">
+            <span className="font-display text-[13px] font-semibold tracking-[0.02em] text-[#fcbe54]">
               Ücretsiz Keşif &amp; 3D Projelendirme
             </span>
             <h2 className="mt-3 font-display text-[28px] sm:text-[36px] md:text-[42px] font-bold leading-[1.15] tracking-[-0.03em] text-white">

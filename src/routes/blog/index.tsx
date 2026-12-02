@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
@@ -36,15 +37,51 @@ export const Route = createFileRoute("/blog/")({
 
 function BlogIndexPage() {
   const { posts } = Route.useLoaderData();
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const categories = Array.from(new Set(posts.map((p) => p.category).filter(Boolean)));
+  const visiblePosts =
+    selectedCategory === "all" ? posts : posts.filter((p) => p.category === selectedCategory);
+
   return (
     <SiteLayout
       title="Blog ve Dekorasyon Rehberi"
       subtitle="Özel ölçü mobilya yaptırmadan önce bilmeniz gerekenler, malzeme seçimleri, trendler ve atölyemizden haberler."
+      eyebrow="Uzman Rehberleri & İpuçları"
     >
-      <section className="bg-white py-14 md:py-20">
+      <section className="bg-white py-12 md:py-16">
         <div className="container-site max-w-[1140px]">
+          {categories.length > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pb-10">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={`rounded-lg px-4 py-2 text-[13.5px] font-display font-semibold transition cursor-pointer ${
+                  selectedCategory === "all"
+                    ? "bg-[#0d0100] text-white"
+                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                }`}
+              >
+                Tümü ({posts.length})
+              </button>
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-lg px-4 py-2 text-[13.5px] font-display font-semibold transition cursor-pointer ${
+                    selectedCategory === cat
+                      ? "bg-[#0d0100] text-white"
+                      : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="grid gap-7 md:grid-cols-2">
-            {posts.map((post, idx) => (
+            {visiblePosts.map((post, idx) => (
               <Reveal key={post.slug} delay={idx * 50}>
                 <Link
                   to="/blog/$slug"

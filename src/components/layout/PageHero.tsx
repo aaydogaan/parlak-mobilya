@@ -9,20 +9,22 @@ type Props = {
 
 export function PageHero({ title, subtitle, eyebrow, className }: Props) {
   return (
-    <div className={cn("bg-brown px-5 pb-16 pt-6 text-center md:pb-20 md:pt-8", className)}>
-      {eyebrow ? (
-        <p className="mb-4 inline-flex rounded-full border border-white/15 px-3 py-1 text-[12.5px] text-white/80">
-          {eyebrow}
-        </p>
-      ) : null}
-      <h1 className="mx-auto max-w-[820px] font-display text-[40px] font-medium leading-[1.12] tracking-[-0.04em] text-white md:text-[56px]">
-        {title}
-      </h1>
-      {subtitle ? (
-        <p className="mx-auto mt-4 max-w-[520px] text-[15.5px] leading-relaxed text-white/70">
-          {subtitle}
-        </p>
-      ) : null}
+    <div className={cn("bg-[#161210] border-b border-white/10 px-5 pb-14 pt-8 text-center md:pb-16 md:pt-10", className)}>
+      <div className="mx-auto max-w-[820px]">
+        {eyebrow ? (
+          <p className="mb-3 font-display text-[13px] font-semibold tracking-[0.04em] text-[#fcbe54]">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="font-display text-[34px] sm:text-[44px] md:text-[52px] font-bold leading-[1.12] tracking-[-0.03em] text-white">
+          {title}
+        </h1>
+        {subtitle ? (
+          <p className="mx-auto mt-4 max-w-[580px] text-[15px] sm:text-[16px] leading-relaxed text-white/75">
+            {subtitle}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -104,7 +104,7 @@ export function ContactPageView() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted/80 block">
                         Atölye &amp; Üretim Merkezi
                       </span>
-                      <p className="mt-1 font-['Lexend'] text-[14.5px] sm:text-[15px] font-medium text-ink leading-snug break-words">
+                      <p className="mt-1 font-display text-[14.5px] sm:text-[15px] font-medium text-ink leading-snug break-words">
                         {site.addressLines[0]}
                       </p>
                       <p className="text-[13px] sm:text-[13.5px] text-muted font-light">
@@ -131,7 +131,7 @@ export function ContactPageView() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted/80 block">
                         Telefon &amp; Danışma Hattı
                       </span>
-                      <p className="mt-1 font-['Lexend'] text-[15px] sm:text-[16px] font-semibold text-ink tracking-tight">
+                      <p className="mt-1 font-display text-[15px] sm:text-[16px] font-semibold text-ink tracking-tight">
                         {site.phone}
                       </p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-[12px] sm:text-[12.5px] text-muted font-light">
@@ -161,7 +161,7 @@ export function ContactPageView() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted/80 block">
                         WhatsApp Hızlı İletişim
                       </span>
-                      <p className="mt-1 font-['Lexend'] text-[14.5px] sm:text-[15.5px] font-medium text-ink">
+                      <p className="mt-1 font-display text-[14.5px] sm:text-[15.5px] font-medium text-ink">
                         Ölçü &amp; Fotoğraf Paylaşımı
                       </p>
                       <p className="text-[12.5px] sm:text-[13px] text-muted font-light leading-snug">
@@ -188,7 +188,7 @@ export function ContactPageView() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted/80 block">
                         Kurumsal &amp; Teklif
                       </span>
-                      <p className="mt-1 font-['Lexend'] text-[14px] sm:text-[15px] font-medium text-ink break-all">
+                      <p className="mt-1 font-display text-[14px] sm:text-[15px] font-medium text-ink break-all">
                         {site.email}
                       </p>
                       <p className="text-[12.5px] sm:text-[13px] text-muted font-light">
@@ -207,11 +207,11 @@ export function ContactPageView() {
 
           {/* Sağ Taraf: İletişim ve Teklif Formu */}
           <Reveal delay={80}>
-            <div className="rounded-[24px] bg-[#271d12] p-7 text-white md:p-9 shadow-xl">
-              <h3 className="font-['Lexend'] text-[24px] sm:text-[28px] font-semibold leading-tight">
+            <div className="rounded-xl bg-[#161210] border border-zinc-800 p-6 text-white md:p-8">
+              <h3 className="font-display text-[24px] sm:text-[26px] font-bold leading-tight">
                 Mesaj Bırakın, Biz Sizi Arayalım
               </h3>
-              <p className="mt-2 text-[14.5px] text-white/75 font-light leading-relaxed">
+              <p className="mt-2 text-[14.5px] text-white/75 leading-relaxed">
                 Mobilya ihtiyacınızı kısaca belirtin, Ahmet Usta projeniz için en uygun çözümü sunsun.
               </p>
 
@@ -278,7 +278,7 @@ export function ContactPageView() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-2 w-full justify-center inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-ink hover:bg-white/90 transition shadow-sm cursor-pointer disabled:opacity-60"
+                  className="mt-2 w-full justify-center inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-[14.5px] font-display font-semibold text-ink hover:bg-zinc-100 transition cursor-pointer disabled:opacity-60"
                 >
                   {loading ? (
                     <>
@@ -314,12 +314,12 @@ export function ContactPageView() {
       <section className="bg-white pb-16 md:pb-24 border-t border-black/5 pt-10">
         <div className="container-site">
           <div className="mb-6">
-            <h3 className="font-['Lexend'] text-[24px] font-semibold text-ink md:text-[28px]">
+            <h3 className="font-display text-[24px] font-semibold text-ink md:text-[28px]">
               Konya Selçuklu'daki Atölyemizi Ziyaret Edin
             </h3>
           </div>
           <Reveal>
-            <div className="w-full overflow-hidden rounded-[24px] border border-black/10 bg-[#faf7f2] shadow-md">
+            <div className="w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3147.883588439275!2d32.5066647!3d37.9097836!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14d08f102bd1f767%3A0xff4e508c71eb11f0!2sParlak%20Mobilya%20%26%20Dekorasyon!5e0!3m2!1str!2str!4v1790861914337!5m2!1str!2str"
                 width="100%"
@@ -333,16 +333,16 @@ export function ContactPageView() {
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[14px] text-[#524e4e]">
               <p className="flex items-center gap-1.5 font-medium">
-                <MapPin className="size-4 text-amber-700 shrink-0" />
+                <MapPin className="size-4 text-zinc-900 shrink-0" />
                 <span>Horozluhan Mah. Saraycık Sok. No:50, Selçuklu / Konya</span>
               </p>
               <a
                 href="https://maps.google.com/?q=Parlak+Mobilya+ve+Dekorasyon+Horozluhan+Mah.+Sarayc%C4%B1k+Sok.+No:50+Sel%C3%A7uklu+Konya"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#271d12] text-white text-[13px] font-medium hover:bg-black transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d0100] text-white text-[13px] font-display font-medium hover:bg-zinc-800 transition-colors"
               >
-                <span>Google Haritalar'da Aç / Yol Tarifi</span>
+                <span>Google Haritalar&apos;da Aç / Yol Tarifi</span>
                 <ArrowUpRight className="size-3.5" />
               </a>
             </div>

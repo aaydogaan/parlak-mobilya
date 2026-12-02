@@ -64,7 +64,7 @@ export function FloatingChatyWidget() {
   return (
     <div
       ref={widgetRef}
-      className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-50 flex flex-col items-end select-none font-['Lexend',sans-serif]"
+      className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-50 flex flex-col items-end select-none font-display"
     >
       {/* Açılan Kanallar Menüsü (Chaty Style Popout) */}
       <div

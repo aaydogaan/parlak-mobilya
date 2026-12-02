@@ -53,14 +53,14 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
   }
 
   return (
-    <div className={cn("rounded-[24px] bg-brown p-6 text-white md:p-8", className)}>
+    <div className={cn("rounded-xl bg-[#161210] border border-zinc-800 p-6 text-white md:p-8", className)}>
       <h3
         className={cn(
-          "font-display font-medium tracking-[-0.04em]",
-          compact ? "text-[26px] leading-tight" : "text-[28px] leading-tight md:text-[32px]",
+          "font-display font-bold tracking-[-0.025em]",
+          compact ? "text-[24px] leading-tight" : "text-[26px] leading-tight md:text-[30px]",
         )}
       >
-        Ücretsiz Keşif & Fiyat Teklifi Alın
+        Ücretsiz Keşif &amp; Fiyat Teklifi Alın
       </h3>
       {!compact ? (
         <p className="mt-3 text-[14.5px] leading-relaxed text-white/70">
@@ -141,7 +141,7 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 w-full justify-center inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-ink hover:bg-white/90 disabled:opacity-50 transition shadow-sm cursor-pointer"
+            className="mt-2 w-full justify-center inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-[14.5px] font-display font-semibold text-ink hover:bg-zinc-100 disabled:opacity-50 transition cursor-pointer"
           >
             {loading ? (
               <>

@@ -148,7 +148,7 @@ export function AdminLayout({
 
   if (!mounted || !authChecked) {
     return (
-      <div className="min-h-screen bg-[#faf8f5] flex items-center justify-center font-['Lexend',sans-serif]">
+      <div className="min-h-screen bg-[#faf8f5] flex items-center justify-center font-display">
         <div className="flex flex-col items-center gap-3">
           <div className="size-9 rounded-full border-2 border-black border-t-transparent animate-spin" />
           <p className="text-[13px] font-medium text-black/60">Güvenli oturum doğrulanıyor...</p>
@@ -282,7 +282,7 @@ export function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f4] text-[#09090b] flex flex-col lg:flex-row font-['Lexend',sans-serif]">
+    <div className="min-h-screen bg-[#f5f5f4] text-[#09090b] flex flex-col lg:flex-row font-display">
       {/* Mobile & Tablet Top Header (< lg) */}
       <div className="no-print lg:hidden bg-[#111113] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
         <div className="flex items-center gap-3">

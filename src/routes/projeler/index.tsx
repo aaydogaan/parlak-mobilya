@@ -63,15 +63,15 @@ function ProjectsIndexPage() {
       <section className="bg-white py-12 md:py-16">
         <div className="container-site">
           {/* Kategori Filtre */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pb-12">
+          <div className="flex flex-wrap items-center justify-center gap-2 pb-10">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`rounded-full px-5 py-2.5 text-[14px] font-medium font-['Lexend'] transition-all cursor-pointer ${
+                className={`rounded-lg px-4 py-2 text-[13.5px] font-display font-semibold transition cursor-pointer ${
                   selectedCategory === cat.id
-                    ? "bg-[#0d0100] text-white shadow-md"
-                    : "bg-[#f5f2eb] text-[#524e4e] hover:bg-black/10 hover:text-[#0d0100]"
+                    ? "bg-[#0d0100] text-white"
+                    : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900"
                 }`}
               >
                 {cat.label}
@@ -80,48 +80,45 @@ function ProjectsIndexPage() {
           </div>
 
           {/* Proje Kartları (2'li Mimari Portfolyo Dizilimi) */}
-          <div className="grid gap-8 md:grid-cols-2 lg:gap-10">
+          <div className="grid gap-7 md:grid-cols-2 lg:gap-8">
             {filteredProjects.map((project, idx) => (
-              <Reveal key={project.slug} delay={idx * 60}>
+              <Reveal key={project.slug} delay={idx * 45}>
                 <Link
                   to="/projeler/$slug"
                   params={{ slug: project.slug }}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-black/[0.08] bg-[#fbf9f5] shadow-[0_4px_24px_rgba(0,0,0,0.03)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.08)] hover:border-black/15 cursor-pointer"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition-colors hover:border-zinc-400 cursor-pointer"
                 >
-                  {/* Görsel */}
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#1a120c]">
+                  {/* Görsel (Üzerinde yüzen rozet yok) */}
+                  <div className="aspect-[16/10] overflow-hidden bg-zinc-100 border-b border-zinc-100">
                     <img
                       src={project.heroImage}
                       alt={project.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    <div className="absolute top-4 left-4">
-                      <span className="rounded-full bg-white/95 backdrop-blur-md px-3.5 py-1.5 text-[11.5px] font-medium text-[#0d0100] shadow-sm uppercase tracking-wider font-['Lexend']">
-                        {project.category}
-                      </span>
-                    </div>
                   </div>
 
                   {/* İçerik */}
-                  <div className="flex flex-1 flex-col p-6 sm:p-8">
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="font-['Lexend'] text-[20px] sm:text-[23px] font-semibold text-[#0d0100] group-hover:text-amber-900 transition-colors leading-snug">
+                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                    <span className="font-display text-[12px] font-semibold text-zinc-500 tracking-wide">
+                      {project.category}
+                    </span>
+
+                    <div className="mt-2 flex items-start justify-between gap-4">
+                      <h3 className="font-display text-[20px] sm:text-[22px] font-bold text-[#0d0100] group-hover:text-zinc-700 transition-colors leading-snug">
                         {project.title}
                       </h3>
-                      <div className="mt-1 size-9 rounded-full bg-white border border-black/8 flex items-center justify-center shrink-0 group-hover:bg-[#0d0100] group-hover:text-white transition-all duration-300 shadow-sm">
-                        <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                      </div>
+                      <ArrowRight className="mt-1.5 size-4 text-zinc-400 shrink-0 group-hover:text-zinc-900 group-hover:translate-x-1 transition-all" />
                     </div>
 
-                    <p className="mt-3 font-['Lexend'] font-light text-[14px] leading-relaxed text-[#524e4e] line-clamp-2">
+                    <p className="mt-2.5 text-[14px] leading-relaxed text-[#524e4e] line-clamp-2">
                       {project.metaDesc}
                     </p>
 
-                    <div className="mt-auto pt-6 flex items-center gap-2 font-['Lexend'] text-[13.5px] font-medium text-[#0d0100] group-hover:text-amber-900 transition-colors">
-                      <span className="underline underline-offset-4 decoration-black/20 group-hover:decoration-amber-900">
-                        Proje Detaylarını & Galeriyi İncele
+                    <div className="mt-auto pt-5 border-t border-zinc-100 flex items-center justify-between text-[13px] font-display font-semibold text-[#0d0100]">
+                      <span>Projeyi &amp; Galeriyi İncele</span>
+                      <span className="text-zinc-400 font-normal">
+                        {project.gallery?.length || 1} Fotoğraf
                       </span>
                     </div>
                   </div>

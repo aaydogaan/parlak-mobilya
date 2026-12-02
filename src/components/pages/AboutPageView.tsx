@@ -171,7 +171,7 @@ export function AboutPageView() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
                     <span className="text-[13px] font-semibold uppercase tracking-wider text-white/90">Kuruluş 1984</span>
-                    <p className="mt-1 text-[20px] font-semibold font-['Lexend'] leading-snug">
+                    <p className="mt-1 text-[20px] font-semibold font-display leading-snug">
                       "Kendi evimize kurmayacağımız hiçbir detayı müşterimizle buluşturmayız."
                     </p>
                     <span className="mt-2 text-[14px] text-white/80">— Ahmet Usta</span>
@@ -187,13 +187,13 @@ export function AboutPageView() {
                   <span className="size-2 rounded-full bg-ink" />
                   <span>Hikayemiz</span>
                 </div>
-                <h2 className="mt-2 font-['Lexend'] text-[32px] sm:text-[38px] md:text-[44px] font-semibold text-ink tracking-tight leading-[1.2]">
+                <h2 className="mt-2 font-display text-[32px] sm:text-[38px] md:text-[44px] font-semibold text-ink tracking-tight leading-[1.2]">
                   Bir Kapının Ardında Başlayan Zanaat Sevdası
                 </h2>
               </Reveal>
 
               <Reveal delay={100}>
-                <div className="space-y-4 font-['Lexend'] text-[16px] text-muted leading-relaxed">
+                <div className="space-y-4 font-display text-[16px] text-muted leading-relaxed">
                   <p>
                     1984 yılında Konya'da 16 yaşındaki Ahmet Parlak, bir marangoz atölyesinin kapısını çaldı.
                     Ustasından tek istediği öğrenmek ve çalışmaktı. O yıllarda ahşabı elle kesmek, gözle ölçmek,
@@ -215,7 +215,7 @@ export function AboutPageView() {
                 </div>
 
                 <div className="mt-6 rounded-2xl border-l-4 border-ink bg-fog p-5">
-                  <p className="font-['Lexend'] text-[17px] font-semibold text-ink italic">
+                  <p className="font-display text-[17px] font-semibold text-ink italic">
                     "Bizim imzamız, sizin huzurunuzdur."
                   </p>
                   <p className="mt-1 text-[13.5px] font-medium text-muted">
@@ -233,7 +233,7 @@ export function AboutPageView() {
         <div className="container-site">
           <div className="text-center max-w-[680px] mx-auto mb-12">
             <Reveal>
-              <h2 className="font-['Lexend'] text-[30px] sm:text-[36px] font-semibold text-ink tracking-tight">
+              <h2 className="font-display text-[30px] sm:text-[36px] font-semibold text-ink tracking-tight">
                 40 Yıllık Zanaat, Modern Tasarım
               </h2>
               <p className="mt-3 text-[16px] text-muted font-light">
@@ -251,10 +251,10 @@ export function AboutPageView() {
                     <div className="size-12 rounded-xl bg-fog border border-black/8 flex items-center justify-center text-ink mb-5">
                       <Icon className="size-6 text-ink" />
                     </div>
-                    <h3 className="font-['Lexend'] text-[20px] font-semibold text-ink">
+                    <h3 className="font-display text-[20px] font-semibold text-ink">
                       {s.title}
                     </h3>
-                    <p className="mt-3 font-['Lexend'] text-[15px] text-muted leading-relaxed font-light">
+                    <p className="mt-3 font-display text-[15px] text-muted leading-relaxed font-light">
                       {s.desc}
                     </p>
                   </div>
@@ -271,10 +271,10 @@ export function AboutPageView() {
           <div className="text-center max-w-[640px] mx-auto mb-14">
             <Reveal>
               <span className="text-[13px] font-semibold uppercase tracking-wider text-muted">İki Nesil, Tek Tutku</span>
-              <h2 className="mt-2 font-['Lexend'] text-[32px] sm:text-[40px] font-semibold text-ink tracking-tight">
+              <h2 className="mt-2 font-display text-[32px] sm:text-[40px] font-semibold text-ink tracking-tight">
                 Ustanın Elleri, Tasarımcının Gözü
               </h2>
-              <p className="mt-3 font-['Lexend'] text-[16px] text-muted font-light leading-relaxed">
+              <p className="mt-3 font-display text-[16px] text-muted font-light leading-relaxed">
                 Parlak Mobilya'nın gücü, kuşaklar arası bu eşsiz iş birliğinde yatıyor. Ahmet Usta'nın 40 yıllık titiz el işçiliği ile Emre Bey'in 3D tasarım vizyonu her mekanda buluşuyor.
               </p>
             </Reveal>
@@ -293,13 +293,13 @@ export function AboutPageView() {
                     />
                   </div>
                   <div className="p-6">
-                    <h3 className="font-['Lexend'] text-[22px] font-semibold text-ink">
+                    <h3 className="font-display text-[22px] font-semibold text-ink">
                       {person.name}
                     </h3>
                     <p className="text-[14px] font-medium text-muted mt-1">
                       {person.role}
                     </p>
-                    <p className="mt-3 font-['Lexend'] text-[14.5px] text-muted leading-relaxed">
+                    <p className="mt-3 font-display text-[14.5px] text-muted leading-relaxed">
                       {person.desc}
                     </p>
                   </div>
@@ -386,7 +386,7 @@ export function AboutPageView() {
       {/* Çalıştığımız Markalar */}
       <section className="bg-white py-14 border-t border-line">
         <div className="container-site">
-          <p className="text-center font-['Lexend'] text-[14px] font-medium uppercase tracking-wider text-muted mb-8">
+          <p className="text-center font-display text-[14px] font-medium uppercase tracking-wider text-muted mb-8">
             Çözüm Ortaklarımız ve Kullandığımız Markalar
           </p>
           <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 opacity-75">

@@ -77,7 +77,7 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col md:flex-row font-['Lexend',sans-serif] bg-white">
+    <div className="min-h-screen w-full flex flex-col md:flex-row font-display bg-white">
       {/* Sol %50 Görsel Alanı */}
       <div className="w-full md:w-1/2 relative min-h-[220px] sm:min-h-[300px] md:min-h-screen flex flex-col justify-between p-6 sm:p-8 md:p-14 text-white overflow-hidden">
         <img
