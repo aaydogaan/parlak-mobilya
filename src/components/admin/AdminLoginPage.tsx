@@ -79,7 +79,7 @@ export function AdminLoginPage() {
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row font-['Lexend',sans-serif] bg-white">
       {/* Sol %50 Görsel Alanı */}
-      <div className="w-full md:w-1/2 relative min-h-[360px] md:min-h-screen flex flex-col justify-between p-8 md:p-14 text-white overflow-hidden">
+      <div className="w-full md:w-1/2 relative min-h-[220px] sm:min-h-[300px] md:min-h-screen flex flex-col justify-between p-6 sm:p-8 md:p-14 text-white overflow-hidden">
         <img
           src="/images/DSCF4488-2.webp"
           alt="Parlak Mobilya"
@@ -127,12 +127,18 @@ export function AdminLoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {errorMsg && (
-              <div className="rounded-[16px] bg-red-50 border border-red-200 p-4 text-[13.5px] text-red-700 flex items-start gap-2.5 animate-in fade-in duration-200">
-                <AlertCircle className="size-5 text-red-600 shrink-0 mt-0.5" />
-                <div className="flex-1 font-medium">{errorMsg}</div>
-              </div>
-            )}
+            {/* Sabit yükseklikli hata alanı: yanlış şifrede formun yukarı-aşağı zıplamasını/büyümesini önler */}
+            <div className="min-h-[54px] flex items-center">
+              {errorMsg ? (
+                <div
+                  role="alert"
+                  className="w-full rounded-[16px] bg-red-50 border border-red-200 px-4 py-3 text-[13.5px] text-red-700 flex items-start gap-2.5"
+                >
+                  <AlertCircle className="size-5 text-red-600 shrink-0 mt-0.5" />
+                  <div className="flex-1 font-medium leading-snug">{errorMsg}</div>
+                </div>
+              ) : null}
+            </div>
 
             {/* E-posta Adresi */}
             <div>
@@ -147,7 +153,7 @@ export function AdminLoginPage() {
                   placeholder="info@parlakmobilyadekorasyon.com"
                   required
                   autoComplete="username"
-                  className="w-full rounded-[16px] bg-[#f7f6f1] border border-black/10 px-4 py-3.5 text-[15px] text-[#09090b] font-medium placeholder-black/30 focus:bg-white focus:border-black focus:outline-none transition"
+                  className="w-full rounded-[16px] bg-[#f7f6f1] border border-black/10 px-4 py-3.5 text-[16px] md:text-[15px] text-[#09090b] font-medium placeholder-black/30 focus:bg-white focus:border-black focus:outline-none transition"
                 />
               </div>
             </div>
@@ -171,7 +177,7 @@ export function AdminLoginPage() {
                   placeholder="••••••••••••"
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-[16px] bg-[#f7f6f1] border border-black/10 px-4 py-3.5 pr-11 text-[15px] text-[#09090b] placeholder-black/30 focus:bg-white focus:border-black focus:outline-none transition"
+                  className="w-full rounded-[16px] bg-[#f7f6f1] border border-black/10 px-4 py-3.5 pr-11 text-[16px] md:text-[15px] text-[#09090b] placeholder-black/30 focus:bg-white focus:border-black focus:outline-none transition"
                 />
                 <button
                   type="button"

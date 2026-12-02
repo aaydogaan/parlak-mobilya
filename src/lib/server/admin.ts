@@ -247,9 +247,18 @@ export const changeAdminPasswordServerFn = createServerFn({ method: "POST" })
       throw new Error("Kullanıcı kaydı bulunamadı.");
     }
 
-    // 1. Verify current password
+    // 1. Verify current password (with brute-force rate limit)
+    const pwLimitKey = `pwchange:${adminUser.id}`;
+    const pwLimit = checkRateLimit(pwLimitKey, 5, 15 * 60 * 1000);
+    if (!pwLimit.allowed) {
+      throw new Error(
+        `Çok fazla hatalı şifre denemesi. Lütfen ${Math.ceil(pwLimit.retryAfterSec / 60)} dakika sonra tekrar deneyin.`,
+      );
+    }
+
     const isCurrentValid = await verifyPassword(data.currentPassword, rows[0].password_hash);
     if (!isCurrentValid) {
+      recordFailedAttempt(pwLimitKey, 5, 15 * 60 * 1000);
       await logAuditEvent({
         userId: adminUser.id,
         action: "PASSWORD_CHANGED",
@@ -258,6 +267,11 @@ export const changeAdminPasswordServerFn = createServerFn({ method: "POST" })
         req,
       });
       throw new Error("Mevcut şifreniz hatalı.");
+    }
+    resetRateLimit(pwLimitKey);
+
+    if (data.currentPassword === data.newPassword) {
+      throw new Error("Yeni şifreniz mevcut şifrenizle aynı olamaz.");
     }
 
     // 2. Validate new password strength
@@ -293,13 +307,13 @@ export const changeAdminPasswordServerFn = createServerFn({ method: "POST" })
  */
 export const revokeAdminSessionServerFn = createServerFn({ method: "POST" })
   .middleware([adminAuthMiddleware])
-  .validator((d: { sessionId: string }) => d)
+  .validator((d: unknown) => z.object({ sessionId: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data, context }): Promise<{ success: boolean; activeSessions: ActiveSessionView[] }> => {
     const { adminUser, adminSession } = context;
     const { getRequest } = await import("@tanstack/react-start/server");
     const req = getRequest();
 
-    await revokeAdminSession(data.sessionId);
+    await revokeAdminSession(data.sessionId, adminUser.id);
 
     await logAuditEvent({
       userId: adminUser.id,

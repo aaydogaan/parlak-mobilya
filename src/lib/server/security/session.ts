@@ -243,10 +243,14 @@ export async function verifyAdminSession(
 /**
  * Revoke a single session by its session ID.
  */
-export async function revokeAdminSession(sessionId: string): Promise<boolean> {
+export async function revokeAdminSession(sessionId: string, userId?: string): Promise<boolean> {
   try {
     const sql = await getSql();
-    await sql`UPDATE admin_sessions SET revoked_at = now() WHERE id = ${sessionId}`;
+    if (userId) {
+      await sql`UPDATE admin_sessions SET revoked_at = now() WHERE id = ${sessionId} AND user_id = ${userId}`;
+    } else {
+      await sql`UPDATE admin_sessions SET revoked_at = now() WHERE id = ${sessionId}`;
+    }
     return true;
   } catch (err) {
     console.error("[security] Session revocation error:", err);
