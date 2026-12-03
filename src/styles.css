@@ -572,6 +572,9 @@ select {
 
   .print-modal-card {
     position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
     max-width: 100% !important;
     max-height: none !important;
     margin: 0 !important;
@@ -580,6 +583,30 @@ select {
     border: none !important;
     border-radius: 0 !important;
     overflow: visible !important;
+  }
+
+  .print-modal-card > div,
+  .print-modal-card .overflow-x-auto,
+  .print-modal-card .overflow-y-auto,
+  main .overflow-x-auto {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .print-only-block {

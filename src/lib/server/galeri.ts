@@ -114,7 +114,7 @@ export const getGaleriImagesServerFn = createServerFn({ method: "GET" }).handler
       )`;
 
       const rows = await sql<{ url: string }>`
-        SELECT url FROM galeri_images ORDER BY id DESC
+        SELECT url FROM galeri_images ORDER BY display_order ASC, id DESC
       `;
 
       if (rows && rows.length > 0) {
@@ -393,3 +393,55 @@ export const uploadImageToR2ServerFn = createServerFn({ method: "POST" })
       return { success: true, url: publicUrl, images: updatedImages };
     }
   );
+
+// Reorder Gallery Images - PROTECTED WITH ADMIN AUTH
+export const reorderGaleriImagesServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: { urls: string[] }) =>
+    z.object({ urls: z.array(z.string().min(1).max(500)).max(500) }).parse(d),
+  )
+  .handler(async ({ data, context }): Promise<{ success: boolean; images: string[] }> => {
+    const { urls } = data;
+    const { adminUser } = context;
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const req = getRequest();
+
+    const uniqueUrls = Array.from(new Set(urls.map((u) => u.trim()).filter(Boolean)));
+    if (uniqueUrls.length === 0) {
+      return { success: true, images: memoryCache || [] };
+    }
+
+    try {
+      const { getSql } = await import("@/lib/db");
+      const sql = await getSql();
+
+      await sql`CREATE TABLE IF NOT EXISTS galeri_images (
+        id SERIAL PRIMARY KEY,
+        url TEXT NOT NULL UNIQUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        display_order INT NOT NULL DEFAULT 0
+      )`;
+
+      for (let i = 0; i < uniqueUrls.length; i++) {
+        const url = uniqueUrls[i];
+        await sql`
+          INSERT INTO galeri_images (url, display_order)
+          VALUES (${url}, ${i + 1})
+          ON CONFLICT (url) DO UPDATE SET display_order = EXCLUDED.display_order
+        `;
+      }
+
+      await logAuditEvent({
+        userId: adminUser.id,
+        action: "GALLERY_IMAGES_REORDERED",
+        entityType: "galeri_image",
+        details: { count: uniqueUrls.length },
+        req,
+      });
+    } catch (err) {
+      console.warn("[galeri] DB reorder error:", err);
+    }
+
+    memoryCache = uniqueUrls;
+    return { success: true, images: uniqueUrls };
+  });

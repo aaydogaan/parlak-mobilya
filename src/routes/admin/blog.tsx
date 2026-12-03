@@ -24,17 +24,13 @@ import {
   FileText,
   AlertTriangle,
   TrendingUp,
-  Image as ImageIcon,
   UploadCloud,
-  Globe,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  X,
   EyeOff,
   Smartphone,
   Monitor,
-  Sparkles,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/blog")({
@@ -356,6 +352,10 @@ function AdminBlogPage() {
           .replace(/<p>\s*<br\s*\/?>\s*<\/p>/gi, "<p>&nbsp;</p>")
       : "";
 
+    const plainText = normalizedContentHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const wordCount = plainText ? plainText.split(" ").length : 0;
+    const computedReadTime = `${Math.max(1, Math.round(wordCount / 200))} dk okuma`;
+
     const postToSave: BlogPostItem = {
       slug: finalSlug,
       title: formTitle.trim(),
@@ -364,7 +364,7 @@ function AdminBlogPage() {
       date: finalDate,
       category: finalCategory,
       author: "Ahmet Parlak",
-      readTime: "5 dk okuma",
+      readTime: computedReadTime,
       image: finalImage,
       contentHtml: normalizedContentHtml,
       status: formStatus,
@@ -444,7 +444,6 @@ function AdminBlogPage() {
   const serpDesc =
     formMetaDesc.trim() ||
     "Google arama sonuçlarında ve blog kartlarında görünecek açıklama metni burada yer alacaktır...";
-  const titleCharCount = serpTitle.length;
   const descCharCount = formMetaDesc.length;
 
   // --- EDITOR VIEW ---

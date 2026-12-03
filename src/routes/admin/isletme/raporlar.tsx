@@ -306,7 +306,7 @@ function BizRaporlarPage() {
       </div>
 
       {/* Corporate Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 print:grid-cols-5 gap-4 print:gap-2.5 mb-6 print:mb-4">
         <div className="bg-white rounded-xl p-4 border border-zinc-200">
           <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Tahsil Edilen</span>
           <p className="mt-1.5 text-[22px] font-bold text-emerald-700">{formatTL(reportData.recCollected)}</p>
@@ -330,7 +330,7 @@ function BizRaporlarPage() {
       </div>
 
       {/* Order Profitability Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-4 print:gap-2.5 mb-6 print:mb-4">
         <div className="bg-white rounded-xl p-4 border border-zinc-200">
           <span className="text-[11.5px] font-medium text-zinc-500 uppercase">Sipariş Cirosu</span>
           <p className="mt-1 text-[20px] font-bold text-zinc-900">{formatTL(reportData.orderRevenue)}</p>
@@ -348,7 +348,7 @@ function BizRaporlarPage() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 print:grid-cols-2 gap-5 print:gap-3 mb-6 print:mb-4 print-avoid-break">
         <div className="bg-white rounded-xl border border-zinc-200 p-5">
           <h3 className="font-display font-semibold text-[16px] text-zinc-900 mb-4">
             Aylık Tahsilat & Borç Ödemeleri
@@ -428,7 +428,7 @@ function BizRaporlarPage() {
       </div>
 
       {/* Detailed Ledger Table */}
-      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden print:overflow-visible">
         <div className="px-5 py-3.5 border-b border-zinc-200 bg-zinc-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 className="font-display font-semibold text-[15.5px] text-zinc-900">
             Detaylı Cari Döküm ({reportData.ledgerRows.length})
@@ -458,24 +458,24 @@ function BizRaporlarPage() {
         {reportData.ledgerRows.length === 0 ? (
           <p className="py-10 text-center text-[13px] text-zinc-500">Kayıt bulunmuyor.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full text-left border-collapse text-[13px] print:text-[11px]">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-semibold text-zinc-500 uppercase">
-                  <th className="py-2.5 px-4">Tür</th>
-                  <th className="py-2.5 px-4">Kişi / Firma</th>
-                  <th className="py-2.5 px-4">Açıklama</th>
-                  <th className="py-2.5 px-4 text-right">Toplam</th>
-                  <th className="py-2.5 px-4 text-right">Ödenen</th>
-                  <th className="py-2.5 px-4 text-right">Kalan</th>
-                  <th className="py-2.5 px-4">Vade</th>
-                  <th className="py-2.5 px-4">Durum</th>
+                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] print:text-[10px] font-semibold text-zinc-500 uppercase">
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2">Tür</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2">Kişi / Firma</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2">Açıklama</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2 text-right">Toplam</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2 text-right">Ödenen</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2 text-right">Kalan</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2">Vade</th>
+                  <th className="py-2.5 px-4 print:py-1.5 print:px-2">Durum</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {reportData.ledgerRows.map((row) => (
                   <tr key={row.id} className="hover:bg-zinc-50">
-                    <td className="py-2.5 px-4 whitespace-nowrap">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 whitespace-nowrap">
                       <span
                         className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                           row.type === "receivable"
@@ -486,24 +486,24 @@ function BizRaporlarPage() {
                         {row.type === "receivable" ? "Alacak" : "Borç"}
                       </span>
                     </td>
-                    <td className="py-2.5 px-4 font-medium text-zinc-900 whitespace-nowrap">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 font-medium text-zinc-900 whitespace-nowrap">
                       {row.partyName}
                     </td>
-                    <td className="py-2.5 px-4 text-zinc-600">{row.title}</td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap font-medium">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 text-zinc-600">{row.title}</td>
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 text-right whitespace-nowrap font-medium">
                       {formatTL(row.totalAmount)}
                     </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap text-emerald-700 font-medium">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 text-right whitespace-nowrap text-emerald-700 font-medium">
                       {formatTL(row.paidAmount)}
                     </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap font-semibold text-zinc-900">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 text-right whitespace-nowrap font-semibold text-zinc-900">
                       {formatTL(row.remainingAmount)}
                     </td>
-                    <td className="py-2.5 px-4 whitespace-nowrap text-[12px] text-zinc-500">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 whitespace-nowrap text-[12px] print:text-[10.5px] text-zinc-500">
                       {formatTrDate(row.dueDate)}
                     </td>
-                    <td className="py-2.5 px-4 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 text-[11.5px] font-medium">
+                    <td className="py-2.5 px-4 print:py-1.5 print:px-2 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 text-[11.5px] print:text-[10px] font-medium">
                         {row.status}
                       </span>
                     </td>

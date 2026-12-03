@@ -8,6 +8,7 @@ import {
   deleteGaleriImageServerFn,
   deleteGaleriImagesBulkServerFn,
   addGaleriImageServerFn,
+  reorderGaleriImagesServerFn,
 } from "@/lib/server/galeri";
 import {
   Upload,
@@ -23,6 +24,10 @@ import {
   Square,
   Search,
   Eye,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
+  Save,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/galeri")({
@@ -71,6 +76,11 @@ function AdminGaleriPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Reorder mode
+  const [reorderMode, setReorderMode] = useState(false);
+  const [orderChanged, setOrderChanged] = useState(false);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
 
   // Upload state
   const [isDragging, setIsDragging] = useState(false);
@@ -337,6 +347,44 @@ function AdminGaleriPage() {
     setSelectedUrls([]);
   }
 
+  function moveImage(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= images.length) return;
+    setImages((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+    setOrderChanged(true);
+  }
+
+  async function handleSaveOrder() {
+    setIsSavingOrder(true);
+    try {
+      const res = await reorderGaleriImagesServerFn({ data: { urls: images } });
+      if (res.success) {
+        setImages(res.images);
+        setGaleriImages(res.images);
+      } else {
+        setGaleriImages(images);
+      }
+      setOrderChanged(false);
+      setReorderMode(false);
+    } catch (err) {
+      console.error("Sıralama kaydedilirken hata:", err);
+      alert("Sıralama kaydedilirken bir hata oluştu.");
+    } finally {
+      setIsSavingOrder(false);
+    }
+  }
+
+  async function handleCancelReorder() {
+    setReorderMode(false);
+    setOrderChanged(false);
+    await refreshGallery();
+  }
+
   // Bulk Delete
   async function handleBulkDelete() {
     if (selectedUrls.length === 0) return;
@@ -571,7 +619,42 @@ function AdminGaleriPage() {
             />
           </div>
 
-          {filteredImages.length > 0 && (
+          {filteredImages.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                if (reorderMode) {
+                  handleCancelReorder();
+                } else {
+                  setSearchQuery("");
+                  setSelectedUrls([]);
+                  setReorderMode(true);
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition cursor-pointer ${
+                reorderMode
+                  ? "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
+                  : "text-zinc-700 hover:text-zinc-900 border-zinc-200 hover:bg-zinc-50"
+              }`}
+            >
+              <ArrowUpDown className="size-3.5" />
+              <span>{reorderMode ? "Sıralamayı İptal Et" : "Sıralamayı Düzenle"}</span>
+            </button>
+          )}
+
+          {reorderMode && (
+            <button
+              type="button"
+              onClick={handleSaveOrder}
+              disabled={!orderChanged || isSavingOrder}
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-lg transition cursor-pointer disabled:opacity-50"
+            >
+              {isSavingOrder ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+              <span>Sıralamayı Kaydet</span>
+            </button>
+          )}
+
+          {!reorderMode && filteredImages.length > 0 && (
             <button
               type="button"
               onClick={() => {
@@ -616,11 +699,17 @@ function AdminGaleriPage() {
           return (
             <div
               key={`${imgUrl}-${i}`}
-              onClick={() => toggleSelect(imgUrl)}
-              className={`group relative rounded-xl overflow-hidden bg-white transition cursor-pointer flex flex-col ${
+              onClick={() => {
+                if (!reorderMode) toggleSelect(imgUrl);
+              }}
+              className={`group relative rounded-xl overflow-hidden bg-white transition flex flex-col ${
+                reorderMode ? "" : "cursor-pointer"
+              } ${
                 isSelected
                   ? "ring-2 ring-zinc-900 border border-zinc-900"
-                  : "border border-zinc-200 hover:border-zinc-400"
+                  : reorderMode
+                    ? "border border-amber-300/80 shadow-xs"
+                    : "border border-zinc-200 hover:border-zinc-400"
               }`}
             >
               <div className="relative aspect-square bg-zinc-100 overflow-hidden">
@@ -631,23 +720,58 @@ function AdminGaleriPage() {
                   loading="lazy"
                 />
 
-                {/* Selection Checkbox */}
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleSelect(imgUrl);
-                  }}
-                  className={`absolute top-2 left-2 z-20 size-6 rounded-md flex items-center justify-center transition cursor-pointer ${
-                    isSelected
-                      ? "bg-zinc-900 text-white"
-                      : "bg-white/90 text-zinc-400 border border-zinc-300 opacity-0 group-hover:opacity-100 hover:text-zinc-900"
-                  }`}
-                >
-                  <Check className={`size-3.5 stroke-[3] ${isSelected ? "text-white" : "opacity-0"}`} />
-                </div>
+                {/* Reorder Controls */}
+                {reorderMode ? (
+                  <>
+                    <span className="absolute top-2 left-2 z-20 rounded-md bg-black/80 px-2 py-0.5 text-[11px] font-bold text-white">
+                      #{i + 1}
+                    </span>
+                    <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveImage(i, -1);
+                        }}
+                        disabled={i === 0}
+                        title="Önceki Sıraya Al"
+                        className="flex-1 h-8 rounded-lg bg-white/95 text-zinc-900 hover:bg-white shadow-sm flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        <ArrowLeft className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveImage(i, 1);
+                        }}
+                        disabled={i === images.length - 1}
+                        title="Sonraki Sıraya Al"
+                        className="flex-1 h-8 rounded-lg bg-white/95 text-zinc-900 hover:bg-white shadow-sm flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                      >
+                        <ArrowRight className="size-4" />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Selection Checkbox */}
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSelect(imgUrl);
+                      }}
+                      className={`absolute top-2 left-2 z-20 size-6 rounded-md flex items-center justify-center transition cursor-pointer ${
+                        isSelected
+                          ? "bg-zinc-900 text-white"
+                          : "bg-white/90 text-zinc-400 border border-zinc-300 opacity-0 group-hover:opacity-100 hover:text-zinc-900"
+                      }`}
+                    >
+                      <Check className={`size-3.5 stroke-[3] ${isSelected ? "text-white" : "opacity-0"}`} />
+                    </div>
 
-                {/* Hover Actions */}
-                <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-2">
+                    {/* Hover Actions */}
+                    <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 p-2">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -688,6 +812,8 @@ function AdminGaleriPage() {
                     <Trash2 className="size-4" />
                   </button>
                 </div>
+                  </>
+                )}
               </div>
 
               <div className="px-2.5 py-1.5 border-t border-zinc-100 flex items-center justify-between gap-1 text-[11px] text-zinc-500 bg-white">
