@@ -1,13 +1,22 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getProjeBySlugServerFn } from "@/lib/server/projeler";
-import { ProjectDetailView } from "@/components/pages/ProjectDetailView";
+import { ProjectDetailView, type RelatedPost } from "@/components/pages/ProjectDetailView";
+import { getBlogPostsServerFn } from "@/lib/server/blog";
+import { relatedPostSlugs } from "@/data/seoLinks";
 import { absoluteImageUrl, metaDescription, seoTitle } from "@/lib/seo";
 
 export const Route = createFileRoute("/projeler/$slug")({
   loader: async ({ params }) => {
     const project = await getProjeBySlugServerFn({ data: { slug: params.slug } });
     if (!project) throw notFound();
-    return { project };
+    let relatedPosts: RelatedPost[] = [];
+    try {
+      const posts = await getBlogPostsServerFn({ data: { includeDrafts: false } });
+      relatedPosts = relatedPostSlugs(params.slug, posts).map((p) => ({ slug: p.slug, title: p.title }));
+    } catch (err) {
+      console.warn("[projeler] İlgili blog yazıları alınamadı:", err);
+    }
+    return { project, relatedPosts };
   },
   component: ProjectDetailPage,
   head: ({ loaderData, params }) => {
@@ -34,6 +43,6 @@ export const Route = createFileRoute("/projeler/$slug")({
 });
 
 function ProjectDetailPage() {
-  const { project } = Route.useLoaderData();
-  return <ProjectDetailView project={project} />;
+  const { project, relatedPosts } = Route.useLoaderData();
+  return <ProjectDetailView project={project} relatedPosts={relatedPosts} />;
 }

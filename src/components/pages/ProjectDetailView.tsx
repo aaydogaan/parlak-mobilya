@@ -7,11 +7,17 @@ import { site } from "@/data/site";
 import { allProjectsList, type ProjectDetail } from "@/data/projects";
 import { ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, MessageCircle, Phone, X } from "lucide-react";
 
-interface Props {
-  project: ProjectDetail;
+export interface RelatedPost {
+  slug: string;
+  title: string;
 }
 
-export function ProjectDetailView({ project }: Props) {
+interface Props {
+  project: ProjectDetail;
+  relatedPosts?: RelatedPost[];
+}
+
+export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
@@ -440,6 +446,32 @@ export function ProjectDetailView({ project }: Props) {
                 );
               })}
             </div>
+          </div>
+        </section>
+      )}
+      {/* İlgili rehberler (blog ↔ hizmet iç linklemesi) */}
+      {relatedPosts.length > 0 && (
+        <section className="bg-white py-12 md:py-14 border-t border-zinc-200">
+          <div className="container-site">
+            <h2 className="font-display text-[22px] md:text-[26px] font-bold tracking-[-0.02em] text-ink">
+              {project.title} hakkında rehberler
+            </h2>
+            <ul className="mt-5 grid gap-3 md:grid-cols-3">
+              {relatedPosts.map((rp) => (
+                <li key={rp.slug}>
+                  <Link
+                    to="/blog/$slug"
+                    params={{ slug: rp.slug }}
+                    className="group flex h-full items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 hover:border-zinc-400 transition"
+                  >
+                    <span className="font-display text-[15px] font-semibold leading-snug text-ink group-hover:text-zinc-700">
+                      {rp.title}
+                    </span>
+                    <ArrowRight className="mt-0.5 size-4 shrink-0 text-zinc-400 group-hover:text-ink" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

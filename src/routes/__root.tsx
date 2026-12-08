@@ -10,11 +10,13 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NotFoundView } from "@/components/pages/NotFoundView";
 import { FloatingChatyWidget } from "@/components/common/FloatingChatyWidget";
+import { keywordTopics } from "@/data/seoLinks";
 import appCss from "../styles.css?url";
 
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "FurnitureStore",
+  "@id": "https://parlakmobilyadekorasyon.com/#isletme",
   name: "Parlak Mobilya ve Dekorasyon",
   image: "https://parlakmobilyadekorasyon.com/images/gardirop.webp",
   logo: "https://parlakmobilyadekorasyon.com/images/logo.png",
@@ -60,6 +62,19 @@ const localBusinessSchema = {
     "Komple Ev Yenileme",
     "Ahşap Mobilya İmalatı",
   ],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Konya özel ölçü mobilya hizmetleri",
+    itemListElement: keywordTopics.map((topic) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: topic.keyword,
+        url: `https://parlakmobilyadekorasyon.com/projeler/${topic.slug}`,
+        areaServed: { "@type": "City", name: "Konya" },
+      },
+    })),
+  },
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",

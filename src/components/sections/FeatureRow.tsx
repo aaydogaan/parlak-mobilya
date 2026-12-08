@@ -36,9 +36,9 @@ export function FeatureRow() {
                   <Icon className="size-5" strokeWidth={1.8} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h2 className="font-display text-[17px] md:text-[18px] font-bold tracking-[-0.02em] text-[#0d0100]">
+                  <p className="font-display text-[17px] md:text-[18px] font-bold tracking-[-0.02em] text-[#0d0100]">
                     {item.title}
-                  </h2>
+                  </p>
                   <p className="text-[13.5px] md:text-[14.5px] leading-[1.6] text-[#524e4e] max-w-[320px]">
                     {item.body}
                   </p>

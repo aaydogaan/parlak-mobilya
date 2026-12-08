@@ -17,8 +17,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "konya-mutfak-dolaplari": {
     "slug": "konya-mutfak-dolaplari",
     "title": "Konya Mutfak Dolapları",
-    "metaTitle": "Mutfak Dolabı Modelleri - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya mutfak dolapları ve özel ölçü mutfak dolabı çözümleriyle yaşam alanınıza değer katın. Tasarım, üretim ve montaj hizmetlerini Parlak Mobilya ve Dekorasyon güvencesiyle keşfedin.",
+    "metaTitle": "Konya Mutfak Dolabı Modelleri ve Fiyatları | Parlak Mobilya",
+    "metaDesc": "Konya mutfak dolabı modelleri: lake, akrilik ve membran kapaklı, özel ölçü üretim ve montaj. 1984'ten beri Selçuklu atölyemizde, ücretsiz keşif.",
     "category": "Mutfak Dolapları",
     "specs": {
       "Malzeme Kalitesi": "E1 Sertifikalı 1. Sınıf MDF Lam Gövde",
@@ -137,8 +137,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "modern-gardirop-modelleri": {
     "slug": "modern-gardirop-modelleri",
     "title": "Modern Gardırop Modelleri",
-    "metaTitle": "Modern Gardırop Modelleri - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya gardırop modelleri için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Modern, sürgülü, aynalı ve LED'li gardırop çözümlerini inceleyin.",
+    "metaTitle": "Konya Gardırop ve Gömme Dolap Modelleri | Parlak Mobilya",
+    "metaDesc": "Konya gardırop ve gömme dolap modelleri: sürgülü, aynalı, LED'li, tavana kadar özel ölçü üretim ve montaj. 40 yıllık usta işçiliği, ücretsiz keşif.",
     "category": "Yatak Odası & Gardırop",
     "specs": {
       "Kapak Tipleri": "Sürgülü, Akordiyon, Menteşeli Kapaklar",
@@ -284,8 +284,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "ozel-olcu-vestiyer-modelleri": {
     "slug": "ozel-olcu-vestiyer-modelleri",
     "title": "Konya Özel Ölçü Vestiyer",
-    "metaTitle": "Özel Ölçü Vestiyer Modelleri - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya vestiyer modelleri için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Aynalı, modern ve fonksiyonel vestiyer çözümlerini Parlak Mobilya ve Dekorasyon'da inceleyin.",
+    "metaTitle": "Konya Özel Ölçü Vestiyer Modelleri | Parlak Mobilya",
+    "metaDesc": "Konya vestiyer ve portmanto modelleri: boy aynalı, ayakkabılıklı, oturma bölmeli özel ölçü üretim ve montaj. 40 yıllık atölye, ücretsiz keşif.",
     "category": "Antre & Vestiyer",
     "specs": {
       "Tasarım": "Tavana Kadar Sıfır Boşluklu Tasarım",
@@ -431,8 +431,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "komple-ev-yenileme": {
     "slug": "komple-ev-yenileme",
     "title": "Komple Ev Yenileme",
-    "metaTitle": "Komple Ev Yenileme - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya komple ev yenileme projelerinde mutfak dolapları, gardırop, vestiyer, TV ünitesi ve yaşam alanı mobilyalarını özel ölçü tasarım, üretim ve montaj hizmetiyle yeniliyoruz.",
+    "metaTitle": "Konya Anahtar Teslim Ev Yenileme | Parlak Mobilya",
+    "metaDesc": "Konya'da anahtar teslim ev yenileme: mutfak dolabı, gardırop, vestiyer, TV ünitesi ve çocuk odasını tek ekiple üretip monte ediyoruz. Ücretsiz keşif.",
     "category": "Anahtar Teslim Yenileme",
     "specs": {
       "Kapsam": "Mutfak, Banyo, Kapılar, Vestiyer, TV Ünitesi, Giyinme Odası",
@@ -537,8 +537,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "konya-tv-unitesi": {
     "slug": "konya-tv-unitesi",
     "title": "Konya TV Ünitesi",
-    "metaTitle": "Konya TV Ünitesi - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya TV ünitesi modelleri için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Modern, LED aydınlatmalı ve yaşam alanınıza uygun TV ünitelerini keşfedin.",
+    "metaTitle": "Konya TV Ünitesi Modelleri, Özel Ölçü | Parlak Mobilya",
+    "metaDesc": "Konya TV ünitesi modelleri: kablo gizlemeli, LED aydınlatmalı, lambri detaylı özel ölçü üretim ve montaj. Selçuklu atölyemizden ücretsiz keşif.",
     "category": "Salon & Yaşam Alanı",
     "specs": {
       "Tasarım Detayları": "Ahşap Lambiri, Mermer Desen Panel, Akustik Çıtalar",
@@ -682,8 +682,8 @@ export const projectsData: Record<string, ProjectDetail> = {
   "konya-cocuk-odasi": {
     "slug": "konya-cocuk-odasi",
     "title": "Konya Çocuk Odası",
-    "metaTitle": "Konya Çocuk Odası - Parlak Mobilya ve Dekorasyon",
-    "metaDesc": "Konya çocuk odası mobilyaları için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Gardırop, çalışma masası, kitaplık ve fonksiyonel çocuk odası çözümlerini keşfedin.",
+    "metaTitle": "Konya Çocuk ve Genç Odası Mobilyası | Parlak Mobilya",
+    "metaDesc": "Konya çocuk ve genç odası mobilyası: gardırop, çalışma masası, kitaplık ve yatak odanın ölçüsüne göre üretilir ve monte edilir. Ücretsiz keşif.",
     "category": "Genç & Çocuk Odası",
     "specs": {
       "Güvenlik": "Yuvarlatılmış Köşeler, E0/E1 Toksik Olmayan Boyalar",

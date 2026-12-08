@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useAdminStore } from "@/lib/admin/adminStore";
 import { incrementBlogPostViewServerFn } from "@/lib/server/blog";
+import { relatedServicesForPost } from "@/data/seoLinks";
 
 interface Props {
   post: BlogPostItem;
@@ -325,6 +326,29 @@ export function BlogPostView({ post, otherPosts: propOtherPosts }: Props) {
               dangerouslySetInnerHTML={{ __html: formattedContentHtml }}
             />
           </Reveal>
+
+          {/* İlgili hizmetler (iç linkleme) */}
+          <aside className="mt-12 rounded-2xl border border-black/10 bg-[#faf8f5] p-6 sm:p-7">
+            <h2 className="font-display text-[19px] sm:text-[21px] font-semibold text-ink">
+              Bu konuyla ilgili hizmetlerimiz
+            </h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {relatedServicesForPost(post.title, post.category ?? "").map((topic) => (
+                <li key={topic.slug}>
+                  <Link
+                    to="/projeler/$slug"
+                    params={{ slug: topic.slug }}
+                    className="group flex h-full flex-col rounded-xl border border-black/10 bg-white p-4 hover:border-black/30 transition"
+                  >
+                    <span className="font-display text-[15px] font-semibold text-ink group-hover:text-brown">
+                      {topic.keyword}
+                    </span>
+                    <span className="mt-1 text-[12.5px] leading-snug text-muted line-clamp-2">{topic.title} modellerini ve fiyatlarını inceleyin</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
 
           {/* Quick Lead & WhatsApp Consultation Card */}
           <div className="mt-12 rounded-[24px] bg-gradient-to-br from-[#1c140d] to-[#271d12] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">

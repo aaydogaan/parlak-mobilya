@@ -8,7 +8,31 @@ import { Ideas } from "@/components/home/Ideas";
 import { HomeServices } from "@/components/home/HomeServices";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { HomeBlog } from "@/components/home/HomeBlog";
+import { HomeKeywords } from "@/components/home/HomeKeywords";
+import { HomeFaq } from "@/components/home/HomeFaq";
+import { homeFaqs } from "@/data/homeFaqs";
 import { getBlogPostsServerFn } from "@/lib/server/blog";
+import { jsonLdScript, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  url: `${SITE_URL}/`,
+  name: SITE_NAME,
+  inLanguage: "tr-TR",
+  publisher: { "@id": `${SITE_URL}/#isletme` },
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: homeFaqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -40,6 +64,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/" },
     ],
+    scripts: [jsonLdScript(websiteSchema), jsonLdScript(faqSchema)],
   }),
 });
 
@@ -53,8 +78,10 @@ function Home() {
       <Stats />
       <Ideas />
       <HomeServices />
+      <HomeKeywords />
       <HowItWorks showArrows={true} />
       <HomeBlog posts={posts} />
+      <HomeFaq />
     </SiteLayout>
   );
 }

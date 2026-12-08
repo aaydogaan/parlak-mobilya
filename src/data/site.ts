@@ -66,7 +66,7 @@ export const allPagesNav: NavLink[] = [
 export const services: Service[] = [
   {
     slug: "konya-mutfak-dolaplari",
-    title: "Mutfak Dolabı Modelleri",
+    title: "Konya Mutfak Dolabı Modelleri",
     description:
       "Konya mutfak dolapları ve özel ölçü mutfak dolabı çözümleriyle yaşam alanınıza değer katın. Tasarım, üretim ve montaj hizmetlerini Parlak Mobilya güvencesiyle keşfedin.",
     excerpt:
@@ -75,7 +75,7 @@ export const services: Service[] = [
   },
   {
     slug: "modern-gardirop-modelleri",
-    title: "Modern Gardırop Modelleri",
+    title: "Konya Gardırop Modelleri",
     description:
       "Konya gardırop modelleri için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Modern, sürgülü, aynalı ve LED'li gardırop çözümlerini inceleyin.",
     excerpt:
@@ -84,7 +84,7 @@ export const services: Service[] = [
   },
   {
     slug: "ozel-olcu-vestiyer-modelleri",
-    title: "Özel Ölçü Vestiyer Modelleri",
+    title: "Konya Vestiyer Modelleri",
     description:
       "Konya vestiyer modelleri için özel ölçü tasarım, üretim ve montaj hizmeti sunuyoruz. Aynalı, modern ve fonksiyonel vestiyer çözümlerini Parlak Mobilya ve Dekorasyon'da inceleyin.",
     excerpt:
@@ -93,7 +93,7 @@ export const services: Service[] = [
   },
   {
     slug: "komple-ev-yenileme",
-    title: "Komple Ev Yenileme",
+    title: "Anahtar Teslim Ev Yenileme",
     description:
       "Konya komple ev yenileme projelerinde mutfak dolapları, gardırop, vestiyer, TV ünitesi ve tüm yaşam alanı mobilyalarını baştan aşağı yeniliyoruz.",
     excerpt:
