@@ -1,5 +1,6 @@
 {
   "title": "Parlak Mobilya ve Dekorasyon",
   "type": "website",
-  "card": "custom"
+  "card": "custom",
+  "preservePageMeta": true
 }

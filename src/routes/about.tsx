@@ -1,21 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AboutPageView } from "@/components/pages/AboutPageView";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Eski adres: kalıcı olarak Türkçe sayfaya yönlendirilir (kopya içerik oluşmasın).
 export const Route = createFileRoute("/about")({
-  component: AboutPageView,
-  head: () => ({
-    meta: [
-      { title: "Hakkımızda - Parlak Mobilya ve Dekorasyon | 1984'ten Bugüne" },
-      {
-        name: "description",
-        content:
-          "1984 yılında Konya'da Ahmet Parlak tarafından temelleri atılan Parlak Mobilya, 40 yılı aşkın marangozluk zanaatını modern 3D mimari tasarımla birleştiriyor.",
-      },
-      { property: "og:title", content: "Hakkımızda - Parlak Mobilya ve Dekorasyon" },
-      { property: "og:url", content: "https://parlakmobilyadekorasyon.com/hakkimizda" },
-    ],
-    links: [
-      { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/hakkimizda" },
-    ],
-  }),
+  beforeLoad: () => {
+    throw redirect({ to: "/hakkimizda", statusCode: 301 });
+  },
+  component: () => null,
 });

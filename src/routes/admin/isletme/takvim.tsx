@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTrDate, todayIso, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
@@ -167,7 +168,7 @@ function BizGenelTakvimPage() {
       setBundle(next);
       setSelectedDate(targetDate);
     } catch (err: any) {
-      alert(err?.message || "Hatırlatma eklenemedi.");
+      notifyError(err, "Hatırlatma eklenemedi.");
     }
   }
 
@@ -282,7 +283,7 @@ function BizGenelTakvimPage() {
       setBundle(next);
       setModalOpen(false);
     } catch (err: any) {
-      alert(err?.message || "Etkinlik kaydedilemedi.");
+      notifyError(err, "Etkinlik kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -295,7 +296,7 @@ function BizGenelTakvimPage() {
       });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "Durum güncellenemedi.");
+      notifyError(err, "Durum güncellenemedi.");
     }
   }
 
@@ -306,7 +307,7 @@ function BizGenelTakvimPage() {
       });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "Arşivlenemedi.");
+      notifyError(err, "Arşivlenemedi.");
     }
   }
 
@@ -315,7 +316,7 @@ function BizGenelTakvimPage() {
       const next = await deleteBizCalendarEventServerFn({ data: { id: ev.id } });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "Silinemedi.");
+      notifyError(err, "Silinemedi.");
     }
   }
 

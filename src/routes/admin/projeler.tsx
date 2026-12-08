@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
@@ -8,7 +9,7 @@ import {
   saveProjeServerFn,
   deleteProjeServerFn,
 } from "@/lib/server/projeler";
-import { uploadImageToR2ServerFn } from "@/lib/server/galeri";
+import { uploadAdminImage } from "@/lib/admin/imageUpload";
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,44 +35,8 @@ function getPublicProjectUrl(slug: string): string {
 }
 
 async function uploadProjectImageToR2(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
-  const ctx = canvas.getContext("2d");
-  if (ctx) ctx.drawImage(bitmap, 0, 0);
-
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("WebP dönüştürme hatası"))),
-      "image/webp",
-      0.92,
-    );
-  });
-
-  const base64Data = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve((reader.result as string).split(",")[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-
-  const cleanName = file.name
-    .replace(/\.[^/.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
-  const res = await uploadImageToR2ServerFn({
-    data: {
-      fileName: `proje-${cleanName || "gorsel"}-${Date.now()}.webp`,
-      base64Data,
-      contentType: "image/webp",
-      addToGallery: false,
-    },
-  });
-  if (!res.success || !res.url) {
-    throw new Error("Görsel yüklenemedi.");
-  }
-  return res.url;
+  const { url } = await uploadAdminImage(file, { prefix: "proje" });
+  return url;
 }
 
 export const Route = createFileRoute("/admin/projeler")({
@@ -550,7 +515,7 @@ function AdminProjelerPage() {
       const url = await uploadProjectImageToR2(file);
       setFormGalleryImages((prev) => prev.map((img, i) => (i === targetIdx ? url : img)));
     } catch (err: any) {
-      alert(err?.message || "Görsel değiştirilemedi.");
+      notifyError(err, "Görsel değiştirilemedi.");
     } finally {
       setReplacingIndex(null);
       replaceTargetIdxRef.current = null;
@@ -566,7 +531,7 @@ function AdminProjelerPage() {
       const url = await uploadProjectImageToR2(file);
       setFormHeroImage(url);
     } catch (err: any) {
-      alert(err?.message || "Kapak görseli yüklenemedi.");
+      notifyError(err, "Kapak görseli yüklenemedi.");
     } finally {
       setUploadingHero(false);
       if (heroFileRef.current) heroFileRef.current.value = "";
@@ -587,7 +552,7 @@ function AdminProjelerPage() {
         setFormGalleryImages((prev) => [...prev, ...uploaded]);
       }
     } catch (err: any) {
-      alert(err?.message || "Galeri görseli yüklenemedi.");
+      notifyError(err, "Galeri görseli yüklenemedi.");
     } finally {
       setUploadingGallery(false);
       if (galleryFileRef.current) galleryFileRef.current.value = "";
@@ -684,7 +649,7 @@ function AdminProjelerPage() {
         setSaveFeedback("");
       }, 700);
     } catch (err: any) {
-      alert(err?.message || "Proje kaydedilirken bir hata oluştu.");
+      notifyError(err, "Proje kaydedilirken bir hata oluştu.");
     } finally {
       setIsSaving(false);
     }

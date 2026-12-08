@@ -1,4 +1,11 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { useEffect } from "react";
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { NotFoundView } from "@/components/pages/NotFoundView";
@@ -92,28 +99,15 @@ export const Route = createRootRoute({
         property: "og:image",
         content: "https://parlakmobilyadekorasyon.com/og.jpg",
       },
+      // twitter:title/description/image bilerek yok: X bunlar yoksa sayfanın og:* etiketlerini
+      // kullanır. Sabit bir varsayılan, her sayfada ana sayfanın metnini gösterirdi.
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Konya Özel Ölçü Mobilya | Parlak Mobilya ve Dekorasyon" },
-      {
-        name: "twitter:description",
-        content: "Konya'da 40 yıllık tecrübeyle özel ölçü mutfak dolabı, gardırop ve ev mobilyaları imalatı.",
-      },
-      {
-        name: "twitter:image",
-        content: "https://parlakmobilyadekorasyon.com/og.jpg",
-      },
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/favicon.png" },
-      { rel: "apple-touch-icon", href: "/favicon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap",
-      },
     ],
     scripts: [
       {
@@ -127,19 +121,22 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  if (typeof window !== "undefined") {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // İlk açılışta yönlendirmeyi sunucu yapar (server/middleware/seo-redirects.ts).
+  // Bu efekt yalnızca uygulama içi geçişlerde admin ↔ site ayrımını korur.
+  useEffect(() => {
     const hostname = window.location.hostname;
     const isAdminHost = hostname.startsWith("admin.");
     const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
-    const isPathAdmin = window.location.pathname.startsWith("/admin");
+    const isPathAdmin = pathname.startsWith("/admin");
 
     if (isAdminHost && !isPathAdmin) {
-      window.location.replace("/admin/talepler");
-    }
-    if (!isAdminHost && !isLocal && isPathAdmin) {
+      window.location.replace(`https://parlakmobilyadekorasyon.com${pathname}`);
+    } else if (!isAdminHost && !isLocal && isPathAdmin) {
       window.location.replace("/");
     }
-  }
+  }, [pathname]);
 
   return (
     <html lang="tr" className="antialiased" suppressHydrationWarning>

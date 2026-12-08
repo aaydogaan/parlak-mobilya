@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getProjeBySlugServerFn } from "@/lib/server/projeler";
 import { ProjectDetailView } from "@/components/pages/ProjectDetailView";
+import { absoluteImageUrl, metaDescription, seoTitle } from "@/lib/seo";
 
 export const Route = createFileRoute("/projeler/$slug")({
   loader: async ({ params }) => {
@@ -9,19 +10,27 @@ export const Route = createFileRoute("/projeler/$slug")({
     return { project };
   },
   component: ProjectDetailPage,
-  head: ({ loaderData, params }) => ({
-    meta: [
-      { title: loaderData?.project.metaTitle ?? "Proje Detayı — Parlak Mobilya" },
-      { name: "description", content: loaderData?.project.metaDesc ?? "" },
-      { property: "og:title", content: loaderData?.project.metaTitle ?? "Proje Detayı — Parlak Mobilya" },
-      { property: "og:description", content: loaderData?.project.metaDesc ?? "" },
-      { property: "og:image", content: loaderData?.project.heroImage ?? "" },
-      { property: "og:url", content: `https://parlakmobilyadekorasyon.com/projeler/${params.slug}` },
-    ],
-    links: [
-      { rel: "canonical", href: `https://parlakmobilyadekorasyon.com/projeler/${params.slug}` },
-    ],
-  }),
+  head: ({ loaderData, params }) => {
+    const project = loaderData?.project;
+    const title = seoTitle(project?.metaTitle ?? project?.title ?? "Proje Detayı");
+    const description = metaDescription(project?.metaDesc ?? "");
+    const url = `https://parlakmobilyadekorasyon.com/projeler/${params.slug}`;
+    const image = absoluteImageUrl(project?.heroImage);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: image },
+        { property: "og:url", content: url },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
 });
 
 function ProjectDetailPage() {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { notifyError, notifyWarning } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
@@ -139,7 +140,7 @@ function BizSiparislerPage() {
       setConfirmEditUpdate(false);
       setModalOpen(false);
     } catch (err: any) {
-      alert(err?.message || "Sipariş kaydedilemedi.");
+      notifyError(err, "Sipariş kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -166,7 +167,7 @@ function BizSiparislerPage() {
       const next = await updateBizOrderStatusServerFn({ data: { id: o.id, status: nextStatus } });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "Durum güncellenemedi.");
+      notifyError(err, "Durum güncellenemedi.");
     }
   }
 
@@ -182,7 +183,7 @@ function BizSiparislerPage() {
       const next = await archiveBizOrderServerFn({ data: { id: o.id, archived: !o.archived } });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "İşlem başarısız.");
+      notifyError(err, "İşlem başarısız.");
     }
   }
 
@@ -193,7 +194,7 @@ function BizSiparislerPage() {
       setBundle(next);
       setDeleteTarget(null);
     } catch (err: any) {
-      alert(err?.message || "Sipariş silinemedi.");
+      notifyError(err, "Sipariş silinemedi.");
     }
   }
 
@@ -709,7 +710,7 @@ function BizSiparislerPage() {
                       type="button"
                       onClick={() => {
                         if (!customerName.trim() || !productName.trim()) {
-                          alert("Lütfen müşteri adı ve ürün/proje bilgisini girin.");
+                          notifyWarning("Lütfen müşteri adı ve ürün/proje bilgisini girin.");
                           return;
                         }
                         setModalStep(2);

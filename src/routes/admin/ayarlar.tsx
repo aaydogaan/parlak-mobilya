@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
@@ -130,7 +131,7 @@ function AdminAyarlarPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (err: any) {
-      alert(err?.message || "Ayarlar kaydedilirken bir hata oluştu.");
+      notifyError(err, "Ayarlar kaydedilirken bir hata oluştu.");
     }
   }
 

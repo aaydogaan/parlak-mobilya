@@ -12,6 +12,8 @@ export interface BlogPostItem {
   image: string;
   views?: number;
   status?: "published" | "draft";
+  /** ISO tarih-saat; yalnızca veritabanından gelen yazılarda bulunur. */
+  updatedAt?: string;
 }
 
 export const migratedBlogPosts: BlogPostItem[] = [

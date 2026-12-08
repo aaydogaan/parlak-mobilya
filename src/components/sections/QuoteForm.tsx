@@ -12,6 +12,7 @@ type Props = {
 export function QuoteForm({ className, compact, defaultService }: Props) {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [startedAt] = useState(() => Date.now());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -35,6 +36,8 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
     try {
       await submitTalepServerFn({
         data: {
+          website: ((fd.get("website") as string) ?? "").trim() || undefined,
+          elapsedMs: Date.now() - startedAt,
           name,
           phone,
           email: email || undefined,
@@ -46,14 +49,23 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
       setSent(true);
     } catch (err: any) {
       console.error("Talep gönderim hatası:", err);
-      setErrorMessage(err?.message || "Talep gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+      setErrorMessage(
+        err?.message && err.message.length < 200
+          ? err.message
+          : "Talep gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz.",
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className={cn("rounded-xl bg-[#161210] border border-zinc-800 p-6 text-white md:p-8", className)}>
+    <div
+      className={cn(
+        "rounded-xl bg-[#161210] border border-zinc-800 p-6 text-white md:p-8",
+        className,
+      )}
+    >
       <h3
         className={cn(
           "font-display font-bold tracking-[-0.025em]",
@@ -73,8 +85,8 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
         <div className="mt-6 rounded-2xl bg-white/10 p-5 text-white/95">
           <p className="font-medium text-[16px] text-white">Talebiniz Alındı!</p>
           <p className="mt-2 text-[14.5px] leading-relaxed text-white/80">
-            En kısa sürede sizinle iletişime geçeceğiz. Dilerseniz hemen WhatsApp üzerinden projenizin
-            fotoğraf veya ölçülerini bize iletebilirsiniz.
+            En kısa sürede sizinle iletişime geçeceğiz. Dilerseniz hemen WhatsApp üzerinden
+            projenizin fotoğraf veya ölçülerini bize iletebilirsiniz.
           </p>
           <a
             href={site.whatsapp}
@@ -87,7 +99,16 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
           </a>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="mt-7 space-y-4">
+        <form onSubmit={onSubmit} className="relative mt-7 space-y-4">
+          {/* Bot tuzağı: insanlar görmez, botlar doldurur */}
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-px w-px opacity-0"
+          />
           <Field label="Adınız Soyadınız">
             <input
               required
@@ -108,12 +129,7 @@ export function QuoteForm({ className, compact, defaultService }: Props) {
             />
           </Field>
           <Field label="İlgilendiğiniz Hizmet / Proje">
-            <select
-              required
-              name="service"
-              className="field"
-              defaultValue={defaultService ?? ""}
-            >
+            <select required name="service" className="field" defaultValue={defaultService ?? ""}>
               <option value="" disabled>
                 Lütfen bir hizmet seçiniz
               </option>

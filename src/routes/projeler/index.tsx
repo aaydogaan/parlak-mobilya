@@ -4,6 +4,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
 import { getProjelerServerFn } from "@/lib/server/projeler";
 import { ArrowRight } from "lucide-react";
+import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const Route = createFileRoute("/projeler/")({
   loader: async () => {
@@ -13,14 +14,14 @@ export const Route = createFileRoute("/projeler/")({
   component: ProjectsIndexPage,
   head: () => ({
     meta: [
-      { title: "Konya Mobilya Projeleri | Tamamlanan Uygulamalar - Parlak Mobilya" },
+      { title: "Konya Mobilya Projeleri ve Uygulamalar | Parlak Mobilya" },
       {
         name: "description",
         content:
           "Konya mobilya projeleri: Özel ölçü mutfak dolabı, gardırop, vestiyer, TV ünitesi ve komple ev yenileme uygulamalarımızı inceleyin. Gerçek usta işçiliği.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Konya Mobilya Projeleri | Tamamlanan Uygulamalar - Parlak Mobilya" },
+      { property: "og:title", content: "Konya Mobilya Projeleri ve Uygulamalar | Parlak Mobilya" },
       {
         property: "og:description",
         content:
@@ -28,6 +29,14 @@ export const Route = createFileRoute("/projeler/")({
       },
       { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/projeler" },
+    ],
+    scripts: [
+      jsonLdScript(
+        breadcrumbJsonLd([
+          { name: "Ana Sayfa", path: "/" },
+          { name: "Projeler", path: "/projeler" },
+        ]),
+      ),
     ],
     links: [
       { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/projeler" },

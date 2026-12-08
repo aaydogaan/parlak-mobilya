@@ -114,9 +114,12 @@ export function BlogPostView({ post, otherPosts: propOtherPosts }: Props) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
-    description: post.metaDesc,
+    description: post.metaDesc.replace(/\s+/g, " ").trim(),
     datePublished: isoPublishedDate,
-    dateModified: isoPublishedDate,
+    dateModified:
+      post.updatedAt && post.updatedAt.slice(0, 10) > isoPublishedDate
+        ? post.updatedAt
+        : isoPublishedDate,
     image: post.image?.startsWith("http")
       ? post.image
       : `https://parlakmobilyadekorasyon.com${post.image || ""}`,

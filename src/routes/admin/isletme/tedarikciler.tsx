@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
@@ -161,7 +162,7 @@ function BizTedarikcilerPage() {
       setBundle(next);
       setModalOpen(false);
     } catch (err: any) {
-      alert(err?.message || "Tedarikçi kaydedilemedi.");
+      notifyError(err, "Tedarikçi kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -172,7 +173,7 @@ function BizTedarikcilerPage() {
       const next = await archiveBizSupplierServerFn({ data: { id: s.id, archived: !s.archived } });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "İşlem başarısız.");
+      notifyError(err, "İşlem başarısız.");
     }
   }
 
@@ -183,7 +184,7 @@ function BizTedarikcilerPage() {
       setBundle(next);
       setDeleteTarget(null);
     } catch (err: any) {
-      alert(err?.message || "Tedarikçi silinemedi.");
+      notifyError(err, "Tedarikçi silinemedi.");
     }
   }
 

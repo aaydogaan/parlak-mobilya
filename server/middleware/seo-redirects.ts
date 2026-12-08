@@ -112,6 +112,25 @@ export default async function seoRedirectsMiddleware(
     });
   }
 
+  // 1c. Admin subdomain must not serve the public site (duplicate content).
+  // Public page navigations are sent to the main domain; admin pages, server
+  // functions, API routes and static files (anything with an extension) stay.
+  if (
+    isAdminSubdomain &&
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/_") &&
+    !pathname.startsWith("/api/") &&
+    !/\.[a-z0-9]{2,5}$/i.test(pathname)
+  ) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: `https://parlakmobilyadekorasyon.com${pathname}${search}`,
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
+
   // 2. Immediately drop spam/hacked URLs with HTTP 410 Gone (Permanently Removed)
   // Googlebot prioritizes 410 over 404 to rapidly purge dead URLs from the index.
   if (isSpamRequest(url)) {

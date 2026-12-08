@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, formatWhatsAppUrl, todayIso, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
 import {
@@ -223,7 +224,7 @@ export function BizLedgerView({ type }: Props) {
       setBundle(next);
       setModalOpen(false);
     } catch (err: any) {
-      alert(err?.message || "Kayıt kaydedilemedi.");
+      notifyError(err, "Kayıt kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -263,7 +264,7 @@ export function BizLedgerView({ type }: Props) {
       setPaymentTarget(updatedList.find((x) => x.id === paymentTarget.id) || null);
       cancelEditPayment();
     } catch (err: any) {
-      alert(err?.message || "Ödeme kaydedilemedi.");
+      notifyError(err, "Ödeme kaydedilemedi.");
     } finally {
       setPaySaving(false);
     }
@@ -279,7 +280,7 @@ export function BizLedgerView({ type }: Props) {
         cancelEditPayment();
       }
     } catch (err: any) {
-      alert(err?.message || "Ödeme silinemedi.");
+      notifyError(err, "Ödeme silinemedi.");
     }
   }
 
@@ -290,7 +291,7 @@ export function BizLedgerView({ type }: Props) {
       });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "İşlem başarısız.");
+      notifyError(err, "İşlem başarısız.");
     }
   }
 
@@ -301,7 +302,7 @@ export function BizLedgerView({ type }: Props) {
       setBundle(next);
       setDeleteTarget(null);
     } catch (err: any) {
-      alert(err?.message || "Kayıt silinemedi.");
+      notifyError(err, "Kayıt silinemedi.");
     }
   }
 

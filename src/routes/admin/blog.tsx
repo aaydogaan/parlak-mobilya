@@ -10,7 +10,9 @@ import {
   deleteBlogPostServerFn,
   toggleBlogPostStatusServerFn,
 } from "@/lib/server/blog";
-import { uploadImageToR2ServerFn } from "@/lib/server/galeri";
+import { uploadAdminImage } from "@/lib/admin/imageUpload";
+import { notifyError, notifyWarning } from "@/lib/admin/notify";
+import { buildBlogMetaTitle, seoTitle } from "@/lib/seo";
 import {
   Plus,
   Search,
@@ -165,6 +167,7 @@ function AdminBlogPage() {
   const [formDate, setFormDate] = useState("");
   const [formStatus, setFormStatus] = useState<"published" | "draft">("published");
   const [formMetaDesc, setFormMetaDesc] = useState("");
+  const [formMetaTitle, setFormMetaTitle] = useState("");
   const [formImage, setFormImage] = useState("");
   const [formContentHtml, setFormContentHtml] = useState("");
   const [formViews, setFormViews] = useState<number>(0);
@@ -231,6 +234,7 @@ function AdminBlogPage() {
     setFormDate(getTurkishTodayDate());
     setFormStatus("published");
     setFormMetaDesc("");
+    setFormMetaTitle("");
     setFormImage("");
     setFormContentHtml(
       "<h2>Konu Başlığı</h2>\n<p>Buraya makalenizin detaylı içeriğini yazın. Paragraflar, alt başlıklar ve görseller ekleyebilirsiniz.</p>"
@@ -257,6 +261,9 @@ function AdminBlogPage() {
     setFormDate(post.date || getTurkishTodayDate());
     setFormStatus(post.status || "published");
     setFormMetaDesc(post.metaDesc || "");
+    // Otomatik üretilmiş başlıkları boş bırak; böylece başlık değişince SEO başlığı da güncellenir.
+    const autoTitles = [`${post.title} - Parlak Mobilya ve Dekorasyon`, buildBlogMetaTitle(post.title)];
+    setFormMetaTitle(post.metaTitle && !autoTitles.includes(post.metaTitle) ? post.metaTitle : "");
     setFormImage(post.image || "");
     setFormContentHtml(post.contentHtml || "");
     setFormViews(getPostViews(post));
@@ -275,52 +282,16 @@ function AdminBlogPage() {
     setCoverUploadError("");
 
     try {
-      // 1. Convert to WebP in browser using Canvas
-      const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      const ctx = canvas.getContext("2d");
-      if (ctx) ctx.drawImage(bitmap, 0, 0);
+      const res = await uploadAdminImage(file, { prefix: "kapak" });
 
-      const blob = await new Promise<Blob>((resolve) => {
-        canvas.toBlob((b) => resolve(b!), "image/webp", 0.92);
-      });
-
-      const base64Data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result as string;
-          resolve(res.split(",")[1]);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-
-      const cleanName = file.name
-        .replace(/\.[^/.]+$/, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-");
-      const fileName = `kapak-${cleanName}-${Date.now()}.webp`;
-
-      // 2. Upload to Cloudflare R2
-      const res = await uploadImageToR2ServerFn({
-        data: {
-          fileName,
-          base64Data,
-          contentType: "image/webp",
-          addToGallery: false,
-        },
-      });
-
-      if (res.success && res.url) {
+      if (res.url) {
         setFormImage(res.url);
       } else {
         throw new Error("Yükleme başarısız oldu");
       }
     } catch (err: any) {
       console.error("Kapak görseli yükleme hatası:", err);
-      setCoverUploadError("Görsel yüklenirken bir hata oluştu. Lütfen tekrar deneyin.");
+      setCoverUploadError(err?.message || "Görsel yüklenirken bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsUploadingCover(false);
       if (fileInputRef.current) {
@@ -333,7 +304,7 @@ function AdminBlogPage() {
   async function handleSavePost(e?: React.FormEvent) {
     if (e) e.preventDefault();
     if (!formTitle.trim()) {
-      alert("Lütfen makale başlığını girin.");
+      notifyWarning("Lütfen makale başlığını girin.");
       return;
     }
 
@@ -359,8 +330,9 @@ function AdminBlogPage() {
     const postToSave: BlogPostItem = {
       slug: finalSlug,
       title: formTitle.trim(),
-      metaTitle: `${formTitle.trim()} - Parlak Mobilya ve Dekorasyon`,
-      metaDesc: formMetaDesc.trim() || formTitle.trim(),
+      // Boş bırakılırsa sunucu başlıktan 60 karakteri aşmayan bir SEO başlığı üretir.
+      metaTitle: formMetaTitle.replace(/\s+/g, " ").trim(),
+      metaDesc: (formMetaDesc.trim() || formTitle.trim()).replace(/\s+/g, " "),
       date: finalDate,
       category: finalCategory,
       author: "Ahmet Parlak",
@@ -372,7 +344,9 @@ function AdminBlogPage() {
     };
 
     try {
-      const res = await saveBlogPostServerFn({ data: { post: postToSave } });
+      const res = await saveBlogPostServerFn({
+        data: { post: postToSave, originalSlug: editingSlug ?? undefined },
+      });
       if (res.success) {
         setPosts(res.posts);
         setBlogPosts(res.posts);
@@ -384,7 +358,7 @@ function AdminBlogPage() {
       }
     } catch (err) {
       console.error("Makale kaydedilirken hata:", err);
-      alert("Makale kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
+      notifyError(err, "Makale kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsSaving(false);
     }
@@ -430,7 +404,7 @@ function AdminBlogPage() {
       }
     } catch (err) {
       console.error("Silme hatası:", err);
-      alert("Makale silinirken hata oluştu.");
+      notifyError(err, "Makale silinirken hata oluştu.");
     } finally {
       setIsDeleting(false);
     }
@@ -438,9 +412,9 @@ function AdminBlogPage() {
 
   // Calculations for Google SERP Snippet
   const currentSlugPreview = formSlug.trim() ? generateSlug(formSlug) : generateSlug(formTitle || "yazi-basligi");
-  const serpTitle = formTitle.trim()
-    ? `${formTitle.trim()} - Parlak Mobilya ve Dekorasyon`
-    : "Makale Başlığı - Parlak Mobilya ve Dekorasyon";
+  const serpTitle = seoTitle(
+    formMetaTitle.trim() || buildBlogMetaTitle(formTitle.trim() || "Makale Başlığı"),
+  );
   const serpDesc =
     formMetaDesc.trim() ||
     "Google arama sonuçlarında ve blog kartlarında görünecek açıklama metni burada yer alacaktır...";
@@ -542,6 +516,12 @@ function AdminBlogPage() {
                   className="w-full bg-transparent font-mono text-[12.5px] text-zinc-900 focus:outline-none ml-1 font-medium"
                 />
               </div>
+              {editingSlug && formSlug && generateSlug(formSlug) !== editingSlug && (
+                <p className="text-[11.5px] text-amber-700">
+                  Adres değişiyor: eski adres (/blog/{editingSlug}) yeni adrese otomatik ve kalıcı
+                  olarak yönlendirilecek.
+                </p>
+              )}
             </div>
 
             <TipTapEditor
@@ -744,6 +724,25 @@ function AdminBlogPage() {
                 <span className={`text-[11px] font-medium ${descCharCount > 160 ? "text-amber-600" : "text-zinc-400"}`}>
                   {descCharCount}/160
                 </span>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11.5px] font-medium text-zinc-600">
+                    SEO başlığı <span className="text-zinc-400">(boş bırakılırsa otomatik)</span>
+                  </label>
+                  <span className={`text-[11px] font-medium ${serpTitle.length > 60 ? "text-amber-600" : "text-zinc-400"}`}>
+                    {serpTitle.length}/60
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={formMetaTitle}
+                  onChange={(e) => setFormMetaTitle(e.target.value)}
+                  placeholder={buildBlogMetaTitle(formTitle.trim() || "Makale Başlığı")}
+                  maxLength={120}
+                  className="w-full rounded-lg border border-zinc-300 px-2.5 py-2 text-[12.5px] text-zinc-900 focus:outline-none focus:border-zinc-900"
+                />
               </div>
 
               <textarea

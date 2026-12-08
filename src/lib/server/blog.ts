@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { migratedBlogPosts, type BlogPostItem } from "@/data/posts";
 import { adminAuthMiddleware } from "./security/auth";
+import { buildBlogMetaTitle } from "@/lib/seo";
 
 let blogMemoryCache: BlogPostItem[] | null = null;
 
@@ -19,6 +20,7 @@ function rowToPost(r: any): BlogPostItem {
     image: r.image || "/images/mutfak-dolaplari.webp",
     views: typeof r.views === "number" ? r.views : 0,
     status: (r.status as "published" | "draft") || "published",
+    updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
   };
 }
 
@@ -175,10 +177,49 @@ export const getBlogPostBySlugServerFn = createServerFn({ method: "POST" })
     return post;
   });
 
+class BlogSlugTakenError extends Error {
+  constructor() {
+    super("Bu adres (slug) başka bir yazıda kullanılıyor. Lütfen farklı bir adres girin.");
+    this.name = "BlogSlugTakenError";
+  }
+}
+
+async function ensureBlogRedirectsTable(sql: Awaited<ReturnType<typeof import("@/lib/db").getSql>>) {
+  await sql`CREATE TABLE IF NOT EXISTS blog_redirects (
+    from_slug TEXT PRIMARY KEY,
+    to_slug TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+}
+
+// Eski bir blog adresi için yeni adresi döner (yoksa null). Sadece yazı bulunamadığında çağrılır.
+export const getBlogRedirectServerFn = createServerFn({ method: "GET" })
+  .validator((d: { slug: string }) => z.object({ slug: z.string().min(1).max(160) }).parse(d))
+  .handler(async ({ data }): Promise<string | null> => {
+    try {
+      const { getSql } = await import("@/lib/db");
+      const sql = await getSql();
+      const rows = await sql<{ to_slug: string }>`
+        SELECT to_slug FROM blog_redirects WHERE from_slug = ${data.slug} LIMIT 1
+      `;
+      return rows[0]?.to_slug ?? null;
+    } catch {
+      return null;
+    }
+  });
+
 // Save (create or update) blog post - PROTECTED WITH ADMIN AUTH + CSRF
 export const saveBlogPostServerFn = createServerFn({ method: "POST" })
   .middleware([adminAuthMiddleware])
-  .validator((d: { post: unknown }) => BlogPostSchema.parse(d.post))
+  .validator((d: { post: unknown; originalSlug?: string }) => ({
+    ...BlogPostSchema.parse(d.post),
+    originalSlug: z
+      .string()
+      .max(160)
+      .regex(/^[a-z0-9-]*$/)
+      .optional()
+      .parse(d.originalSlug),
+  }))
   .handler(
     async ({
       data: postData,
@@ -189,15 +230,17 @@ export const saveBlogPostServerFn = createServerFn({ method: "POST" })
       const req = getServerRequest();
       const { sanitizeText, sanitizeBlogHtml } = await import("./security/sanitize");
       const { logAuditEvent } = await import("./security/audit");
-      const { syncSitemapFile } = await import("./sitemap");
 
       // Sanitize inputs to prevent Stored XSS
       const cleanSlug = sanitizeText(postData.slug, 160).toLowerCase();
       const cleanTitle = sanitizeText(postData.title, 250);
+      // Meta alanlarında satır sonu / fazla boşluk arama sonuçlarında bozuk görünür.
+      const oneLine = (v: string) => v.replace(/\s+/g, " ").trim();
       const cleanMetaTitle = postData.metaTitle
-        ? sanitizeText(postData.metaTitle, 300)
-        : `${cleanTitle} - Parlak Mobilya ve Dekorasyon`;
-      const cleanMetaDesc = postData.metaDesc ? sanitizeText(postData.metaDesc, 500) : "";
+        ? oneLine(sanitizeText(postData.metaTitle, 300))
+        : buildBlogMetaTitle(cleanTitle);
+      const cleanMetaDesc = postData.metaDesc ? oneLine(sanitizeText(postData.metaDesc, 500)) : "";
+      const originalSlug = postData.originalSlug?.trim() || "";
       const cleanDate = postData.date ? sanitizeText(postData.date, 60) : "Bugün";
       const cleanCategory = postData.category ? sanitizeText(postData.category, 80) : "Duyurular";
       const cleanAuthor = "Ahmet Parlak";
@@ -212,6 +255,21 @@ export const saveBlogPostServerFn = createServerFn({ method: "POST" })
       try {
         const { getSql } = await import("@/lib/db");
         const sql = await getSql();
+
+        // Adres (slug) değiştiyse: yeni yazı açmak yerine mevcut kaydın adresini
+        // değiştir ve eski adresi yeni adrese kalıcı (301) yönlendir.
+        if (originalSlug && originalSlug !== cleanSlug) {
+          const taken = await sql`SELECT 1 FROM blog_posts WHERE slug = ${cleanSlug} LIMIT 1`;
+          if (taken.length > 0) {
+            throw new BlogSlugTakenError();
+          }
+          await sql`UPDATE blog_posts SET slug = ${cleanSlug}, updated_at = now() WHERE slug = ${originalSlug}`;
+          await ensureBlogRedirectsTable(sql);
+          await sql`DELETE FROM blog_redirects WHERE from_slug = ${cleanSlug}`;
+          await sql`UPDATE blog_redirects SET to_slug = ${cleanSlug} WHERE to_slug = ${originalSlug}`;
+          await sql`INSERT INTO blog_redirects (from_slug, to_slug) VALUES (${originalSlug}, ${cleanSlug})
+            ON CONFLICT (from_slug) DO UPDATE SET to_slug = EXCLUDED.to_slug`;
+        }
 
         await sql`INSERT INTO blog_posts (
           slug, title, meta_title, meta_desc, date, category, author, read_time, content_html, image, status, views, updated_at
@@ -241,9 +299,8 @@ export const saveBlogPostServerFn = createServerFn({ method: "POST" })
           req,
         });
 
-        // Keep sitemap.xml in sync whenever an article is created or updated
-        syncSitemapFile().catch((err) => console.warn("[blog] sitemap sync failed:", err));
       } catch (dbErr) {
+        if (dbErr instanceof BlogSlugTakenError) throw dbErr;
         console.error("[blog] DB save error:", dbErr);
         throw new Error("Makale veritabanına kaydedilirken bir hata oluştu.");
       }
@@ -282,7 +339,6 @@ export const deleteBlogPostServerFn = createServerFn({ method: "POST" })
       const { getServerRequest } = await import("./security/cookies");
       const req = getServerRequest();
       const { logAuditEvent } = await import("./security/audit");
-      const { syncSitemapFile } = await import("./sitemap");
 
       try {
         const { getSql } = await import("@/lib/db");
@@ -298,8 +354,6 @@ export const deleteBlogPostServerFn = createServerFn({ method: "POST" })
           req,
         });
 
-        // Keep sitemap.xml in sync after deletion
-        syncSitemapFile().catch((err) => console.warn("[blog] sitemap sync failed:", err));
       } catch (err) {
         console.error("[blog] DB delete error:", err);
         throw new Error("Makale silinirken bir hata oluştu.");
@@ -326,7 +380,6 @@ export const toggleBlogPostStatusServerFn = createServerFn({ method: "POST" })
       const { getServerRequest } = await import("./security/cookies");
       const req = getServerRequest();
       const { logAuditEvent } = await import("./security/audit");
-      const { syncSitemapFile } = await import("./sitemap");
 
       try {
         const { getSql } = await import("@/lib/db");
@@ -343,8 +396,6 @@ export const toggleBlogPostStatusServerFn = createServerFn({ method: "POST" })
           req,
         });
 
-        // Keep sitemap.xml in sync after draft/published status toggle
-        syncSitemapFile().catch((err) => console.warn("[blog] sitemap sync failed:", err));
       } catch (err) {
         console.error("[blog] DB status toggle error:", err);
         throw new Error("Makale durumu güncellenirken bir hata oluştu.");

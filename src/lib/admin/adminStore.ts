@@ -220,11 +220,11 @@ export const useAdminStore = create<AdminState>()(
         set((state) => ({ settings: { ...state.settings, ...newSettings } })),
     }),
     {
-      name: "parlak-mobilya-admin-storage-v5",
+      name: "parlak-mobilya-admin-storage-v6",
       // SECURITY: Exclude all authentication and user state from localStorage!
+      // Projeler her zaman sunucudan yüklenir; tarayıcıda eski kopya tutulmaz.
       partialize: (state) => ({
         settings: state.settings,
-        projeler: state.projeler,
       }),
     }
   )

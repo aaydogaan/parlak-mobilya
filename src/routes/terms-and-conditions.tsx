@@ -8,14 +8,22 @@ export const Route = createFileRoute("/terms-and-conditions")({
   head: () => ({
     meta: [
       { title: "Kullanım Şartları - Parlak Mobilya ve Dekorasyon" },
-      { name: "robots", content: "noindex, nofollow" },
+      {
+        name: "description",
+        content:
+          "Parlak Mobilya ve Dekorasyon web sitesinin kullanım şartları ve hizmet kapsamına ilişkin bilgiler.",
+      },
+      { name: "robots", content: "noindex, follow" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/terms-and-conditions" },
     ],
   }),
 });
 
 function TermsPage() {
   return (
-    <SiteLayout title="Terms & conditions">
+    <SiteLayout title="Kullanım Şartları">
       <section className="bg-white py-16 md:py-20">
         <div className="container-site">
           <LegalAccordion items={termsSections} intro={legalIntro} />

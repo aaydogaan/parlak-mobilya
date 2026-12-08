@@ -375,6 +375,22 @@ export function grokOgHeadTags({
   return tags;
 }
 
+/** Lower-cased property/name of a <meta> tag, or "" if it has none. */
+function shareMetaKeyOf(tag) {
+  const match = /\b(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(tag);
+  return match ? String(match[1]).toLowerCase() : "";
+}
+
+/** Share-card meta keys (og:title, twitter:card, …) the page already declares. */
+export function shareMetaKeysIn(html) {
+  const keys = new Set();
+  for (const tag of String(html).match(/<meta\b[^>]*>/gi) ?? []) {
+    const key = shareMetaKeyOf(tag);
+    if (SHARE_META_KEYS.has(key)) keys.add(key);
+  }
+  return keys;
+}
+
 export function stripShareMetaTags(html) {
   return String(html).replace(/<meta\b[^>]*>/gi, (tag) => {
     const attrs = [...tag.matchAll(/\b(?:property|name)\s*=\s*["']([^"']+)["']/gi)];
@@ -432,7 +448,12 @@ export function injectGrokPwaHead(html, ctx = {}) {
     host,
     documentTitle,
   );
-  let next = stripShareMetaTags(html);
+  // site.json `preservePageMeta: true`: the page's own og:/twitter: tags win;
+  // only share tags the page does not declare are filled in from the platform.
+  // This lets every blog post / project be shared with its own title and image.
+  const preservePageMeta = Boolean(site.preservePageMeta);
+  const pageShareKeys = preservePageMeta ? shareMetaKeysIn(html) : new Set();
+  let next = preservePageMeta ? html : stripShareMetaTags(html);
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
@@ -442,10 +463,15 @@ export function injectGrokPwaHead(html, ctx = {}) {
     })
     .map(([, tag]) => tag);
 
-  next = insertAfterHeadOpen(
-    next,
-    grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
-  );
+  const ogTags = grokOgHeadTags({ host, appName, site, documentTitle, cwd }).filter((tag) => {
+    if (!preservePageMeta) return true;
+    const key = shareMetaKeyOf(tag);
+    if (pageShareKeys.has(key)) return false;
+    // A page-supplied og:image has unknown dimensions; don't claim 1200x630 for it.
+    if (key.startsWith("og:image:") && pageShareKeys.has("og:image")) return false;
+    return true;
+  });
+  next = insertAfterHeadOpen(next, ogTags.join(""));
 
   if (!next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));

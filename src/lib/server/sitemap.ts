@@ -1,7 +1,5 @@
 import { allProjectsList } from "../../data/projects.ts";
 import { migratedBlogPosts } from "../../data/posts.ts";
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 
 export interface SitemapUrl {
   loc: string;
@@ -11,6 +9,9 @@ export interface SitemapUrl {
 }
 
 const BASE_URL = "https://parlakmobilyadekorasyon.com";
+
+/** Sabit sayfaların (hakkımızda, iletişim, hizmetler…) içeriği en son ne zaman değişti. */
+const STATIC_PAGES_UPDATED = "2026-12-08";
 
 function parseTurkishDateToIso(dateStr?: string, fallback: string = new Date().toISOString().split("T")[0]): string {
   if (!dateStr) return fallback;
@@ -38,21 +39,10 @@ function parseTurkishDateToIso(dateStr?: string, fallback: string = new Date().t
 export async function generateSitemapXml(): Promise<string> {
   const today = new Date().toISOString().split("T")[0];
 
-  // 1. Core Indexable Pages (Excludes noindex legal pages)
-  const staticPages: SitemapUrl[] = [
-    { loc: `${BASE_URL}/`, lastmod: today },
-    { loc: `${BASE_URL}/hakkimizda`, lastmod: today },
-    { loc: `${BASE_URL}/iletisim`, lastmod: today },
-    { loc: `${BASE_URL}/galeri`, lastmod: today },
-    { loc: `${BASE_URL}/hizmetler`, lastmod: today },
-    { loc: `${BASE_URL}/projeler`, lastmod: today },
-    { loc: `${BASE_URL}/blog`, lastmod: today },
-  ];
-
   // 2. Dynamic Projects from Database (fallback to static allProjectsList)
   let projectPages: SitemapUrl[] = allProjectsList.map((p) => ({
     loc: `${BASE_URL}/projeler/${p.slug}`,
-    lastmod: today,
+    lastmod: STATIC_PAGES_UPDATED,
   }));
   try {
     const { getSql } = await import("../db.ts");
@@ -63,7 +53,9 @@ export async function generateSitemapXml(): Promise<string> {
     if (projectRows && projectRows.length > 0) {
       projectPages = projectRows.map((p) => ({
         loc: `${BASE_URL}/projeler/${p.slug}`,
-        lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split("T")[0] : today,
+        lastmod: p.updated_at
+          ? new Date(p.updated_at).toISOString().split("T")[0]
+          : STATIC_PAGES_UPDATED,
       }));
     }
   } catch {
@@ -141,6 +133,22 @@ export async function generateSitemapXml(): Promise<string> {
     };
   });
 
+  // 1. Sabit sayfalar. lastmod her gün "bugün" yazılmaz (Google buna güvenmeyi bırakır):
+  // liste sayfaları içeriklerinin en son güncellenme tarihini, diğerleri sabit tarihi alır.
+  const latest = (dates: (string | undefined)[]) =>
+    dates.filter((d): d is string => Boolean(d)).sort().at(-1) ?? STATIC_PAGES_UPDATED;
+  const latestProject = latest(projectPages.map((p) => p.lastmod));
+  const latestPost = latest(blogPages.map((p) => p.lastmod));
+  const staticPages: SitemapUrl[] = [
+    { loc: `${BASE_URL}/`, lastmod: latest([STATIC_PAGES_UPDATED, latestProject, latestPost]) },
+    { loc: `${BASE_URL}/hakkimizda`, lastmod: STATIC_PAGES_UPDATED },
+    { loc: `${BASE_URL}/iletisim`, lastmod: STATIC_PAGES_UPDATED },
+    { loc: `${BASE_URL}/galeri`, lastmod: STATIC_PAGES_UPDATED },
+    { loc: `${BASE_URL}/hizmetler`, lastmod: STATIC_PAGES_UPDATED },
+    { loc: `${BASE_URL}/projeler`, lastmod: latest([STATIC_PAGES_UPDATED, latestProject]) },
+    { loc: `${BASE_URL}/blog`, lastmod: latest([STATIC_PAGES_UPDATED, latestPost]) },
+  ];
+
   const allUrls = [...staticPages, ...projectPages, ...blogPages];
 
   const urlEntries = allUrls
@@ -155,19 +163,4 @@ export async function generateSitemapXml(): Promise<string> {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlEntries}
 </urlset>`;
-}
-
-/**
- * Synchronizes public/sitemap.xml file with latest database content.
- * Safe against read-only filesystem environments.
- */
-export async function syncSitemapFile(): Promise<void> {
-  try {
-    const xml = await generateSitemapXml();
-    const publicSitemapPath = resolve(process.cwd(), "public", "sitemap.xml");
-    writeFileSync(publicSitemapPath, xml, "utf-8");
-    console.log(`[sitemap] Successfully synced public/sitemap.xml with live database posts.`);
-  } catch (err) {
-    console.warn("[sitemap] Failed to write sitemap to disk:", err);
-  }
 }

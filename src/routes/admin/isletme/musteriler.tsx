@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { formatTL, formatTrDate, formatWhatsAppUrl, useBizBundle, useBodyScrollLock } from "@/lib/admin/useBizBundle";
@@ -176,7 +177,7 @@ function BizMusterilerPage() {
       setBundle(next);
       setModalOpen(false);
     } catch (err: any) {
-      alert(err?.message || "Müşteri kaydedilemedi.");
+      notifyError(err, "Müşteri kaydedilemedi.");
     } finally {
       setSaving(false);
     }
@@ -187,7 +188,7 @@ function BizMusterilerPage() {
       const next = await archiveBizCustomerServerFn({ data: { id: c.id, archived: !c.archived } });
       setBundle(next);
     } catch (err: any) {
-      alert(err?.message || "İşlem başarısız.");
+      notifyError(err, "İşlem başarısız.");
     }
   }
 
@@ -199,7 +200,7 @@ function BizMusterilerPage() {
       setBundle(next);
       setDeleteTarget(null);
     } catch (err: any) {
-      alert(err?.message || "Müşteri silinemedi.");
+      notifyError(err, "Müşteri silinemedi.");
     } finally {
       setDeleting(false);
     }

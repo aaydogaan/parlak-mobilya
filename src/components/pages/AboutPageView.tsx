@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LazyVideo } from "@/components/media/LazyVideo";
 import { Play, X, Award, Eye, ShieldCheck, HeartHandshake, Compass, CheckCircle2 } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Header } from "@/components/layout/Header";
@@ -96,18 +97,7 @@ export function AboutPageView() {
           {/* Video Kapsayıcısı */}
           <div className="relative z-10 w-full max-w-[1240px] mx-auto px-4 sm:px-6 pb-12 sm:pb-16 md:pb-20">
             <div className="relative aspect-[16/10] sm:aspect-[1.6/1] w-full rounded-2xl overflow-hidden border border-black/10 bg-[#1c140d]">
-              <video
-                src="/videos/konya_parlak_mobilya_dekorasyon.mp4"
-                loop
-                muted
-                playsInline
-                autoPlay
-                preload="none"
-                poster="/images/DSCF4566-2-scaled.webp"
-                className="w-full h-full object-cover"
-              >
-                <track kind="captions" src="data:text/vtt,WEBVTT" label="Türkçe" default />
-              </video>
+              <LazyVideo src="/videos/konya_parlak_mobilya_dekorasyon.mp4" poster="/images/DSCF4566-2-scaled.webp" className="w-full h-full object-cover" />
 
               <button
                 type="button"

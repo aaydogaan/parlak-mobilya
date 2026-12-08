@@ -23,13 +23,18 @@ export const Route = createFileRoute("/")({
   component: Home,
   head: () => ({
     meta: [
-      { title: "Konya Mobilya & Özel Ölçü Mutfak Dolabı İmalatı | Parlak Mobilya" },
+      { title: "Konya Özel Ölçü Mobilya & Mutfak Dolabı | Parlak Mobilya" },
       {
         name: "description",
         content:
-          "Konya mobilya ve özel imalat atölyesi Parlak Mobilya; 1984'ten bu yana Selçuklu, Meram ve Karatay'da özel ölçü mutfak dolapları, gardırop, vestiyer, TV ünitesi ve anahtar teslim ev yenileme çözümleri sunar.",
+          "Konya'da 1984'ten beri özel ölçü mutfak dolabı, gardırop, vestiyer, TV ünitesi ve komple ev yenileme. Selçuklu, Meram ve Karatay'da ücretsiz keşif.",
       },
-      { property: "og:title", content: "Konya Mobilya & Özel Ölçü Mutfak Dolabı İmalatı | Parlak Mobilya" },
+      { property: "og:title", content: "Konya Özel Ölçü Mobilya & Mutfak Dolabı | Parlak Mobilya" },
+      {
+        property: "og:description",
+        content:
+          "Konya'da 1984'ten beri özel ölçü mutfak dolabı, gardırop, vestiyer, TV ünitesi ve komple ev yenileme. Selçuklu, Meram ve Karatay'da ücretsiz keşif.",
+      },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/" },
     ],
     links: [

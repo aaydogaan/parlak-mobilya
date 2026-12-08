@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LazyVideo } from "@/components/media/LazyVideo";
 
 export function Hero() {
   return (
@@ -19,18 +20,12 @@ export function Hero() {
         </picture>
 
         {/* Masaüstünde video arka plan */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="none"
+        <LazyVideo
+          src="/videos/konya_parlak_mobilya_dekorasyon.mp4"
           poster="/images/DSCF4566-2-scaled.webp"
+          desktopOnly
           className="absolute inset-0 w-full h-full object-cover object-center hidden md:block"
-        >
-          <source src="/videos/konya_parlak_mobilya_dekorasyon.mp4" type="video/mp4" />
-          <track kind="captions" src="data:text/vtt,WEBVTT" label="Türkçe" default />
-        </video>
+        />
 
         {/* Karartma Katmanı */}
         <div

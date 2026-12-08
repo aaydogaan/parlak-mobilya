@@ -4,6 +4,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
 import { getBlogPostsServerFn } from "@/lib/server/blog";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
+import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/")({
   loader: async () => {
@@ -13,14 +14,14 @@ export const Route = createFileRoute("/blog/")({
   component: BlogIndexPage,
   head: () => ({
     meta: [
-      { title: "Konya Mobilya & Mutfak Dolabı Rehberi | Blog - Parlak Mobilya" },
+      { title: "Konya Mobilya ve Mutfak Dolabı Rehberi | Parlak Mobilya" },
       {
         name: "description",
         content:
           "Konya mobilya, mutfak dolabı fiyatları, gardırop ve dekorasyon rehberleri. 40 yıllık zanaat tecrübesiyle Ahmet Usta'dan uzman tavsiyeleri.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Konya Mobilya & Mutfak Dolabı Rehberi | Blog - Parlak Mobilya" },
+      { property: "og:title", content: "Konya Mobilya ve Mutfak Dolabı Rehberi | Parlak Mobilya" },
       {
         property: "og:description",
         content:
@@ -28,6 +29,14 @@ export const Route = createFileRoute("/blog/")({
       },
       { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/blog" },
+    ],
+    scripts: [
+      jsonLdScript(
+        breadcrumbJsonLd([
+          { name: "Ana Sayfa", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ]),
+      ),
     ],
     links: [
       { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/blog" },

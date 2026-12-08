@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { notifyError } from "@/lib/admin/notify";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminStore } from "@/lib/admin/adminStore";
+import { uploadAdminImage } from "@/lib/admin/imageUpload";
 import {
   getGaleriImagesServerFn,
-  uploadImageToR2ServerFn,
   deleteGaleriImageServerFn,
   deleteGaleriImagesBulkServerFn,
   addGaleriImageServerFn,
@@ -128,47 +129,6 @@ function AdminGaleriPage() {
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
   }
 
-  // Convert any image (JPG/PNG/WebP) to high-quality compressed WebP via Canvas
-  async function convertFileToWebP(
-    file: File
-  ): Promise<{ blob: Blob; fileName: string; size: number }> {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) throw new Error("Canvas context oluşturulamadı");
-
-    ctx.drawImage(bitmap, 0, 0);
-
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) => {
-          if (b) resolve(b);
-          else reject(new Error("WebP formatına dönüştürülemedi"));
-        },
-        "image/webp",
-        0.92
-      );
-    });
-
-    const originalName =
-      file.name.substring(0, file.name.lastIndexOf(".")) || file.name;
-    const cleanName = originalName
-      .toLowerCase()
-      .replace(/[^a-z0-9ğüşıöç]+/g, "-")
-      .replace(/ğ/g, "g")
-      .replace(/ü/g, "u")
-      .replace(/ş/g, "s")
-      .replace(/ı/g, "i")
-      .replace(/ö/g, "o")
-      .replace(/ç/g, "c")
-      .replace(/^-+|-+$/g, "");
-
-    const webpFileName = `${cleanName || "foto"}.webp`;
-    return { blob, fileName: webpFileName, size: blob.size };
-  }
-
   // Process and upload a list of files
   async function handleFilesUpload(files: FileList | File[]) {
     const fileArray = Array.from(files).filter((f) =>
@@ -193,38 +153,17 @@ function AdminGaleriPage() {
       setUploadQueue((prev) => [newItem, ...prev]);
 
       try {
-        const { blob, fileName, size } = await convertFileToWebP(file);
-
         setUploadQueue((prev) =>
-          prev.map((item) =>
-            item.id === queueId
-              ? {
-                  ...item,
-                  convertedSize: formatBytes(size),
-                  status: "uploading",
-                }
-              : item
-          )
+          prev.map((item) => (item.id === queueId ? { ...item, status: "uploading" } : item)),
         );
 
-        const base64Data = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const res = reader.result as string;
-            const base64 = res.split(",")[1];
-            resolve(base64);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-
-        const response = await uploadImageToR2ServerFn({
-          data: {
-            fileName,
-            base64Data,
-            contentType: "image/webp",
-          },
-        });
+        const uploaded = await uploadAdminImage(file, { addToGallery: true });
+        const response = { success: true, url: uploaded.url, images: uploaded.images };
+        setUploadQueue((prev) =>
+          prev.map((item) =>
+            item.id === queueId ? { ...item, convertedSize: formatBytes(uploaded.size) } : item,
+          ),
+        );
 
         if (response.success && response.url) {
           setImages(response.images);
@@ -373,7 +312,7 @@ function AdminGaleriPage() {
       setReorderMode(false);
     } catch (err) {
       console.error("Sıralama kaydedilirken hata:", err);
-      alert("Sıralama kaydedilirken bir hata oluştu.");
+      notifyError(err, "Sıralama kaydedilirken bir hata oluştu.");
     } finally {
       setIsSavingOrder(false);
     }

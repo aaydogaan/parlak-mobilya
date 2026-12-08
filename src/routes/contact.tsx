@@ -1,21 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ContactPageView } from "@/components/pages/ContactPageView";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Eski adres: kalıcı olarak Türkçe sayfaya yönlendirilir (kopya içerik oluşmasın).
 export const Route = createFileRoute("/contact")({
-  component: ContactPageView,
-  head: () => ({
-    meta: [
-      { title: "İletişim - Parlak Mobilya ve Dekorasyon" },
-      {
-        name: "description",
-        content:
-          "Konya merkez, Selçuklu, Meram ve Karatay'da özel ölçü mobilya çözümleri için Parlak Mobilya ve Dekorasyon ile iletişime geçin. Ücretsiz keşif ve fiyat teklifi alın.",
-      },
-      { property: "og:title", content: "İletişim - Parlak Mobilya ve Dekorasyon" },
-      { property: "og:url", content: "https://parlakmobilyadekorasyon.com/iletisim" },
-    ],
-    links: [
-      { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/iletisim" },
-    ],
-  }),
+  beforeLoad: () => {
+    throw redirect({ to: "/iletisim", statusCode: 301 });
+  },
+  component: () => null,
 });

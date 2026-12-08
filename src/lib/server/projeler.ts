@@ -4,7 +4,6 @@ import { allProjectsList, getProjectBySlug, type ProjectDetail } from "@/data/pr
 import { adminAuthMiddleware } from "./security/auth";
 import { logAuditEvent } from "./security/audit";
 import { sanitizeText } from "./security/sanitize";
-import { syncSitemapFile } from "./sitemap";
 
 let projectsMemoryCache: ProjectDetail[] | null = null;
 
@@ -48,9 +47,9 @@ const ProjectSchema = z.object({
   category: z.string().min(2).max(120),
   heroImage: z.string().max(500).optional(),
   specs: z.record(z.string(), z.string()).optional(),
-  gallery: z.array(z.string().max(500)).max(50).optional(),
-  paragraphs: z.array(z.string().max(4000)).max(30).optional(),
-  headings: z.array(z.string().max(300)).max(30).optional(),
+  gallery: z.array(z.string().max(500)).max(300).optional(),
+  paragraphs: z.array(z.string().max(4000)).max(200).optional(),
+  headings: z.array(z.string().max(300)).max(100).optional(),
   faqs: z
     .array(
       z.object({
@@ -58,7 +57,7 @@ const ProjectSchema = z.object({
         answer: z.string().max(2000),
       }),
     )
-    .max(20)
+    .max(50)
     .optional(),
 });
 
@@ -240,7 +239,6 @@ export const saveProjeServerFn = createServerFn({ method: "POST" })
           req,
         });
 
-        syncSitemapFile().catch((err) => console.warn("[projeler] sitemap sync failed:", err));
       } catch (err) {
         console.error("[projeler] DB save error:", err);
         throw new Error("Proje veritabanına kaydedilirken bir hata oluştu.");
@@ -278,7 +276,6 @@ export const deleteProjeServerFn = createServerFn({ method: "POST" })
           req,
         });
 
-        syncSitemapFile().catch((err) => console.warn("[projeler] sitemap sync failed:", err));
       } catch (err) {
         console.error("[projeler] DB delete error:", err);
         throw new Error("Proje silinirken bir hata oluştu.");

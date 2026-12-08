@@ -1,26 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ServicesPageView } from "@/components/pages/ServicesPageView";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Eski adres: kalıcı olarak Türkçe sayfaya yönlendirilir (kopya içerik oluşmasın).
 export const Route = createFileRoute("/urunler")({
-  component: UrunlerPage,
-  head: () => ({
-    meta: [
-      { title: "Ürünler & Modeller - Parlak Mobilya ve Dekorasyon" },
-      {
-        name: "description",
-        content:
-          "Konya mutfak dolapları, gardıroplar, vestiyerler ve özel ölçü ahşap mobilya modellerimizi inceleyin.",
-      },
-      { property: "og:title", content: "Ürünler & Modeller - Parlak Mobilya ve Dekorasyon" },
-      { property: "og:url", content: "https://parlakmobilyadekorasyon.com/hizmetler" },
-    ],
-    links: [
-      { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/hizmetler" },
-    ],
-  }),
+  beforeLoad: () => {
+    throw redirect({ to: "/hizmetler", statusCode: 301 });
+  },
+  component: () => null,
 });
-
-function UrunlerPage() {
-  return <ServicesPageView />;
-}
-

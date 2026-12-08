@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { LazyVideo } from "@/components/media/LazyVideo";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { getGaleriImagesServerFn } from "@/lib/server/galeri";
-
+import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
 
 export const Route = createFileRoute("/galeri")({
   loader: async () => {
@@ -14,14 +15,14 @@ export const Route = createFileRoute("/galeri")({
   component: GaleriPage,
   head: () => ({
     meta: [
-      { title: "Konya Mobilya Fotoğraf Galerisi | Atölye ve İmalat - Parlak Mobilya" },
+      { title: "Konya Mobilya Fotoğraf Galerisi | Parlak Mobilya" },
       {
         name: "description",
         content:
           "Konya'da üretilen gerçek mutfak dolabı, gardırop, vestiyer ve ahşap mobilya imalat fotoğraflarını inceleyin. 40 yıllık zanaat uygulamaları.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Konya Mobilya Fotoğraf Galerisi | Atölye ve İmalat - Parlak Mobilya" },
+      { property: "og:title", content: "Konya Mobilya Fotoğraf Galerisi | Parlak Mobilya" },
       {
         property: "og:description",
         content:
@@ -30,9 +31,15 @@ export const Route = createFileRoute("/galeri")({
       { property: "og:image", content: "https://parlakmobilyadekorasyon.com/og.jpg" },
       { property: "og:url", content: "https://parlakmobilyadekorasyon.com/galeri" },
     ],
-    links: [
-      { rel: "canonical", href: "https://parlakmobilyadekorasyon.com/galeri" },
+    scripts: [
+      jsonLdScript(
+        breadcrumbJsonLd([
+          { name: "Ana Sayfa", path: "/" },
+          { name: "Galeri", path: "/galeri" },
+        ]),
+      ),
     ],
+    links: [{ rel: "canonical", href: "https://parlakmobilyadekorasyon.com/galeri" }],
   }),
 });
 
@@ -67,29 +74,57 @@ function GaleriPage() {
         <div className="container-site max-w-[1140px]">
           <div className="overflow-hidden rounded-xl border border-zinc-200 bg-[#18120e]">
             <div className="aspect-video w-full">
-              <video
+              <LazyVideo
                 src="/videos/konya_parlak_mobilya_dekorasyon.mp4"
-                loop
-                muted
-                playsInline
-                autoPlay
-                preload="none"
                 poster="/images/DSCF4566-2-scaled.webp"
-                disablePictureInPicture
-                disableRemotePlayback
                 className="h-full w-full object-cover pointer-events-none"
-              >
-                <track kind="captions" src="data:text/vtt,WEBVTT" label="Türkçe" default />
-              </video>
+              />
             </div>
             <div className="p-5 sm:p-7 border-t border-white/10 text-white">
               <h2 className="font-display text-[20px] md:text-[24px] font-bold">
                 Parlak Mobilya &amp; Dekorasyon Atölye ve Üretim Hikayesi
               </h2>
               <p className="mt-1.5 text-[14px] text-white/75 leading-relaxed max-w-[720px]">
-                Konya Horozluhan Mahallesi&apos;ndeki atölyemizde ahşabın ham halinden son montaj anına kadar her detayda titizlikle çalışıyoruz.
+                Konya Horozluhan Mahallesi&apos;ndeki atölyemizde ahşabın ham halinden son montaj
+                anına kadar her detayda titizlikle çalışıyoruz.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Galeri tanıtım metni */}
+      <section className="bg-white pt-4">
+        <div className="container-site max-w-[1140px]">
+          <div className="grid gap-6 md:grid-cols-2 text-[15px] leading-relaxed text-zinc-700">
+            <p>
+              Bu galeride Konya&apos;nın Selçuklu, Meram ve Karatay ilçelerinde ürettiğimiz ve
+              montajını yaptığımız gerçek işlerin fotoğrafları yer alıyor. Mutfak dolabı, gardırop,
+              vestiyer, TV ünitesi ve çocuk odası gibi her mobilya, ölçü alındıktan sonra kendi
+              atölyemizde ölçüye özel olarak üretiliyor; fotoğraflardaki her parça stok ürün değil,
+              o eve göre tasarlanmış bir çalışma.
+            </p>
+            <p>
+              Beğendiğiniz bir uygulamanın malzeme, kapak ve donanım detaylarını{" "}
+              <Link
+                to="/projeler"
+                className="font-semibold text-zinc-900 underline underline-offset-2"
+              >
+                projeler
+              </Link>{" "}
+              sayfamızda inceleyebilir, kendi mekânınız için{" "}
+              <Link
+                to="/iletisim"
+                className="font-semibold text-zinc-900 underline underline-offset-2"
+              >
+                ücretsiz keşif ve fiyat teklifi
+              </Link>{" "}
+              isteyebilirsiniz. Fiyatları etkileyen etkenleri merak ediyorsanız{" "}
+              <Link to="/blog" className="font-semibold text-zinc-900 underline underline-offset-2">
+                blog yazılarımıza
+              </Link>{" "}
+              göz atabilirsiniz.
+            </p>
           </div>
         </div>
       </section>
@@ -140,9 +175,14 @@ function GaleriPage() {
             <ChevronLeft className="size-6" />
           </button>
 
-          <div className="relative max-h-[88vh] max-w-[88vw] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative max-h-[88vh] max-w-[88vw] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="w-full flex items-center justify-between text-white/80 text-[13px] mb-3 px-1">
-              <span>{selectedIndex + 1} / {images.length}</span>
+              <span>
+                {selectedIndex + 1} / {images.length}
+              </span>
               <button
                 type="button"
                 onClick={() => setSelectedIndex(null)}

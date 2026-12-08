@@ -15,7 +15,20 @@ const TalepInputSchema = z.object({
   category: z.string().max(100).optional(),
   message: z.string().max(2000).optional(),
   estimatedBudget: z.string().max(100).optional(),
+  // Spam koruması: gizli alan (botlar doldurur) ve formun doldurulma süresi.
+  website: z.string().max(200).optional(),
+  elapsedMs: z.number().int().min(0).max(86_400_000).optional(),
 });
+
+/** Karıştırılmayan karakterlerle 6 haneli takip kodu (ör. TLP-7KQ4ZD). */
+async function newTrackingId(): Promise<string> {
+  const { randomBytes } = await import("node:crypto");
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(6);
+  let code = "";
+  for (const b of bytes) code += alphabet[b % alphabet.length];
+  return `TLP-${code}`;
+}
 
 function rowToTalep(r: any): TalepItem {
   const dateStr = r.created_at
@@ -44,6 +57,13 @@ function rowToTalep(r: any): TalepItem {
   };
 }
 
+class TalepRateLimitError extends Error {
+  constructor() {
+    super("Kısa sürede çok fazla talep gönderildi. Lütfen biraz sonra tekrar deneyin veya bizi doğrudan arayın.");
+    this.name = "TalepRateLimitError";
+  }
+}
+
 // Public Submission Endpoint (Rate-Limited & Validated)
 export const submitTalepServerFn = createServerFn({ method: "POST" })
   .validator((d: unknown) => TalepInputSchema.parse(d))
@@ -66,7 +86,12 @@ export const submitTalepServerFn = createServerFn({ method: "POST" })
     const cleanMessage = sanitizeText(data.message || "", 2000);
     const cleanBudget = data.estimatedBudget ? sanitizeText(data.estimatedBudget, 100) : null;
 
-    const trackingId = `TLP-${Math.floor(1000 + Math.random() * 9000)}`;
+    // Bot tuzağı: gizli alan doluysa ya da form insan için imkânsız hızda
+    // gönderildiyse kaydetme, ama botu uyarmamak için başarılı yanıt dön.
+    if ((data.website && data.website.trim()) || (data.elapsedMs !== undefined && data.elapsedMs < 2500)) {
+      console.warn("[talepler] Spam submission dropped", { ip });
+      return { success: true, trackingId: await newTrackingId() };
+    }
 
     try {
       const { getSql } = await import("@/lib/db");
@@ -89,17 +114,42 @@ export const submitTalepServerFn = createServerFn({ method: "POST" })
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`;
 
-      await sql`INSERT INTO customer_requests (
-        tracking_id, name, phone, email, district, category, message, status, estimated_budget, ip_address
-      ) VALUES (
-        ${trackingId}, ${cleanName}, ${cleanPhone}, ${cleanEmail}, ${cleanDistrict},
-        ${cleanCategory}, ${cleanMessage}, 'Yeni', ${cleanBudget}, ${ip}
-      )`;
+      // Bellek içi sınır sunucusuz ortamda örnekler arasında paylaşılmaz; veritabanı
+      // üzerinden de sınır uygula. IP, Cloudflare arkasında paylaşılabileceği için
+      // gevşek tutulur; asıl sınır aynı telefon numarasınadır.
+      const recent = await sql<{ by_ip: number; by_phone: number }>`
+        SELECT
+          count(*) FILTER (WHERE ip_address = ${ip})::int AS by_ip,
+          count(*) FILTER (WHERE phone = ${cleanPhone})::int AS by_phone
+        FROM customer_requests
+        WHERE created_at > now() - interval '1 hour'
+      `;
+      if ((recent[0]?.by_phone ?? 0) >= 3 || (recent[0]?.by_ip ?? 0) >= 20) {
+        throw new TalepRateLimitError();
+      }
 
-      return { success: true, trackingId };
+      // Takip kodu çakışırsa (çok düşük ihtimal) yeni kodla tekrar dene.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const trackingId = await newTrackingId();
+        const inserted = await sql<{ tracking_id: string }>`INSERT INTO customer_requests (
+          tracking_id, name, phone, email, district, category, message, status, estimated_budget, ip_address
+        ) VALUES (
+          ${trackingId}, ${cleanName}, ${cleanPhone}, ${cleanEmail}, ${cleanDistrict},
+          ${cleanCategory}, ${cleanMessage}, 'Yeni', ${cleanBudget}, ${ip}
+        ) ON CONFLICT (tracking_id) DO NOTHING
+        RETURNING tracking_id`;
+        if (inserted.length > 0) {
+          return { success: true, trackingId };
+        }
+      }
+      throw new Error("tracking id collision");
     } catch (err: any) {
+      if (err instanceof TalepRateLimitError) throw err;
+      // Veritabanı ayrıntıları ziyaretçiye gösterilmez, yalnızca loglanır.
       console.error("[talepler] DB submit error:", err);
-      throw new Error("Talebiniz kaydedilirken bir veritabanı hatası oluştu: " + (err?.message || "Lütfen tekrar deneyin."));
+      throw new Error(
+        "Talebiniz şu an kaydedilemedi. Lütfen biraz sonra tekrar deneyin veya bizi 0507 172 11 96 numarasından arayın.",
+      );
     }
   });
 

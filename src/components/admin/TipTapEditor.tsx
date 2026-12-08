@@ -1,4 +1,5 @@
 import { useEditor, EditorContent } from "@tiptap/react";
+import { notifyError } from "@/lib/admin/notify";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExtension from "@tiptap/extension-link";
 import ImageExtension from "@tiptap/extension-image";
@@ -8,7 +9,7 @@ import { TableRow } from "@tiptap/extension-table-row";
 import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
 import { useState, useRef, useEffect } from "react";
-import { uploadImageToR2ServerFn } from "@/lib/server/galeri";
+import { uploadAdminImage } from "@/lib/admin/imageUpload";
 import {
   Bold,
   Italic,
@@ -252,45 +253,9 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
 
     setIsUploadingImage(true);
     try {
-      // 1. Convert to WebP in browser
-      const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      const ctx = canvas.getContext("2d");
-      if (ctx) ctx.drawImage(bitmap, 0, 0);
+      const res = await uploadAdminImage(file, { prefix: "icerik" });
 
-      const blob = await new Promise<Blob>((resolve) => {
-        canvas.toBlob((b) => resolve(b!), "image/webp", 0.92);
-      });
-
-      const base64Data = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result as string;
-          resolve(res.split(",")[1]);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-
-      const cleanName = file.name
-        .replace(/\.[^/.]+$/, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-");
-      const fileName = `${cleanName}-${Date.now()}.webp`;
-
-      // 2. Upload to Cloudflare R2
-      const res = await uploadImageToR2ServerFn({
-        data: {
-          fileName,
-          base64Data,
-          contentType: "image/webp",
-          addToGallery: false,
-        },
-      });
-
-      if (res.success && res.url) {
+      if (res.url) {
         setPendingImageUrl(res.url);
         setImageAlt(file.name.replace(/\.[^/.]+$/, ""));
         setImageSize("medium"); // Default to medium size instead of giant full
@@ -299,7 +264,7 @@ export function TipTapEditor({ content, onChange, onSave, isSaving }: Props) {
       }
     } catch (err) {
       console.error("Görsel yüklenirken hata:", err);
-      alert("Görsel yüklenemedi. Lütfen tekrar deneyin.");
+      notifyError(err, "Görsel yüklenemedi. Lütfen tekrar deneyin.");
     } finally {
       setIsUploadingImage(false);
       if (editorImageInputRef.current) {

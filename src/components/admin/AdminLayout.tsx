@@ -1,5 +1,6 @@
 import { type ReactNode, useState, useEffect } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { Toaster } from "sonner";
 import {
   LayoutDashboard,
   Inbox,
@@ -283,6 +284,7 @@ export function AdminLayout({
 
   return (
     <div className="min-h-screen bg-[#f5f5f4] text-[#09090b] flex flex-col lg:flex-row font-display">
+      <Toaster richColors position="top-center" closeButton />
       {/* Mobile & Tablet Top Header (< lg) */}
       <div className="no-print lg:hidden bg-[#111113] text-white px-4 py-3 flex items-center justify-between border-b border-white/10 sticky top-0 z-40">
         <div className="flex items-center gap-3">
