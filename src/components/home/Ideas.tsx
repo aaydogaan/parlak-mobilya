@@ -18,7 +18,7 @@ export function Ideas() {
             <ul className="mt-7 divide-y divide-white/10 border-y border-white/10">
               <li className="py-3.5 flex items-center gap-3 text-[14.5px] text-white/90">
                 <Check className="size-4 shrink-0 text-[#fcbe54]" strokeWidth={2.5} />
-                <span>Birinci sınıf E1 MDF gövde, mat lake ve akrilik kapak kalitesi</span>
+                <span>Birinci sınıf E1 suntalam gövde, mat lake ve akrilik kapak kalitesi</span>
               </li>
               <li className="py-3.5 flex items-center gap-3 text-[14.5px] text-white/90">
                 <Check className="size-4 shrink-0 text-[#fcbe54]" strokeWidth={2.5} />

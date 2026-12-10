@@ -28,7 +28,7 @@ export const projectsData: Record<string, ProjectDetail> = {
     "metaDesc": "Konya mutfak dolabı modelleri: lake, akrilik ve membran kapaklı, özel ölçü üretim ve montaj. 1984'ten beri Selçuklu atölyemizde, ücretsiz keşif.",
     "category": "Mutfak Dolapları",
     "specs": {
-      "Malzeme Kalitesi": "E1 Sertifikalı 1. Sınıf MDF Lam Gövde",
+      "Malzeme Kalitesi": "E1 Sertifikalı 1. Sınıf Suntalam Gövde",
       "Kapak Seçenekleri": "Lake, Akrilik, Membran, High Gloss",
       "Menteşe & Ray": "Frenli Samet / Blum / Hettich Sistemler",
       "Kiler Çözümleri": "Köşe Kör Nokta Kiler Mekanizmaları",
@@ -117,7 +117,7 @@ export const projectsData: Record<string, ProjectDetail> = {
     "faqs": [
       {
         "question": "Konya'da mutfak dolabı fiyatları neye göre belirlenir?",
-        "answer": "Mutfak dolabı fiyatları; mutfağınızın tülmetresine (uzunluğuna), kapak malzemesine (Lake, Akrilik, Membran veya High Gloss), 1. sınıf MDFLam gövde kalitesine ve frenli çekmece/kiler mekanizmalarına (Blum, Samet) göre belirlenir. Yerinde ücretsiz keşif sonrası net fiyat sunuyoruz."
+        "answer": "Mutfak dolabı fiyatları; mutfağınızın tülmetresine (uzunluğuna), kapak malzemesine (Lake, Akrilik, Membran veya High Gloss), 1. sınıf suntalam gövde kalitesine ve frenli çekmece/kiler mekanizmalarına (Blum, Samet) göre belirlenir. Yerinde ücretsiz keşif sonrası net fiyat sunuyoruz."
       },
       {
         "question": "Mutfak dolabı metretül fiyatı nasıl hesaplanır?",
@@ -152,7 +152,7 @@ export const projectsData: Record<string, ProjectDetail> = {
       "İç Düzenleme": "Pantolonluk, Kravatlık, Gizli Kasa, Çekmeceler",
       "Aydınlatma": "Sensörlü Entegre LED Askı Boruları",
       "Ayna & Cam": "Füme, Bronz veya Şeffaf Reflekte Camlar",
-      "Gövde Malzemesi": "Çizilmeye Dayanıklı Melamin MDF",
+      "Gövde Malzemesi": "Çizilmeye Dayanıklı Suntalam",
       "Garanti": "5 Yıl Mekanizma ve İmalat Garantisi"
     },
     "heroImage": "https://cdn.parlakmobilyadekorasyon.com/2026/07/konya-parlak-mobilya-dekorasyon-gardrop-45-scaled.webp",
@@ -264,7 +264,7 @@ export const projectsData: Record<string, ProjectDetail> = {
     "faqs": [
       {
         "question": "Konya'da özel ölçü gardırop fiyatları neye göre değişir?",
-        "answer": "Gardırobun genişlik ve tavan yüksekliği, kapak sistemi (sürgülü mekanizma, menteşeli kapak veya reflekte cam), iç donanım (pantolonluk, kravatlık, gizli çekmece, LED askı boruları) ve gövdede kullanılan MDF kalitesine göre belirlenir."
+        "answer": "Gardırobun genişlik ve tavan yüksekliği, kapak sistemi (sürgülü mekanizma, menteşeli kapak veya reflekte cam), iç donanım (pantolonluk, kravatlık, gizli çekmece, LED askı boruları) ve gövdede kullanılan suntalam kalitesine göre belirlenir."
       },
       {
         "question": "Sürgülü gardırop mu yoksa menteşeli (açılır) kapak mı daha kullanışlıdır?",
@@ -525,7 +525,7 @@ export const projectsData: Record<string, ProjectDetail> = {
       },
       {
         "question": "İşçilik ve malzemelerde sözleşme yapılıyor mu?",
-        "answer": "Evet, kullanılacak tüm malzeme markaları (MDF, boya, bataryalar, ray sistemleri) ve teslim tarihi yazılı sözleşmeye bağlanarak güvence altına alınır."
+        "answer": "Evet, kullanılacak tüm malzeme markaları (suntalam, boya, bataryalar, ray sistemleri) ve teslim tarihi yazılı sözleşmeye bağlanarak güvence altına alınır."
       },
       {
         "question": "Kırım ve moloz atım işlerini de siz mi üstleniyorsunuz?",
@@ -816,7 +816,7 @@ export const projectsData: Record<string, ProjectDetail> = {
     "faqs": [
       {
         "question": "Çocuk odası mobilyalarında kullanılan malzemeler sağlığa zararlı mıdır?",
-        "answer": "Kesinlikle hayır. Çocuk odası mobilyalarımızda formaldehit salınımı yapmayan E1 sertifikalı MDF lam ve su bazlı, kurşunsuz, kokusuz sertifikalı lake boyalar kullanıyoruz."
+        "answer": "Kesinlikle hayır. Çocuk odası mobilyalarımızda formaldehit salınımı yapmayan E1 sertifikalı suntalam ve su bazlı, kurşunsuz, kokusuz sertifikalı lake boyalar kullanıyoruz."
       },
       {
         "question": "Küçük çocuk odaları için yer kazandıran çözümler var mı?",

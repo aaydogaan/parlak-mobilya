@@ -186,7 +186,7 @@ export function getBlog(slug: string) {
 export const differentiators = [
   {
     title: "1. Sınıf Ahşap ve Sertifikalı Malzeme",
-    body: "Tüm mobilyalarımızda E1 kalite standartlarında neme ve suya dayanıklı MDF lam gövdeler, kaliteli lake ve akrilik kapaklar kullanıyoruz.",
+    body: "Tüm mobilyalarımızda E1 kalite standartlarında neme ve suya dayanıklı suntalam gövdeler, kaliteli lake ve akrilik kapaklar kullanıyoruz.",
   },
   {
     title: "Dünya Standardı Ray ve Aksesuarlar",
@@ -241,7 +241,7 @@ export const articleBody = {
       title: "Malzeme ve Mekanizma Seçiminin Önemi",
       body: "Kaliteli bir mobilya yalnızca dış görünüşüyle değil, yıllarca bozulmadan çalışan rayları ve menteşeleriyle fark yaratır.",
       points: [
-        "E1 standartlarında 1. sınıf MDF lam gövde",
+        "E1 standartlarında 1. sınıf suntalam gövde",
         "Aşınmaya dayanıklı PVC kenar bantlama",
         "Frenli menteşe ve teleskopik çekmece sistemleri",
       ],

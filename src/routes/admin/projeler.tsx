@@ -478,7 +478,7 @@ function AdminProjelerPage() {
                     <input key={field} className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-[13.5px] focus:outline-none focus:border-zinc-900"
                       value={row[field]}
                       aria-label={field === "name" ? "Özellik adı" : "Özellik değeri"}
-                      placeholder={field === "name" ? "Özellik adı (ör. Malzeme Kalitesi)" : "Değer (ör. E1 Sertifikalı MDF)"}
+                      placeholder={field === "name" ? "Özellik adı (ör. Malzeme Kalitesi)" : "Değer (ör. E1 Sertifikalı Suntalam)"}
                       maxLength={field === "name" ? 120 : 500}
                       onChange={(e) => setRows(rows.map((r, n) => n === i ? { ...r, [field]: e.target.value } : r))} />
                   ))}

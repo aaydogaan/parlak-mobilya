@@ -28,7 +28,7 @@ export function ServicesPageView() {
               <span className="font-display text-[12px] font-bold text-zinc-400">02</span>
               <h2 className="mt-1.5 font-display text-[17px] font-bold text-ink">1. Sınıf Malzeme &amp; Aksesuar</h2>
               <p className="mt-1 text-[13.5px] text-muted leading-relaxed">
-                E1 MDF gövde, lake/akrilik kapak ve frenli Samet / Blum ray sistemleri kullanıyoruz.
+                E1 suntalam gövde, lake/akrilik kapak ve frenli Samet / Blum ray sistemleri kullanıyoruz.
               </p>
             </div>
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-5">

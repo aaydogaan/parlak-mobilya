@@ -25,7 +25,7 @@ export const keywordTopics: KeywordTopic[] = [
     keyword: "Konya mutfak dolabı",
     title: "Mutfak Dolabı",
     summary:
-      "Mutfağınızın ölçüsüne göre çizilen, E1 MDF gövdeli; lake, akrilik veya membran kapaklı mutfak dolapları. Frenli çekmece ve ray sistemleriyle atölyemizde üretip kendi ekibimizle monte ediyoruz.",
+      "Mutfağınızın ölçüsüne göre çizilen, E1 suntalam gövdeli; lake, akrilik veya membran kapaklı mutfak dolapları. Frenli çekmece ve ray sistemleriyle atölyemizde üretip kendi ekibimizle monte ediyoruz.",
     matchers: ["mutfak", "tezgah", "tezgâh"],
   },
   {
