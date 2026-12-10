@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { QuoteForm } from "@/components/sections/QuoteForm";
 import { Reveal } from "@/components/motion/Reveal";
 import { site } from "@/data/site";
-import { allProjectsList, type ProjectDetail } from "@/data/projects";
+import type { ProjectDetail } from "@/data/projects";
 import { ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, MessageCircle, Phone, X } from "lucide-react";
 
 export interface RelatedPost {
@@ -14,20 +14,17 @@ export interface RelatedPost {
 
 interface Props {
   project: ProjectDetail;
+  otherProjects: Pick<ProjectDetail, "slug" | "title" | "category" | "heroImage">[];
   relatedPosts?: RelatedPost[];
 }
 
-export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
+export function ProjectDetailView({ project, otherProjects, relatedPosts = [] }: Props) {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
 
   const gallery = project.gallery;
 
-  const otherProjects = useMemo(
-    () => allProjectsList.filter((p) => p.slug !== project.slug).slice(0, 4),
-    [project.slug],
-  );
 
   useEffect(() => {
     if (lightboxIndex === null) return;

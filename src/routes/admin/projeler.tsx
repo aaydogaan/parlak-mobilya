@@ -90,6 +90,7 @@ function AdminProjelerPage() {
   const [specWarranty, setSpecWarranty] = useState("İşçilik ve Montaj Garantisi");
   const [formDetailsText, setFormDetailsText] = useState("");
 
+  const editorBusy = isSaving || uploadingHero || uploadingGallery || replacingIndex !== null;
   const categories = Array.from(new Set(projeler.map((p) => p.category)));
   const filteredProjects = projeler.filter((p) => {
     if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
@@ -102,6 +103,7 @@ function AdminProjelerPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={editorBusy}
               onClick={() => setViewMode("list")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
             >
@@ -122,7 +124,7 @@ function AdminProjelerPage() {
             <button
               type="button"
               onClick={(e) => handleSaveProject(e as any)}
-              disabled={isSaving}
+              disabled={editorBusy}
               className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
             >
               {isSaving ? <RefreshCw className="size-4 animate-spin" /> : <Check className="size-4" />}
@@ -273,7 +275,7 @@ function AdminProjelerPage() {
                 />
                 <button
                   type="button"
-                  disabled={uploadingGallery}
+                  disabled={editorBusy}
                   onClick={() => galleryFileRef.current?.click()}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-[12.5px] font-semibold hover:bg-zinc-800 cursor-pointer shrink-0"
                 >
@@ -359,7 +361,7 @@ function AdminProjelerPage() {
                           </button>
                           <button
                             type="button"
-                            disabled={replacingIndex === i}
+                            disabled={editorBusy}
                             onClick={() => {
                               replaceTargetIdxRef.current = i;
                               replaceFileRef.current?.click();
@@ -412,7 +414,7 @@ function AdminProjelerPage() {
               )}
               <button
                 type="button"
-                disabled={uploadingHero}
+                disabled={editorBusy}
                 onClick={() => heroFileRef.current?.click()}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-[12.5px] font-semibold text-white hover:bg-zinc-800 cursor-pointer"
               >
@@ -436,14 +438,15 @@ function AdminProjelerPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setViewMode("list")}
+                disabled={editorBusy}
+              onClick={() => setViewMode("list")}
                 className="flex-1 rounded-lg border border-zinc-300 bg-white py-2.5 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
               >
                 Vazgeç
               </button>
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={editorBusy}
                 className="flex-1 rounded-lg bg-zinc-900 py-2.5 text-[13px] font-semibold text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? "Kaydediliyor..." : "Kaydet"}
@@ -543,13 +546,14 @@ function AdminProjelerPage() {
     if (!files || files.length === 0) return;
     setUploadingGallery(true);
     try {
-      const uploaded: string[] = [];
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) continue;
-        uploaded.push(await uploadProjectImageToR2(file));
-      }
-      if (uploaded.length > 0) {
-        setFormGalleryImages((prev) => [...prev, ...uploaded]);
+        try {
+          const url = await uploadProjectImageToR2(file);
+          setFormGalleryImages((prev) => [...prev, url]);
+        } catch (err) {
+          notifyError(err, `${file.name} yüklenemedi.`);
+        }
       }
     } catch (err: any) {
       notifyError(err, "Galeri görseli yüklenemedi.");
@@ -561,7 +565,7 @@ function AdminProjelerPage() {
 
   async function handleSaveProject(e: React.FormEvent) {
     e.preventDefault();
-    if (isSaving) return;
+    if (editorBusy) return;
     const rawSlug =
       editingSlug ||
       formSlug.trim() ||
@@ -597,7 +601,7 @@ function AdminProjelerPage() {
           metaDesc: formMetaDesc,
           heroImage: formHeroImage,
           specs: mergedSpecs,
-          paragraphs: parsedParagraphs.length > 0 ? parsedParagraphs : existing.paragraphs,
+          paragraphs: parsedParagraphs,
           gallery: formGalleryImages,
         }
       : {
@@ -664,6 +668,7 @@ function AdminProjelerPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={editorBusy}
               onClick={() => setViewMode("list")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
             >
@@ -684,7 +689,7 @@ function AdminProjelerPage() {
             <button
               type="button"
               onClick={(e) => handleSaveProject(e as any)}
-              disabled={isSaving}
+              disabled={editorBusy}
               className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
             >
               {isSaving ? <RefreshCw className="size-4 animate-spin" /> : <Check className="size-4" />}
@@ -835,7 +840,7 @@ function AdminProjelerPage() {
                 />
                 <button
                   type="button"
-                  disabled={uploadingGallery}
+                  disabled={editorBusy}
                   onClick={() => galleryFileRef.current?.click()}
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-[12.5px] font-semibold hover:bg-zinc-800 cursor-pointer shrink-0"
                 >
@@ -921,7 +926,7 @@ function AdminProjelerPage() {
                           </button>
                           <button
                             type="button"
-                            disabled={replacingIndex === i}
+                            disabled={editorBusy}
                             onClick={() => {
                               replaceTargetIdxRef.current = i;
                               replaceFileRef.current?.click();
@@ -974,7 +979,7 @@ function AdminProjelerPage() {
               )}
               <button
                 type="button"
-                disabled={uploadingHero}
+                disabled={editorBusy}
                 onClick={() => heroFileRef.current?.click()}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-[12.5px] font-semibold text-white hover:bg-zinc-800 cursor-pointer"
               >
@@ -998,14 +1003,15 @@ function AdminProjelerPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setViewMode("list")}
+                disabled={editorBusy}
+              onClick={() => setViewMode("list")}
                 className="flex-1 rounded-lg border border-zinc-300 bg-white py-2.5 text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 cursor-pointer"
               >
                 Vazgeç
               </button>
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={editorBusy}
                 className="flex-1 rounded-lg bg-zinc-900 py-2.5 text-[13px] font-semibold text-white hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? "Kaydediliyor..." : "Kaydet"}
