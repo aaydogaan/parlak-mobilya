@@ -22,17 +22,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
 
-  // Karışık görsel sıralaması
-  const shuffledGallery = useMemo(() => {
-    const list = [...project.gallery];
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(
-        (Math.abs(Math.sin(i * 127 + project.slug.length * 31)) % 1) * (i + 1)
-      );
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }, [project.gallery, project.slug]);
+  const gallery = project.gallery;
 
   const otherProjects = useMemo(
     () => allProjectsList.filter((p) => p.slug !== project.slug).slice(0, 4),
@@ -45,19 +35,19 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
       if (e.key === "Escape") setLightboxIndex(null);
       else if (e.key === "ArrowRight") {
         setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % shuffledGallery.length,
+          prev === null ? null : (prev + 1) % gallery.length,
         );
       } else if (e.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + shuffledGallery.length) % shuffledGallery.length,
+            : (prev - 1 + gallery.length) % gallery.length,
         );
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightboxIndex, shuffledGallery.length]);
+  }, [lightboxIndex, gallery.length]);
 
   function scrollSlider(direction: "left" | "right") {
     const el = sliderRef.current;
@@ -287,7 +277,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
       </section>
 
       {/* Gerçek Proje Galerisi (Sağa-Sola Kaydırılabilir Slider) */}
-      {shuffledGallery.length > 0 && (
+      {gallery.length > 0 && (
         <section className="bg-zinc-50/70 py-14 md:py-16 border-t border-zinc-200">
           <div className="container-site">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -324,7 +314,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
               className="mt-7 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
               style={{ scrollbarWidth: "thin" }}
             >
-              {shuffledGallery.map((img, idx) => (
+              {gallery.map((img, idx) => (
                 <div
                   key={idx}
                   onClick={() => setLightboxIndex(idx)}
@@ -349,7 +339,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
       )}
 
       {/* Lightbox Modal (Sağ/Sol Oklar + Klavye Desteği) */}
-      {lightboxIndex !== null && shuffledGallery[lightboxIndex] && (
+      {lightboxIndex !== null && gallery[lightboxIndex] && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 p-4"
           onClick={() => setLightboxIndex(null)}
@@ -359,7 +349,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
             onClick={(e) => {
               e.stopPropagation();
               setLightboxIndex(
-                (lightboxIndex - 1 + shuffledGallery.length) % shuffledGallery.length,
+                (lightboxIndex - 1 + gallery.length) % gallery.length,
               );
             }}
             className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
@@ -370,7 +360,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
 
           <div className="relative max-h-[88vh] max-w-[88vw] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
             <div className="w-full flex items-center justify-between text-white/80 text-[13px] mb-3 px-1">
-              <span>{lightboxIndex + 1} / {shuffledGallery.length}</span>
+              <span>{lightboxIndex + 1} / {gallery.length}</span>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
@@ -382,7 +372,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
               </button>
             </div>
             <img
-              src={shuffledGallery[lightboxIndex]}
+              src={gallery[lightboxIndex]}
               alt={`${project.title} ${lightboxIndex + 1}`}
               className="max-h-[78vh] max-w-[85vw] rounded-xl object-contain"
             />
@@ -392,7 +382,7 @@ export function ProjectDetailView({ project, relatedPosts = [] }: Props) {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setLightboxIndex((lightboxIndex + 1) % shuffledGallery.length);
+              setLightboxIndex((lightboxIndex + 1) % gallery.length);
             }}
             className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 size-11 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center transition cursor-pointer"
             aria-label="Sonraki fotoğraf"
