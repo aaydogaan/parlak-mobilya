@@ -1,10 +1,17 @@
 // Auto-generated detailed projects data with authentic Konya workshop content & Cloudflare R2 images
+export const defaultSpecSection = {
+  label: "Teknik Özellikler & Standartlar",
+  title: "Üretim & Malzeme Standartlarımız",
+  description: "Tüm ürünlerimizde kanserojen madde içermeyen E1 sertifikalı malzemeler ve dünya standardında menteşe/ray sistemleri kullanılmaktadır.",
+};
+
 export interface ProjectDetail {
   slug: string;
   title: string;
   metaTitle: string;
   metaDesc: string;
   category: string;
+  specSection?: typeof defaultSpecSection;
   specs: Record<string, string>;
   heroImage: string;
   gallery: string[];

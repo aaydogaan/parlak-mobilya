@@ -19,7 +19,40 @@ function parseJsonField<T>(val: unknown, fallback: T): T {
   return val as T;
 }
 
+type SpecSection = NonNullable<ProjectDetail["specSection"]>;
+
+/**
+ * specs sütunu iki biçimde olabilir:
+ *  - eski: { "Özellik": "Değer", ... }
+ *  - yeni: { __v: 2, section: {label,title,description}, entries: [[ad, değer], ...] }
+ * Yeni biçim sırayı korur ve bölüm başlıklarını da taşır.
+ */
+function readSpecs(raw: unknown): { specs: Record<string, string>; specSection?: SpecSection } {
+  const stored = parseJsonField<unknown>(raw, {});
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return { specs: {} };
+  const obj = stored as Record<string, unknown>;
+  if (obj.__v === 2 && Array.isArray(obj.entries)) {
+    const specs: Record<string, string> = {};
+    for (const e of obj.entries) {
+      if (Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "string") specs[e[0]] = e[1];
+    }
+    const sec = (obj.section ?? {}) as Partial<SpecSection>;
+    return {
+      specs,
+      specSection: {
+        label: typeof sec.label === "string" ? sec.label : "",
+        title: typeof sec.title === "string" ? sec.title : "",
+        description: typeof sec.description === "string" ? sec.description : "",
+      },
+    };
+  }
+  const specs: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj)) if (typeof v === "string") specs[k] = v;
+  return { specs };
+}
+
 function rowToProject(r: any): ProjectDetail {
+  const { specs, specSection } = readSpecs(r.specs);
   return {
     slug: r.slug,
     title: r.title,
@@ -27,7 +60,8 @@ function rowToProject(r: any): ProjectDetail {
     metaDesc: r.meta_desc || "",
     category: r.category || "Özel Ölçü Mobilya",
     heroImage: r.hero_image || "/images/mutfak-dolaplari.webp",
-    specs: parseJsonField<Record<string, string>>(r.specs, {}),
+    specs,
+    specSection,
     gallery: parseJsonField<string[]>(r.gallery, []),
     paragraphs: parseJsonField<string[]>(r.paragraphs, []),
     headings: parseJsonField<string[]>(r.headings, []),
@@ -46,6 +80,7 @@ const ProjectSchema = z.object({
   metaDesc: z.string().max(1000).optional(),
   category: z.string().min(2).max(120),
   heroImage: z.string().max(500).optional(),
+  specSection: z.object({ label: z.string().max(120), title: z.string().max(200), description: z.string().max(2000) }).optional(),
   specs: z.record(z.string(), z.string()).optional(),
   gallery: z.array(z.string().max(500)).max(300).optional(),
   paragraphs: z.array(z.string().max(4000)).max(200).optional(),
@@ -181,12 +216,19 @@ export const saveProjeServerFn = createServerFn({ method: "POST" })
         ? sanitizeText(data.heroImage, 500)
         : "/images/mutfak-dolaplari.webp";
       const cleanGallery = (data.gallery || []).map((u) => sanitizeText(u, 500)).filter(Boolean);
-      const cleanSpecs: Record<string, string> = {};
+      const cleanSpecs: Record<string, string> = Object.create(null);
       for (const [k, v] of Object.entries(data.specs || {})) {
         const ck = sanitizeText(k, 120);
         const cv = sanitizeText(v, 500);
         if (ck && cv) cleanSpecs[ck] = cv;
       }
+      const cleanSpecSection = data.specSection
+        ? {
+            label: sanitizeText(data.specSection.label, 120),
+            title: sanitizeText(data.specSection.title, 200),
+            description: sanitizeText(data.specSection.description, 2000),
+          }
+        : undefined;
       const cleanParagraphs = (data.paragraphs || []).map((p) => sanitizeText(p, 4000)).filter(Boolean);
       const cleanHeadings = (data.headings || []).map((h) => sanitizeText(h, 300)).filter(Boolean);
       const cleanFaqs = (data.faqs || [])
@@ -210,7 +252,7 @@ export const saveProjeServerFn = createServerFn({ method: "POST" })
           ${cleanMetaDesc},
           ${cleanCategory},
           ${cleanHeroImage},
-          ${JSON.stringify(cleanSpecs)}::jsonb,
+          ${JSON.stringify(cleanSpecSection ? { __v: 2, section: cleanSpecSection, entries: Object.entries(cleanSpecs) } : cleanSpecs)}::jsonb,
           ${JSON.stringify(cleanGallery)}::jsonb,
           ${JSON.stringify(cleanParagraphs)}::jsonb,
           ${JSON.stringify(cleanHeadings)}::jsonb,

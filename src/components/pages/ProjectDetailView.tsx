@@ -4,7 +4,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { QuoteForm } from "@/components/sections/QuoteForm";
 import { Reveal } from "@/components/motion/Reveal";
 import { site } from "@/data/site";
-import type { ProjectDetail } from "@/data/projects";
+import { defaultSpecSection, type ProjectDetail } from "@/data/projects";
 import { ArrowRight, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, MessageCircle, Phone, X } from "lucide-react";
 
 export interface RelatedPost {
@@ -23,6 +23,7 @@ export function ProjectDetailView({ project, otherProjects, relatedPosts = [] }:
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
 
+  const section = project.specSection ?? defaultSpecSection;
   const gallery = project.gallery;
 
 
@@ -181,17 +182,11 @@ export function ProjectDetailView({ project, otherProjects, relatedPosts = [] }:
             {/* Specifications Card */}
             <Reveal delay={80}>
               <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-6 md:p-8">
-                <span className="font-display text-[12.5px] font-semibold text-zinc-500 block">
-                  Teknik Özellikler &amp; Standartlar
-                </span>
-                <h2 className="mt-1.5 text-[22px] font-display font-bold text-ink md:text-[26px]">
-                  Üretim &amp; Malzeme Standartlarımız
-                </h2>
-                <p className="mt-2 text-[14px] text-subtle leading-relaxed">
-                  Tüm ürünlerimizde kanserojen madde içermeyen E1 sertifikalı malzemeler ve dünya standardında menteşe/ray sistemleri kullanılmaktadır.
-                </p>
+                {section.label && <span className="font-display text-[12.5px] font-semibold text-zinc-500 block">{section.label}</span>}
+                {section.title && <h2 className="mt-1.5 text-[22px] font-display font-bold text-ink md:text-[26px]">{section.title}</h2>}
+                {section.description && <p className="mt-2 text-[14px] text-subtle leading-relaxed">{section.description}</p>}
 
-                <div className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200">
+                {Object.keys(project.specs).length > 0 && <div className="mt-5 divide-y divide-zinc-200 border-y border-zinc-200">
                   {Object.entries(project.specs).map(([key, val]) => (
                     <div key={key} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[13.5px]">
                       <span className="font-medium text-zinc-600 flex items-center gap-2">
@@ -201,7 +196,7 @@ export function ProjectDetailView({ project, otherProjects, relatedPosts = [] }:
                       <span className="font-semibold text-ink text-left sm:text-right">{val}</span>
                     </div>
                   ))}
-                </div>
+                </div>}
 
                 <div className="mt-6 flex flex-wrap items-center gap-2.5">
                   <a
