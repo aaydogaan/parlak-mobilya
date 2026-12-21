@@ -5,9 +5,10 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { QuoteForm } from "@/components/sections/QuoteForm";
 import { Reveal } from "@/components/motion/Reveal";
 import { Link } from "@tanstack/react-router";
+import { withServiceCovers, type ServiceCovers } from "@/lib/serviceCovers";
 
-
-export function ServicesPageView() {
+export function ServicesPageView({ covers }: { covers?: ServiceCovers }) {
+  const list = withServiceCovers(services, covers);
   return (
     <SiteLayout
       title="Mobilya ve Dekorasyon Hizmetlerimiz"
@@ -41,7 +42,7 @@ export function ServicesPageView() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s, i) => (
+            {list.map((s, i) => (
               <Reveal key={s.slug} delay={i * 45}>
                 <ServiceCard service={s} />
               </Reveal>
