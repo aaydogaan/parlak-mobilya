@@ -17,6 +17,7 @@ import {
   Users,
   Building2,
   Package,
+  Ruler,
   ArrowDownLeft,
   ArrowUpRight,
   CalendarClock,
@@ -212,6 +213,12 @@ export function AdminLayout({
       label: "Satış & Siparişler",
       icon: Package,
       active: location.pathname.startsWith("/admin/isletme/siparisler"),
+    },
+    {
+      to: "/admin/isletme/kenar-bantlama",
+      label: "Kenar Bantlama",
+      icon: Ruler,
+      active: location.pathname.startsWith("/admin/isletme/kenar-bantlama"),
     },
     {
       to: "/admin/isletme/musteriler",

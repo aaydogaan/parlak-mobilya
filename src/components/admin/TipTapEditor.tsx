@@ -38,9 +38,6 @@ import {
   AlignRight,
   Check,
   X,
-  ExternalLink,
-  Maximize2,
-  Minimize2,
 } from "lucide-react";
 
 interface Props {
