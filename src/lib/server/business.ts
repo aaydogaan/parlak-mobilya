@@ -228,6 +228,21 @@ async function ensureBusinessTables(
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
 
+  await sql`CREATE TABLE IF NOT EXISTS biz_edge_lists (
+    id SERIAL PRIMARY KEY,
+    customer_id INTEGER REFERENCES biz_customers(id) ON DELETE SET NULL,
+    order_id INTEGER REFERENCES biz_orders(id) ON DELETE SET NULL,
+    customer_name TEXT NOT NULL,
+    list_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    pvc_color TEXT,
+    pvc_thickness TEXT,
+    unit TEXT NOT NULL DEFAULT 'mm',
+    notes TEXT,
+    items JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+
   tablesReady = true;
 }
 
@@ -425,6 +440,7 @@ export const saveBizCustomerServerFn = createServerFn({ method: "POST" })
       `;
       await sql`UPDATE biz_orders SET customer_name = ${name}, updated_at = now() WHERE customer_id = ${data.id}`;
       await sql`UPDATE biz_ledger SET party_name = ${name}, updated_at = now() WHERE customer_id = ${data.id}`;
+      await sql`UPDATE biz_edge_lists SET customer_name = ${name}, updated_at = now() WHERE customer_id = ${data.id}`;
     } else {
       await sql`
         INSERT INTO biz_customers (name, phone, email, address, notes)
@@ -978,4 +994,123 @@ export const deleteBizCalendarEventServerFn = createServerFn({ method: "POST" })
     await ensureBusinessTables(sql);
     await sql`DELETE FROM biz_calendar_events WHERE id = ${data.id}`;
     return fetchFullBundle();
+  });
+
+export type BizEdgeUnit = "mm" | "cm";
+
+export interface BizEdgeItem {
+  boy: number | null;
+  en: number | null;
+  adet: number | null;
+  /** Bant çekilecek kenarlar, kâğıttaki sırayla: Boy, En, Boy, En */
+  bant: [boolean, boolean, boolean, boolean];
+}
+
+export interface BizEdgeList {
+  id: number;
+  customerId: number | null;
+  orderId: number | null;
+  customerName: string;
+  listDate: string;
+  pvcColor: string | null;
+  pvcThickness: string | null;
+  unit: BizEdgeUnit;
+  notes: string | null;
+  items: BizEdgeItem[];
+}
+
+async function fetchEdgeLists(
+  sql: Awaited<ReturnType<typeof import("@/lib/db").getSql>>,
+): Promise<BizEdgeList[]> {
+  const rows = await sql<any>`SELECT * FROM biz_edge_lists ORDER BY list_date DESC, id DESC`;
+  return rows.map((r) => ({
+    id: Number(r.id),
+    customerId: r.customer_id ? Number(r.customer_id) : null,
+    orderId: r.order_id ? Number(r.order_id) : null,
+    customerName: String(r.customer_name),
+    listDate: toDateStr(r.list_date) || "",
+    pvcColor: r.pvc_color ? String(r.pvc_color) : null,
+    pvcThickness: r.pvc_thickness ? String(r.pvc_thickness) : null,
+    unit: r.unit === "cm" ? "cm" : "mm",
+    notes: r.notes ? String(r.notes) : null,
+    items: (typeof r.items === "string" ? JSON.parse(r.items) : r.items) as BizEdgeItem[],
+  }));
+}
+
+export const getBizEdgeListsServerFn = createServerFn({ method: "GET" })
+  .middleware([adminAuthMiddleware])
+  .handler(async (): Promise<BizEdgeList[]> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    return fetchEdgeLists(sql);
+  });
+
+const EdgeMeasureSchema = z.number().positive().max(99999).nullable();
+
+const EdgeListInputSchema = z.object({
+  id: z.number().int().positive().optional(),
+  customerId: z.number().int().positive().nullable(),
+  orderId: z.number().int().positive().nullable(),
+  customerName: z.string().trim().min(2).max(160),
+  listDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  pvcColor: z.string().trim().max(120).nullable(),
+  pvcThickness: z.string().trim().max(60).nullable(),
+  unit: z.enum(["mm", "cm"]),
+  notes: z.string().trim().max(300).nullable(),
+  items: z
+    .array(
+      z.object({
+        boy: EdgeMeasureSchema,
+        en: EdgeMeasureSchema,
+        adet: z.number().int().positive().max(99999).nullable(),
+        bant: z.tuple([z.boolean(), z.boolean(), z.boolean(), z.boolean()]),
+      }),
+    )
+    .min(1)
+    .max(700),
+});
+
+export const saveBizEdgeListServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => EdgeListInputSchema.parse(d))
+  .handler(async ({ data }): Promise<{ id: number; lists: BizEdgeList[] }> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+
+    const customerName = sanitizeText(data.customerName, 160);
+    const pvcColor = data.pvcColor ? sanitizeText(data.pvcColor, 120) : null;
+    const pvcThickness = data.pvcThickness ? sanitizeText(data.pvcThickness, 60) : null;
+    const notes = data.notes ? sanitizeText(data.notes, 300) : null;
+    const items = JSON.stringify(data.items);
+
+    const saved = data.id
+      ? await sql<{ id: number }>`
+          UPDATE biz_edge_lists
+          SET customer_id = ${data.customerId}, order_id = ${data.orderId}, customer_name = ${customerName},
+              list_date = ${data.listDate}, pvc_color = ${pvcColor}, pvc_thickness = ${pvcThickness},
+              unit = ${data.unit}, notes = ${notes}, items = ${items}::jsonb, updated_at = now()
+          WHERE id = ${data.id}
+          RETURNING id
+        `
+      : await sql<{ id: number }>`
+          INSERT INTO biz_edge_lists (customer_id, order_id, customer_name, list_date, pvc_color, pvc_thickness, unit, notes, items)
+          VALUES (${data.customerId}, ${data.orderId}, ${customerName}, ${data.listDate}, ${pvcColor}, ${pvcThickness}, ${data.unit}, ${notes}, ${items}::jsonb)
+          RETURNING id
+        `;
+    if (saved.length === 0) throw new Error("Bu liste bulunamadı, silinmiş olabilir.");
+
+    return { id: Number(saved[0].id), lists: await fetchEdgeLists(sql) };
+  });
+
+export const deleteBizEdgeListServerFn = createServerFn({ method: "POST" })
+  .middleware([adminAuthMiddleware])
+  .validator((d: unknown) => z.object({ id: z.number().int().positive() }).parse(d))
+  .handler(async ({ data }): Promise<BizEdgeList[]> => {
+    const { getSql } = await import("@/lib/db");
+    const sql = await getSql();
+    await ensureBusinessTables(sql);
+    await sql`DELETE FROM biz_edge_lists WHERE id = ${data.id}`;
+    return fetchEdgeLists(sql);
   });

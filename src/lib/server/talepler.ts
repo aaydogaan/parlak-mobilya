@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getSql } from "@/lib/db";
 import { adminAuthMiddleware } from "./security/auth";
 import { logAuditEvent } from "./security/audit";
 import { sanitizeText } from "./security/sanitize";

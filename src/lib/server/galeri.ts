@@ -55,7 +55,7 @@ const ALLOWED_MIME_TYPES = new Set([
 /**
  * Verify Magic Bytes / File Signature to prevent extension spoofing (e.g. php/html disguised as jpg).
  */
-function verifyImageSignature(buffer: Buffer, expectedMime?: string): boolean {
+function verifyImageSignature(buffer: Buffer, _expectedMime?: string): boolean {
   if (buffer.length < 12) return false;
 
   // JPEG: FF D8 FF
