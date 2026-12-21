@@ -9,12 +9,7 @@ import {
   FileText,
   Image as ImageIcon,
   TrendingUp,
-  Users,
-  Eye,
   ArrowUpRight,
-  Clock,
-  Sparkles,
-  Zap,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/dashboard")({

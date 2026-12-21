@@ -15,19 +15,12 @@ import {
 } from "@/lib/server/business";
 import {
   Search,
-  Filter,
   Phone,
   MessageCircle,
   Mail,
   MapPin,
-  Calendar,
-  CheckCircle2,
-  Clock,
   Trash2,
   Edit3,
-  ExternalLink,
-  ChevronDown,
-  Sparkles,
   Download,
   RefreshCw,
   UserPlus,
@@ -44,16 +37,6 @@ export const Route = createFileRoute("/admin/talepler")({
   }),
 });
 
-// Avatar color palette for initials
-const avatarBgColors = [
-  "bg-[#c9f227] text-[#0d1a15]",
-  "bg-[#60a5fa] text-white",
-  "bg-[#f59e0b] text-white",
-  "bg-[#a78bfa] text-white",
-  "bg-[#f87171] text-white",
-  "bg-[#34d399] text-[#0d1a15]",
-];
-
 function AdminTaleplerPage() {
   const { talepler, setTalepler, updateTalepStatus, updateTalepNotes, deleteTalep } = useAdminStore();
   const [selectedId, setSelectedId] = useState<string>(talepler[0]?.id ?? "");
@@ -61,7 +44,6 @@ function AdminTaleplerPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [editingNotes, setEditingNotes] = useState(false);
   const [noteText, setNoteText] = useState("");
-  const [loading, setLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchTalepler = useCallback(async (silent = false) => {
