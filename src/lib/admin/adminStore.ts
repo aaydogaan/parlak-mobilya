@@ -83,7 +83,7 @@ const initialTalepler: TalepItem[] = [];
 
 export const useAdminStore = create<AdminState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       isAuthenticated: false,
       adminUser: null,
       authChecked: false,
