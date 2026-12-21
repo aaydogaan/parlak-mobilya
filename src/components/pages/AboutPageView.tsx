@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LazyVideo } from "@/components/media/LazyVideo";
-import { Play, X, Award, Eye, ShieldCheck, HeartHandshake, Compass, CheckCircle2 } from "lucide-react";
+import { Play, X, Award, Eye, ShieldCheck, HeartHandshake, Compass } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Header } from "@/components/layout/Header";
 import { Reveal } from "@/components/motion/Reveal";

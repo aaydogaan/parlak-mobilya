@@ -2,15 +2,11 @@ import { useEffect, useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Reveal } from "@/components/motion/Reveal";
-import { site } from "@/data/site";
 import { migratedBlogPosts, type BlogPostItem } from "@/data/posts";
 import {
-  Calendar,
-  Clock,
   ArrowLeft,
   ArrowRight,
   MessageCircle,
-  Eye,
   Share2,
   Check,
   PhoneCall,

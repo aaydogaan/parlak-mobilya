@@ -1,8 +1,21 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Home, Phone, Wrench } from "lucide-react";
 
+const NOT_FOUND_TITLE = "404 Sayfa Bulunamadı - Parlak Mobilya ve Dekorasyon";
+
 export function NotFoundView() {
+  // Bulunamayan adreslerde kök rotanın genel başlığı kalıyordu; sekmede doğru başlık görünsün.
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = NOT_FOUND_TITLE;
+    return () => {
+      // Kök başlığı kullanan sayfalara geçişte 404 başlığı sekmede kalmasın.
+      if (document.title === NOT_FOUND_TITLE) document.title = previousTitle;
+    };
+  }, []);
+
   return (
     <SiteLayout title="Sayfa Bulunamadı (404)" showCta={false}>
       <section className="bg-white py-20 text-center md:py-28">
