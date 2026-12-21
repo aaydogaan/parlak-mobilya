@@ -16,6 +16,7 @@ const legalNav = [
   { label: "KVKK Aydınlatma", href: "/kvkk" },
   { label: "Gizlilik Politikası", href: "/gizlilik-politikasi" },
   { label: "Çerez Politikası", href: "/cerez-politikasi" },
+  { label: "Kullanım Şartları", href: "/terms-and-conditions" },
 ];
 
 export function Footer() {
