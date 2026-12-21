@@ -3,8 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { featuredServices } from "@/data/site";
+import { withServiceCovers, type ServiceCovers } from "@/lib/serviceCovers";
 
-export function HomeServices() {
+export function HomeServices({ covers }: { covers?: ServiceCovers }) {
+  const list = withServiceCovers(featuredServices, covers);
   return (
     <section className="bg-white py-16 md:py-24">
       <div className="container-site">
@@ -28,7 +30,7 @@ export function HomeServices() {
           </div>
         </Reveal>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredServices.map((s, i) => (
+          {list.map((s, i) => (
             <Reveal key={s.slug} delay={i * 50}>
               <ServiceCard service={s} />
             </Reveal>
