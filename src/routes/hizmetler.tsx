@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ServicesPageView } from "@/components/pages/ServicesPageView";
 import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
+import { loadServiceCovers } from "@/lib/serviceCovers";
 
 export const Route = createFileRoute("/hizmetler")({
+  loader: async () => ({ covers: await loadServiceCovers() }),
   component: HizmetlerPage,
   head: () => ({
     meta: [
@@ -37,6 +39,7 @@ export const Route = createFileRoute("/hizmetler")({
 });
 
 function HizmetlerPage() {
-  return <ServicesPageView />;
+  const { covers } = Route.useLoaderData();
+  return <ServicesPageView covers={covers} />;
 }
 

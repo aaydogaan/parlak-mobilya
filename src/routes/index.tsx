@@ -12,6 +12,7 @@ import { HomeKeywords } from "@/components/home/HomeKeywords";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { homeFaqs } from "@/data/homeFaqs";
 import { getBlogPostsServerFn } from "@/lib/server/blog";
+import { loadServiceCovers } from "@/lib/serviceCovers";
 import { jsonLdScript, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const websiteSchema = {
@@ -36,12 +37,13 @@ const faqSchema = {
 
 export const Route = createFileRoute("/")({
   loader: async () => {
+    const coversPromise = loadServiceCovers();
     try {
       const posts = await getBlogPostsServerFn({ data: { includeDrafts: false } });
-      return { posts: posts.slice(0, 3) };
+      return { posts: posts.slice(0, 3), covers: await coversPromise };
     } catch (err) {
       console.warn("[home] Could not fetch blog posts for homepage:", err);
-      return { posts: [] };
+      return { posts: [], covers: await coversPromise };
     }
   },
   component: Home,
@@ -69,7 +71,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { posts } = Route.useLoaderData();
+  const { posts, covers } = Route.useLoaderData();
   return (
     <SiteLayout variant="transparent">
       <Hero />
@@ -77,7 +79,7 @@ function Home() {
       <AboutSplit />
       <Stats />
       <Ideas />
-      <HomeServices />
+      <HomeServices covers={covers} />
       <HomeKeywords />
       <HowItWorks showArrows={true} />
       <HomeBlog posts={posts} />
