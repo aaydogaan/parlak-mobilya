@@ -214,7 +214,7 @@ export const useAdminStore = create<AdminState>()(
         whatsapp: "https://wa.me/905071721196",
         email: "info@parlakmobilyadekorasyon.com",
         addressLines: ["Horozluhan Mah. Saraycık Sok. No:50", "Selçuklu / Konya"],
-        workingHours: "Pazartesi - Cumartesi: 08:30 - 19:00",
+        workingHours: "Pazartesi - Cumartesi: 08:00 - 18:00, Pazar: Kapalı",
       },
       updateSettings: (newSettings) =>
         set((state) => ({ settings: { ...state.settings, ...newSettings } })),
