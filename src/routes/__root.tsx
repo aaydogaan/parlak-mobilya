@@ -23,7 +23,7 @@ const localBusinessSchema = {
   telephone: "+905071721196",
   email: "info@parlakmobilyadekorasyon.com",
   url: "https://parlakmobilyadekorasyon.com",
-  hasMap: "https://maps.google.com/?cid=18396781204646277616",
+  hasMap: "https://maps.google.com/?cid=18396730091991929328",
   foundingDate: "1984",
   priceRange: "₺₺",
   founder: {
@@ -50,8 +50,8 @@ const localBusinessSchema = {
     { "@type": "AdministrativeArea", name: "Karatay" },
   ],
   sameAs: [
-    "https://www.instagram.com/parlakmobilyadekorasyon",
-    "https://maps.google.com/?cid=18396781204646277616",
+    "https://www.instagram.com/parlakmd",
+    "https://maps.google.com/?cid=18396730091991929328",
   ],
   knowsAbout: [
     "Mutfak Dolabı",
