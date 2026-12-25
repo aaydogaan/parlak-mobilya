@@ -151,7 +151,7 @@ export function ContactPageView() {
                       </p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-[12px] sm:text-[12.5px] text-muted font-light">
                         <Clock className="size-3 text-muted/70 shrink-0" />
-                        <span>Pazartesi – Cumartesi: 08:30 – 19:00</span>
+                        <span>Pazartesi – Cumartesi: 08:00 – 18:00, Pazar: Kapalı</span>
                       </p>
                     </div>
                   </div>
