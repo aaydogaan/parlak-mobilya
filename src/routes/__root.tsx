@@ -35,7 +35,7 @@ const localBusinessSchema = {
     streetAddress: "Horozluhan Mah. Saraycık Sok. No:50",
     addressLocality: "Selçuklu",
     addressRegion: "Konya",
-    postalCode: "42100",
+    postalCode: "42110",
     addressCountry: "TR",
   },
   geo: {
